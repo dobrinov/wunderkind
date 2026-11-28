@@ -11,6 +11,12 @@ en:
         threshold: "The daily amount"
         ends_on: "The deadline"
         reward: "The reward"
+      parent_assignment:
+        exercises: "Exercises"
+        weekdays: "Days"
+        starts_on: "Start"
+        ends_on: "End date"
+        question_count: "Number of problems"
       practice_focus:
         topics: "Topics"
         target: "Target"
@@ -52,6 +58,16 @@ en:
           attributes:
             possible_answers:
               no_correct_option: "must have at least one correct option"
+        parent_assignment:
+          attributes:
+            exercises:
+              blank: "are not chosen: pick at least one"
+              too_many: "are more than %{count}"
+              unknown: "are not among the ones offered"
+            weekdays:
+              blank: "are not chosen: pick at least one day"
+            ends_on:
+              before_start: "cannot be before the start"
         goal:
           attributes:
             target:
@@ -2028,6 +2044,7 @@ en:
         mistakes: "Review"
         placement: "Placement"
         competition: "Competition prep"
+        parent: "From a parent"
       problems:
         one: "1 problem"
         other: "%{count} problems"
@@ -2410,6 +2427,101 @@ en:
     to_next_step:
       one: "%{count} more"
       other: "%{count} more"
+  parent_assignments:
+    saved: "The assignment for %{name} is saved."
+    stopped: "The assignment is stopped. Its statistics stay."
+    stopped_on: "stopped on %{date}"
+    new: "New assignment"
+    new_title: "New assignment for %{name}"
+    new_lead: "It comes on top of the daily session Wunderkind picks by itself. It is optional: everything works without it."
+    list_title: "Your assignments"
+    list_hint: "Exercises %{name} gets besides the daily session."
+    none: "No assignments. Wunderkind picks the practice by itself; add an exercise here if you want something specific."
+    finished:
+      one: "Finished assignment"
+      other: "Finished assignments (%{count})"
+    what_title: "What should %{name} practise?"
+    what_hint: "Up to %{count} exercises"
+    weakest: "Hardest for %{name} lately: %{list}."
+    no_offer: "No exercises have enough problems at %{name}'s level yet."
+    accuracy: "%{percent}% right"
+    not_played: "not tried yet"
+    how_title: "How many and when"
+    count_label: "Problems a day"
+    level_label: "Difficulty"
+    level_hint: "Relative to %{name}'s level in the chosen exercises."
+    schedule_label: "When"
+    weekdays_label: "Days of the week"
+    starts_label: "From"
+    ends_label: "Until (optional)"
+    from_label: "Shown from (optional)"
+    lapse_hint: "A missed day does not pile up: the next day asks for the same amount."
+    submit: "Assign"
+    cancel: "Cancel"
+    levels:
+      easier: "Easier"
+      at: "At level"
+      harder: "Harder"
+    schedules:
+      once: "Once"
+      daily: "Every day"
+      chosen_days: "Chosen days"
+    weekday_names: [ "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" ]
+    schedule_line:
+      once: "Once, %{date}"
+      daily: "Every day"
+    from_time: "from %{time}"
+    until: "until %{date}"
+    count_line:
+      one: "1 problem"
+      other: "%{count} problems"
+    row_stats: "%{done} of %{total} days"
+    today_done: "done today"
+    today_progress: "today %{done} of %{total}"
+    today_waiting: "not yet today"
+    again: "Assign again"
+    stop: "Stop"
+    stop_confirm: "Stop this assignment? Its statistics stay."
+    report:
+      summary: "Summary"
+      of: "%{done} of %{total}"
+      days_done: "days done"
+      correct: "right (%{correct} of %{total})"
+      seconds:
+        one: "1 s"
+        other: "%{count} s"
+      per_problem: "per problem"
+      minutes:
+        one: "1 min"
+        other: "%{count} min"
+      per_day: "per day"
+      by_day: "By day"
+      by_day_hint: "Click a day for every problem and answer."
+      not_started: "Starts on %{date}."
+      day_aria: "%{correct} right, %{wrong} wrong, %{skipped} skipped of %{total}"
+      day_line: "%{correct} of %{total} right"
+      today_open: "due today"
+      missed: "missed"
+      by_exercise: "By exercise"
+      exercise_line: "%{correct} of %{total} right"
+      before: "Before the assignment: %{percent}% right"
+      before_none: "Not tried before the assignment"
+      skipped:
+        one: "%{name} marked 1 problem as not taught yet. Such problems wait three weeks."
+        other: "%{name} marked %{count} problems as not taught yet. Such problems wait three weeks."
+    child:
+      kicker: "%{asker} asks"
+      title:
+        one: "1 problem: %{exercises}"
+        other: "%{count} problems: %{exercises}"
+      progress: "%{done} of %{total}"
+      done: "Done for today ✓"
+      opens_at: "from %{time}"
+      start: "Start"
+      continue: "Continue"
+      not_today: "This assignment is not for today."
+      not_yet: "This assignment opens at %{time}."
+      nothing: "There are no suitable problems for this assignment right now. Try again tomorrow."
   practice_focus:
     presets_label: "Preparing for:"
     preset_chosen:

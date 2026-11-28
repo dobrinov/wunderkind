@@ -56,9 +56,9 @@ module Dispatcher
   # not a request for negative numbers or a triangle's angle sum. The one
   # exception is `beyond_grade:`, for a competition the child entered or a
   # problem type they opened by name, where the problems are the point.
-  def available_pool(user, allow: [], beyond_grade: false)
+  def available_pool(user, allow: [], beyond_grade: false, fresh: true)
     scope = without_deferred(practice_pool, [ user ])
-    scope = scope.where.not(id: recently_answered(user)) if user.respond_to?(:user_answers)
+    scope = scope.where.not(id: recently_answered(user)) if fresh && user.respond_to?(:user_answers)
     scope = within_grade(scope, [ user ]) unless beyond_grade
     held = held_topic_ids(user) - Array(allow)
     held.any? ? scope.where.not(id: Question.joins(:topics).where(topics: { id: held }).select(:id)) : scope
@@ -238,11 +238,19 @@ module Dispatcher
   # else to fall back on, a short pick is better than problems far off the
   # student's level — a parent's focus (PracticeFocuses), which tops a short
   # session up with general practice.
+  #
+  # `families` keeps to those ladder families — a parent's assignment
+  # (ParentAssignments), whose exercises are a few families each. `fresh:
+  # false` lets it reach problems the student answered within RECENT_DAYS: a
+  # daily assignment of one exercise asks more of a family than a fortnight
+  # holds near any one child, and a problem met again ten days later beats a
+  # session that comes up short.
   def pick(user, count:, excluding: [], topic_ids: nil, lift: 0, reach: nil, source: nil, problem_type: nil,
-           sources_from: nil, floor: nil, beyond_grade: false)
+           sources_from: nil, floor: nil, beyond_grade: false, families: nil, fresh: true)
     return [] unless count.positive?
 
-    pool = scoped_pool(user, topic_ids, beyond_grade: beyond_grade)
+    pool = scoped_pool(user, topic_ids, beyond_grade: beyond_grade, fresh: fresh)
+    pool = pool.where(family: families) if families
     # Only one competition's own problems — its past papers and ours written
     # on their model (PastPapers) — for a session preparing for it.
     pool = pool.where("questions.source ->> 'competition' = ?", source) if source
@@ -371,8 +379,8 @@ module Dispatcher
     picked
   end
 
-  def scoped_pool(user, topic_ids, beyond_grade: false)
-    scope = available_pool(user, allow: topic_ids, beyond_grade: beyond_grade)
+  def scoped_pool(user, topic_ids, beyond_grade: false, fresh: true)
+    scope = available_pool(user, allow: topic_ids, beyond_grade: beyond_grade, fresh: fresh)
     return scope if topic_ids.blank?
 
     scope.where(id: Question.joins(:topics).where(topics: { id: topic_ids }).select(:id))

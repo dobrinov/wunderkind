@@ -92,6 +92,13 @@ module Parents
     end
 
     def load_practice_tab
+      # „Задачи от теб“ (ParentAssignment): the running ones with today's state,
+      # and the last few finished, newest first.
+      assignments = @child.parent_assignments.includes(:parent).order(created_at: :desc).to_a
+      @running_assignments, finished = assignments.partition { |assignment| !assignment.finished? }
+      @finished_assignments = finished.first(5)
+      @assignments_today = ParentAssignments.today(@child).index_by { |entry| entry.assignment.id }
+
       active = @focus if @focus&.active?
       @offer = PracticeFocuses.offer(@child, keep: active ? active.topic_ids : [])
       @exams = Competitions.exams.sort_by(&:grade_min)

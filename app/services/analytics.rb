@@ -71,6 +71,7 @@ module Analytics
     login: "Login",                        # role: student | parent, via: password | switch | email_verification
     goal_created: "Goal Created",          # metric: minutes | problems | correct, mode: daily | total
     focus_set: "Focus Set",                # target: mastery | step
+    parent_assignment_set: "Parent Assignment Set", # schedule: once | daily | chosen_days, exercises: <count>
     league_joined: "League Joined",        # how: created | code
     # The first-run and gradual-introduction moments (FeatureVisibility), so
     # the thresholds that decide them can be set from data rather than guessed.

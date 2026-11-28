@@ -32,6 +32,9 @@ Rails.application.routes.draw do
   post "assignments/daily", to: "assignments#create_daily", as: :daily_assignment
   get "assignments/:id", to: "assignments#show", as: :assignment
   get "assignments/:id/summary", to: "assignments#summary", as: :assignment_summary
+  # Today's session of what a parent asked for (ParentAssignment), opened from
+  # its card on „Днес“.
+  post "from-parent/:parent_assignment_id/start", to: "parent_assignment_sessions#create", as: :start_parent_assignment
   get "questions/:id", to: "assignment_questions#show", as: :question
   get "questions/:question_id/answer", to: "answers#show", as: :question_answer
   post "questions/:question_id/answer", to: "answers#create"
@@ -196,6 +199,9 @@ end
       # General practice or a focus — one form, so one endpoint whichever way
       # it is set. Saving archives the focus in play and sets a new one.
       resource :practice_focus, only: [ :update ]
+      # „Задачи от теб“: exercises on top of the daily session (ParentAssignment),
+      # and how each went. Stopped from the top-level route below; never edited.
+      resources :parent_assignments, only: [ :new, :create, :show ], path: "assignments"
       get "stats/:date", action: :stats_day, on: :member, as: :stats_day
       # The child's reports of broken questions: the parent follows the
       # conversation with the team and can write in it.
@@ -204,6 +210,7 @@ end
       end
     end
     resources :goals, only: [ :destroy ]
+    resources :parent_assignments, only: [ :destroy ]
     # Inviting another parent (by email or by a code read out loud), and the
     # code box for the parent on the other end.
     resources :family_invitations, only: [ :create, :destroy ], param: :token do

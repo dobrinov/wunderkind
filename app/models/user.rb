@@ -36,6 +36,10 @@ class User < ApplicationRecord
   # And what they have been asked to practise — see PracticeFocus.
   has_many :practice_focuses, foreign_key: :child_id, dependent: :destroy, inverse_of: :child
   has_many :set_practice_focuses, class_name: "PracticeFocus", foreign_key: :parent_id, dependent: :destroy, inverse_of: :parent
+  # And the exercises a parent gave them on top of the daily session — see
+  # ParentAssignment.
+  has_many :parent_assignments, foreign_key: :child_id, dependent: :destroy, inverse_of: :child
+  has_many :set_parent_assignments, class_name: "ParentAssignment", foreign_key: :parent_id, dependent: :destroy, inverse_of: :parent
 
   # Accounts with no login of their own, and the parent who holds them. Being
   # managed is what makes switching into a profile legitimate at all; *who*
@@ -359,7 +363,7 @@ class User < ApplicationRecord
       heir ? child.update_columns(managed_by_id: heir.id) : child.destroy!
     end
 
-    [ set_goals, set_practice_focuses ].each do |promises|
+    [ set_goals, set_practice_focuses, set_parent_assignments ].each do |promises|
       promises.includes(:child).group_by(&:child).each do |child, rows|
         heir = heir_for.call(child)
         promises.where(id: rows.map(&:id)).update_all(parent_id: heir.id) if heir

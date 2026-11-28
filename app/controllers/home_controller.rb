@@ -17,6 +17,8 @@ class HomeController < AuthenticatedController
     @standings = Goals.standings(current_user)
     @rewards = GoalAward.joins(:goal).where(goals: { child_id: current_user.id }).includes(goal: :parent).unused.recent_first.to_a
     load_focus
+    # What a parent asked for today, on top of the daily session.
+    @parent_assignments_today = ParentAssignments.today(current_user)
 
     # Offered to anyone who has not been placed — accounts that predate the
     # session, and children who closed it on the way in.

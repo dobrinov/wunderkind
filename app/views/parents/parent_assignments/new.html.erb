@@ -1,0 +1,124 @@
+<%# „Нова задача": what to practise, how many, how hard, when — see
+    ParentAssignment. The exercises are the ones with enough problems near the
+    child (Exercises.offer), each with how the child has done on it lately, and
+    the weakest are named above the list so a weak spot can be picked without
+    scrolling. Works with no script: the weekday chips and the end date fold
+    away by CSS (.assignment-form) for the schedules they do not belong to. %>
+<% first_name = @child.name.split.first %>
+<% chosen = @assignment.exercises %>
+
+<div class="flex w-full max-w-2xl flex-col gap-5">
+  <div>
+    <%= link_to parents_child_path(@child, tab: "practice"), class: "link-cta -ml-1" do %>
+      <%= render "shared/icon", name: :back, size: 20 %>
+      <%= first_name %>
+    <% end %>
+    <h1 class="text-page font-black leading-tight tracking-[-.02em]"><%= t("parent_assignments.new_title", name: first_name) %></h1>
+    <p class="mt-1 text-sm font-bold text-muted"><%= t("parent_assignments.new_lead") %></p>
+  </div>
+
+  <%= form_with model: @assignment, url: parents_child_parent_assignments_path(@child), method: :post,
+                class: "assignment-form flex flex-col gap-5", html: { novalidate: true } do |f| %>
+    <% if @assignment.errors.any? %>
+      <div class="rounded-[12px] bg-red-50 px-4 py-3 text-meta font-bold text-red-700" role="alert"><%= @assignment.errors.full_messages.to_sentence %></div>
+    <% end %>
+
+    <section class="card" aria-labelledby="exercises-title">
+      <header class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="exercises-title" class="text-ui font-black"><%= t("parent_assignments.what_title", name: first_name) %></h2>
+        <span class="text-meta font-bold text-muted"><%= t("parent_assignments.what_hint", count: ParentAssignment::MAX_EXERCISES) %></span>
+      </header>
+      <section class="flex flex-col gap-4">
+        <% if @weakest.any? %>
+          <p class="rounded-[12px] bg-reward-50 px-3.5 py-2.5 text-meta font-bold text-reward-800" id="weakest">
+            <%= t("parent_assignments.weakest", name: first_name, list: @weakest.map { |entry| "„#{entry.exercise.name}“ (#{entry.accuracy}%)" }.to_sentence) %>
+          </p>
+        <% end %>
+
+        <% if @offer.empty? %>
+          <p class="text-meta font-bold text-muted"><%= t("parent_assignments.no_offer", name: first_name) %></p>
+        <% end %>
+
+        <% @offer.each do |group| %>
+          <div>
+            <h3 class="mb-1 text-caption font-extrabold uppercase tracking-[.04em] text-ink-500"><%= group.area.name %></h3>
+            <div class="flex flex-col">
+              <% group.entries.each do |entry| %>
+                <% exercise = entry.exercise %>
+                <label class="focus-topic">
+                  <%= check_box_tag "parent_assignment[exercises][]", exercise.slug, chosen.include?(exercise.slug), id: "exercise_#{exercise.slug}" %>
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-sm font-extrabold"><%= exercise.name %></span>
+                    <span class="block truncate text-caption font-bold text-muted"><%= exercise.example %></span>
+                  </span>
+                  <span class="shrink-0 text-micro font-bold <%= entry.accuracy && entry.accuracy < 70 ? "text-reward-700" : "text-muted" %>">
+                    <%= entry.accuracy ? t("parent_assignments.accuracy", percent: entry.accuracy) : t("parent_assignments.not_played") %>
+                  </span>
+                </label>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </section>
+    </section>
+
+    <section class="card" aria-labelledby="how-title">
+      <h2 id="how-title" class="text-ui font-black"><%= t("parent_assignments.how_title") %></h2>
+      <section class="flex flex-col gap-5">
+        <fieldset class="flex flex-col gap-2">
+          <legend class="mb-1 text-sm font-extrabold text-ink-700"><%= t("parent_assignments.count_label") %></legend>
+          <div class="flex flex-wrap gap-2">
+            <% ParentAssignment::QUESTION_COUNTS.each do |count| %>
+              <label class="goal-option"><%= f.radio_button :question_count, count %><%= count %></label>
+            <% end %>
+          </div>
+        </fieldset>
+
+        <fieldset class="flex flex-col gap-2">
+          <legend class="mb-1 text-sm font-extrabold text-ink-700"><%= t("parent_assignments.level_label") %></legend>
+          <div class="flex flex-wrap gap-2">
+            <% ParentAssignment.levels.each_key do |level| %>
+              <label class="goal-option"><%= f.radio_button :level, level %><%= t("parent_assignments.levels.#{level}") %></label>
+            <% end %>
+          </div>
+          <p class="field-hint"><%= t("parent_assignments.level_hint", name: first_name) %></p>
+        </fieldset>
+
+        <fieldset class="flex flex-col gap-2">
+          <legend class="mb-1 text-sm font-extrabold text-ink-700"><%= t("parent_assignments.schedule_label") %></legend>
+          <div class="flex flex-wrap gap-2">
+            <% ParentAssignment.schedules.each_key do |schedule| %>
+              <label class="goal-option"><%= f.radio_button :schedule, schedule %><%= t("parent_assignments.schedules.#{schedule}") %></label>
+            <% end %>
+          </div>
+          <div class="when-chosen-days flex flex-wrap gap-1.5" role="group" aria-label="<%= t("parent_assignments.weekdays_label") %>">
+            <% t("parent_assignments.weekday_names").each_with_index do |name, index| %>
+              <label class="goal-option !px-3"><%= check_box_tag "parent_assignment[weekdays][]", index + 1, @assignment.weekdays.include?(index + 1), id: "weekday_#{index + 1}" %><%= name %></label>
+            <% end %>
+          </div>
+        </fieldset>
+
+        <div class="grid gap-4 sm:grid-cols-3">
+          <label class="flex flex-col gap-1.5">
+            <span class="text-sm font-extrabold text-ink-700"><%= t("parent_assignments.starts_label") %></span>
+            <%= f.date_field :starts_on, class: "h-11 w-full rounded-[12px] border border-ink-200 bg-white px-3 text-base font-bold text-ink-900" %>
+          </label>
+          <label class="when-repeating flex flex-col gap-1.5">
+            <span class="text-sm font-extrabold text-ink-700"><%= t("parent_assignments.ends_label") %></span>
+            <%= f.date_field :ends_on, class: "h-11 w-full rounded-[12px] border border-ink-200 bg-white px-3 text-base font-bold text-ink-900" %>
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-sm font-extrabold text-ink-700"><%= t("parent_assignments.from_label") %></span>
+            <%= time_field_tag "parent_assignment[available_from]", @assignment.available_from_label, class: "h-11 w-full rounded-[12px] border border-ink-200 bg-white px-3 text-base font-bold text-ink-900", step: 900 %>
+          </label>
+        </div>
+        <p class="field-hint"><%= t("parent_assignments.lapse_hint") %></p>
+      </section>
+    </section>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <%= f.submit t("parent_assignments.submit"), class: "button button-primary button-large" %>
+      <%= link_to t("parent_assignments.cancel"), parents_child_path(@child, tab: "practice"), class: "button button-quiet" %>
+    </div>
+  <% end %>
+</div>

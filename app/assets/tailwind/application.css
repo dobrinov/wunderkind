@@ -1914,6 +1914,12 @@ body {
      and no script needed for it. */
   .focus-form:has(input[name="mode"][value="general"]:checked) .focus-only { display: none; }
 
+  /* „Задачи от теб" (ParentAssignment): the weekday chips only mean something
+     for chosen days, the end date only for a schedule that repeats — folded
+     away by the radio that is checked, with no script. */
+  .assignment-form:not(:has(input[name="parent_assignment[schedule]"][value="chosen_days"]:checked)) .when-chosen-days { display: none; }
+  .assignment-form:has(input[name="parent_assignment[schedule]"][value="once"]:checked) .when-repeating { display: none; }
+
   /* Steps toward a focus target on the child's card: a row of pips rather than
      a percentage, because „three of five" is a sentence a child says. */
   .focus-pips {

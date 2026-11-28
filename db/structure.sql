@@ -176,7 +176,8 @@ CREATE TABLE public.assignments (
     competition_slug character varying,
     paper_year integer,
     paper_grade integer,
-    paper_round character varying
+    paper_round character varying,
+    parent_assignment_id bigint
 );
 
 
@@ -773,6 +774,47 @@ CREATE SEQUENCE public.leagues_id_seq
 --
 
 ALTER SEQUENCE public.leagues_id_seq OWNED BY public.leagues.id;
+
+
+--
+-- Name: parent_assignments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.parent_assignments (
+    id bigint NOT NULL,
+    child_id bigint NOT NULL,
+    parent_id bigint NOT NULL,
+    exercises character varying[] DEFAULT '{}'::character varying[] NOT NULL,
+    question_count integer NOT NULL,
+    level integer DEFAULT 1 NOT NULL,
+    schedule integer DEFAULT 0 NOT NULL,
+    weekdays integer[] DEFAULT '{}'::integer[] NOT NULL,
+    starts_on date NOT NULL,
+    ends_on date,
+    available_from_minute integer,
+    archived_at timestamp(6) without time zone,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: parent_assignments_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.parent_assignments_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: parent_assignments_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.parent_assignments_id_seq OWNED BY public.parent_assignments.id;
 
 
 --
@@ -1681,6 +1723,13 @@ ALTER TABLE ONLY public.leagues ALTER COLUMN id SET DEFAULT nextval('public.leag
 
 
 --
+-- Name: parent_assignments id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.parent_assignments ALTER COLUMN id SET DEFAULT nextval('public.parent_assignments_id_seq'::regclass);
+
+
+--
 -- Name: parent_links id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -1997,6 +2046,14 @@ ALTER TABLE ONLY public.leagues
 
 
 --
+-- Name: parent_assignments parent_assignments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.parent_assignments
+    ADD CONSTRAINT parent_assignments_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: parent_links parent_links_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -2225,6 +2282,13 @@ CREATE UNIQUE INDEX index_assignment_questions_on_assignment_id_and_question_id 
 --
 
 CREATE INDEX index_assignment_questions_on_question_id ON public.assignment_questions USING btree (question_id);
+
+
+--
+-- Name: index_assignments_on_parent_assignment_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_assignments_on_parent_assignment_id ON public.assignments USING btree (parent_assignment_id);
 
 
 --
@@ -2512,6 +2576,27 @@ CREATE UNIQUE INDEX index_leagues_on_code ON public.leagues USING btree (code);
 --
 
 CREATE INDEX index_leagues_on_owner_id ON public.leagues USING btree (owner_id);
+
+
+--
+-- Name: index_parent_assignments_active_by_child; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_parent_assignments_active_by_child ON public.parent_assignments USING btree (child_id) WHERE (archived_at IS NULL);
+
+
+--
+-- Name: index_parent_assignments_on_child_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_parent_assignments_on_child_id ON public.parent_assignments USING btree (child_id);
+
+
+--
+-- Name: index_parent_assignments_on_parent_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_parent_assignments_on_parent_id ON public.parent_assignments USING btree (parent_id);
 
 
 --
@@ -2886,6 +2971,14 @@ CREATE INDEX index_xp_events_on_user_id_and_created_at ON public.xp_events USING
 
 
 --
+-- Name: parent_assignments fk_rails_033de26980; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.parent_assignments
+    ADD CONSTRAINT fk_rails_033de26980 FOREIGN KEY (parent_id) REFERENCES public.users(id);
+
+
+--
 -- Name: badge_awards fk_rails_0434c93bfb; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3006,6 +3099,14 @@ ALTER TABLE ONLY public.assignment_questions
 
 
 --
+-- Name: assignments fk_rails_5546acbfe8; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.assignments
+    ADD CONSTRAINT fk_rails_5546acbfe8 FOREIGN KEY (parent_assignment_id) REFERENCES public.parent_assignments(id);
+
+
+--
 -- Name: topics fk_rails_5f3c091f12; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3123,6 +3224,14 @@ ALTER TABLE ONLY public.topic_prerequisites
 
 ALTER TABLE ONLY public.question_report_messages
     ADD CONSTRAINT fk_rails_8e9e441ece FOREIGN KEY (corrected_question_id) REFERENCES public.questions(id) ON DELETE SET NULL;
+
+
+--
+-- Name: parent_assignments fk_rails_960b521afc; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.parent_assignments
+    ADD CONSTRAINT fk_rails_960b521afc FOREIGN KEY (child_id) REFERENCES public.users(id);
 
 
 --
@@ -3356,6 +3465,7 @@ ALTER TABLE ONLY public.question_report_messages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261128120000'),
 ('20261113100000'),
 ('20261111090000'),
 ('20261110220000'),

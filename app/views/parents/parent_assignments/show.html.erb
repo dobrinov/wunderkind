@@ -1,0 +1,113 @@
+<%# One assignment and how it went (ParentAssignments::Report): the days it was
+    due, overall numbers, each exercise against how the child did on it before,
+    and the answers that went wrong with their worked solutions — the same
+    rows a parent reads for a day (shared/answer_day). %>
+<% first_name = @child.name.split.first %>
+<% days = @report.days %>
+
+<div class="flex w-full max-w-3xl flex-col gap-5">
+  <div>
+    <%= link_to parents_child_path(@child, tab: "practice"), class: "link-cta -ml-1" do %>
+      <%= render "shared/icon", name: :back, size: 20 %>
+      <%= first_name %>
+    <% end %>
+    <h1 class="text-page font-black leading-tight tracking-[-.02em]"><%= assignment_exercise_names(@assignment) %></h1>
+    <p class="mt-1 text-sm font-bold text-muted">
+      <%= t("parent_assignments.count_line", count: @assignment.question_count) %> ·
+      <%= assignment_schedule_line(@assignment) %> ·
+      <%= assignment_level_word(@assignment) %>
+      <% if @assignment.parent != current_user %>· <%= t("family.credit.goal_from", name: @assignment.parent.name_for_children) %><% end %>
+      <% if @assignment.archived? %>· <%= t("parent_assignments.stopped_on", date: l(@assignment.archived_at.to_date, format: :short)) %><% end %>
+    </p>
+  </div>
+
+  <section class="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="<%= t("parent_assignments.report.summary") %>" id="assignment-summary">
+    <div class="card !gap-0.5 !p-4">
+      <span class="text-xl font-black tabular-nums"><%= t("parent_assignments.report.of", done: @report.days_done, total: @report.days_due) %></span>
+      <span class="text-caption font-bold text-muted"><%= t("parent_assignments.report.days_done") %></span>
+    </div>
+    <div class="card !gap-0.5 !p-4">
+      <span class="text-xl font-black tabular-nums"><%= @report.accuracy ? "#{@report.accuracy}%" : "—" %></span>
+      <span class="text-caption font-bold text-muted"><%= t("parent_assignments.report.correct", correct: @report.correct_count, total: @report.attempted.size) %></span>
+    </div>
+    <div class="card !gap-0.5 !p-4">
+      <span class="text-xl font-black tabular-nums"><%= @report.average_seconds ? t("parent_assignments.report.seconds", count: @report.average_seconds) : "—" %></span>
+      <span class="text-caption font-bold text-muted"><%= t("parent_assignments.report.per_problem") %></span>
+    </div>
+    <div class="card !gap-0.5 !p-4">
+      <span class="text-xl font-black tabular-nums"><%= @report.minutes_per_day ? t("parent_assignments.report.minutes", count: @report.minutes_per_day) : "—" %></span>
+      <span class="text-caption font-bold text-muted"><%= t("parent_assignments.report.per_day") %></span>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="by-day-title">
+    <header class="flex flex-wrap items-baseline justify-between gap-2">
+      <h2 id="by-day-title" class="text-ui font-black"><%= t("parent_assignments.report.by_day") %></h2>
+      <span class="text-caption font-bold text-muted"><%= t("parent_assignments.report.by_day_hint") %></span>
+    </header>
+    <section>
+      <% if days.empty? %>
+        <p class="text-meta font-bold text-muted"><%= t("parent_assignments.report.not_started", date: l(@assignment.starts_on, format: :short)) %></p>
+      <% else %>
+        <ul class="divide-y divide-ink-100">
+          <% days.first(21).each do |day| %>
+            <li class="flex min-h-11 items-center gap-3 py-2">
+              <span class="w-24 shrink-0 text-meta font-extrabold <%= day.date == Time.zone.today ? "text-primary-700" : "text-ink-700" %>"><%= l(day.date, format: :short) %></span>
+              <span class="flex h-3 min-w-0 flex-1 overflow-hidden rounded-full bg-ink-100" role="img"
+                    aria-label="<%= t("parent_assignments.report.day_aria", correct: day.correct, wrong: day.answered - day.correct - day.skipped, skipped: day.skipped, total: day.total) %>">
+                <span class="bg-green-500" style="width: <%= (day.correct * 100.0 / day.total).round %>%"></span>
+                <span class="bg-reward-400" style="width: <%= ((day.answered - day.correct - day.skipped) * 100.0 / day.total).round %>%"></span>
+                <span class="bg-ink-300" style="width: <%= (day.skipped * 100.0 / day.total).round %>%"></span>
+              </span>
+              <span class="w-28 shrink-0 text-right text-caption font-bold text-muted">
+                <% if day.started? %>
+                  <%= link_to t("parent_assignments.report.day_line", correct: day.correct, total: day.total), stats_day_parents_child_path(@child, date: day.date.iso8601), class: "font-extrabold text-primary-700" %>
+                <% elsif day.date == Time.zone.today %>
+                  <%= t("parent_assignments.report.today_open") %>
+                <% else %>
+                  <%= t("parent_assignments.report.missed") %>
+                <% end %>
+              </span>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </section>
+  </section>
+
+  <section class="card" aria-labelledby="by-exercise-title">
+    <h2 id="by-exercise-title" class="text-ui font-black"><%= t("parent_assignments.report.by_exercise") %></h2>
+    <section class="flex flex-col gap-4">
+      <% @report.by_exercise.each do |result| %>
+        <div>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3 text-sm font-black">
+            <span><%= result.exercise.name %></span>
+            <span class="tabular-nums"><%= result.accuracy ? t("parent_assignments.report.exercise_line", correct: result.correct, total: result.answered) : "—" %></span>
+          </div>
+          <div class="mt-1.5 flex items-center"><span class="goal-bar"><span style="width: <%= result.accuracy.to_i %>%"></span></span></div>
+          <div class="mt-1 text-caption font-bold text-muted">
+            <%= result.before_accuracy ? t("parent_assignments.report.before", percent: result.before_accuracy) : t("parent_assignments.report.before_none") %>
+          </div>
+        </div>
+      <% end %>
+      <% if @report.skipped_count.positive? %>
+        <p class="text-meta font-bold text-muted"><%= t("parent_assignments.report.skipped", count: @report.skipped_count, name: first_name) %></p>
+      <% end %>
+    </section>
+  </section>
+
+  <% misses = @report.misses %>
+  <% if misses.any? %>
+    <div id="assignment-misses">
+      <%= render "shared/answer_day", answers: misses, own: false %>
+    </div>
+  <% end %>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <%= link_to t("parent_assignments.again"), new_parents_child_parent_assignment_path(@child, exercise: @assignment.exercises), class: "button button-secondary" %>
+    <% unless @assignment.archived? %>
+      <%= button_to t("parent_assignments.stop"), parents_parent_assignment_path(@assignment), method: :delete, class: "button button-quiet",
+                    form: { data: { turbo_confirm: t("parent_assignments.stop_confirm") } } %>
+    <% end %>
+  </div>
+</div>

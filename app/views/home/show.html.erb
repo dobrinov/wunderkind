@@ -84,6 +84,7 @@
 
   <%= render "coins/new", awards: @new_coins if @new_coins.present? %>
 
+  <%= render "parent_assignments", entries: @parent_assignments_today if @parent_assignments_today.any? %>
   <%= render "focus", focus: @focus, finished: @finished_focus, celebrate: @celebrate %>
 
   <%= render "goals", standings: @standings, rewards: @rewards %>

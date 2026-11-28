@@ -1,0 +1,36 @@
+<%# What a grown-up asked for today (ParentAssignment), under the daily
+    session: one card per assignment due, in the grown-up's name („Мама иска"),
+    with today's problems as pips and one button — start, carry on, or done.
+    Before its time of day it says when it opens rather than vanishing. %>
+<% entries.each do |entry| %>
+  <% assignment = entry.assignment %>
+  <div class="card" id="parent-assignment-<%= assignment.id %>">
+    <section class="flex flex-col gap-3">
+      <div class="flex items-start gap-3">
+        <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-50 text-primary-700"><%= render "shared/icon", name: :target, size: 24 %></span>
+        <div class="min-w-0 flex-1">
+          <div class="text-caption font-extrabold text-muted"><%= t("parent_assignments.child.kicker", asker: assignment.parent.name_for_children) %></div>
+          <div class="text-ui font-black"><%= t("parent_assignments.child.title", count: entry.total, exercises: assignment_exercise_names(assignment)) %></div>
+        </div>
+      </div>
+
+      <div class="focus-pips <%= "is-complete" if entry.done? %>" role="img" aria-label="<%= t("parent_assignments.child.progress", done: entry.answered, total: entry.total) %>">
+        <% entry.total.times do |index| %>
+          <span class="<%= "is-on" if index < entry.answered %>"></span>
+        <% end %>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <span class="text-meta font-bold text-muted"><%= t("parent_assignments.child.progress", done: entry.answered, total: entry.total) %></span>
+        <% if entry.done? %>
+          <span class="text-meta font-black text-green-700"><%= t("parent_assignments.child.done") %></span>
+        <% elsif !entry.open %>
+          <span class="text-meta font-black text-muted"><%= t("parent_assignments.child.opens_at", time: assignment.available_from_label) %></span>
+        <% else %>
+          <%= button_to (entry.started? ? t("parent_assignments.child.continue") : t("parent_assignments.child.start")),
+                        start_parent_assignment_path(assignment), class: "button button-secondary" %>
+        <% end %>
+      </div>
+    </section>
+  </div>
+<% end %>

@@ -8,6 +8,8 @@
 <% active = @focus if @focus&.active? %>
 <% asker = current_user.name_for_children %>
 
+<%= render "parent_assignments" %>
+
 <% if @focus&.completed? %>
   <div class="card border-green-200" id="focus-completed">
     <section class="flex items-start gap-3">

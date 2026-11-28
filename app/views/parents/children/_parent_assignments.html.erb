@@ -1,0 +1,54 @@
+<%# „Задачи от теб": what a parent gave this child on top of the daily session
+    (ParentAssignment) — each running one with today's state and its numbers so
+    far, the last few finished folded under them, and „Нова задача". Every row
+    opens the assignment's own page with how it went. %>
+<section class="card" id="parent-assignments" aria-labelledby="parent-assignments-title">
+  <header class="flex flex-wrap items-center justify-between gap-2.5">
+    <div>
+      <h2 id="parent-assignments-title" class="text-ui font-black"><%= t("parent_assignments.list_title") %></h2>
+      <p class="text-meta font-bold text-muted"><%= t("parent_assignments.list_hint", name: @child.name.split.first) %></p>
+    </div>
+    <%= link_to t("parent_assignments.new"), new_parents_child_parent_assignment_path(@child), class: "button button-secondary" %>
+  </header>
+
+  <section class="flex flex-col gap-2">
+    <% if @running_assignments.empty? %>
+      <p class="text-meta font-bold text-muted"><%= t("parent_assignments.none") %></p>
+    <% end %>
+
+    <% @running_assignments.each do |assignment| %>
+      <% today = @assignments_today[assignment.id] %>
+      <% report = ParentAssignments::Report.new(assignment) %>
+      <%= link_to parents_child_parent_assignment_path(@child, assignment), class: "list-row is-quiet" do %>
+        <span class="min-w-0 flex-1">
+          <span class="list-row-title"><%= t("parent_assignments.count_line", count: assignment.question_count) %> · <%= assignment_exercise_names(assignment) %></span>
+          <span class="list-row-sub">
+            <%= assignment_schedule_line(assignment) %>
+            <% if report.days_due.positive? %>· <%= t("parent_assignments.row_stats", done: report.days_done, total: report.days_due) %><% end %>
+            <% if report.accuracy %>· <%= t("parent_assignments.accuracy", percent: report.accuracy) %><% end %>
+            <% if today %>· <%= today.done? ? t("parent_assignments.today_done") : (today.started? ? t("parent_assignments.today_progress", done: today.answered, total: today.total) : t("parent_assignments.today_waiting")) %><% end %>
+            <% if @co_parented %>· <%= t("family.credit.goal_from", name: assignment.parent.name_for_children) %><% end %>
+          </span>
+        </span>
+        <%= render "shared/icon", name: :chevron, size: 20, class: "list-row-chevron" %>
+      <% end %>
+    <% end %>
+
+    <% if @finished_assignments.any? %>
+      <details class="mt-1">
+        <summary class="link-cta cursor-pointer"><%= t("parent_assignments.finished", count: @finished_assignments.size) %></summary>
+        <div class="mt-1 flex flex-col gap-1">
+          <% @finished_assignments.each do |assignment| %>
+            <%= link_to parents_child_parent_assignment_path(@child, assignment), class: "list-row is-quiet" do %>
+              <span class="min-w-0 flex-1">
+                <span class="list-row-title"><%= assignment_exercise_names(assignment) %></span>
+                <span class="list-row-sub"><%= assignment_schedule_line(assignment) %></span>
+              </span>
+              <%= render "shared/icon", name: :chevron, size: 20, class: "list-row-chevron" %>
+            <% end %>
+          <% end %>
+        </div>
+      </details>
+    <% end %>
+  </section>
+</section>
