@@ -647,7 +647,8 @@ CREATE TABLE public.goal_awards (
     earned_at timestamp(6) without time zone NOT NULL,
     used_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
-    updated_at timestamp(6) without time zone NOT NULL
+    updated_at timestamp(6) without time zone NOT NULL,
+    celebrated_at timestamp(6) without time zone
 );
 
 
@@ -688,7 +689,10 @@ CREATE TABLE public.goals (
     reward text NOT NULL,
     archived_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
-    updated_at timestamp(6) without time zone NOT NULL
+    updated_at timestamp(6) without time zone NOT NULL,
+    criteria jsonb,
+    celebration character varying,
+    parent_assignment_id bigint
 );
 
 
@@ -2544,6 +2548,13 @@ CREATE INDEX index_goals_on_child_id ON public.goals USING btree (child_id);
 
 
 --
+-- Name: index_goals_on_parent_assignment_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_goals_on_parent_assignment_id ON public.goals USING btree (parent_assignment_id);
+
+
+--
 -- Name: index_goals_on_parent_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -3443,6 +3454,14 @@ ALTER TABLE ONLY public.friendships
 
 
 --
+-- Name: goals fk_rails_fc55c61329; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.goals
+    ADD CONSTRAINT fk_rails_fc55c61329 FOREIGN KEY (parent_assignment_id) REFERENCES public.parent_assignments(id);
+
+
+--
 -- Name: competition_entries fk_rails_fd41bf4d42; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3465,6 +3484,7 @@ ALTER TABLE ONLY public.question_report_messages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261128150000'),
 ('20261128120000'),
 ('20261113100000'),
 ('20261111090000'),

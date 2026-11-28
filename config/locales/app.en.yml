@@ -11,6 +11,8 @@ en:
         threshold: "The daily amount"
         ends_on: "The deadline"
         reward: "The reward"
+        criteria: "The conditions"
+        parent_assignment: "The assignment"
       parent_assignment:
         exercises: "Exercises"
         weekdays: "Days"
@@ -70,6 +72,14 @@ en:
               before_start: "cannot be before the start"
         goal:
           attributes:
+            criteria:
+              no_effort: "need minutes or problems a day, or problems in total"
+              bar_out_of_range: "ask for between 1 and %{limit} a day"
+              days_out_of_range: "ask for at least 1 day"
+              total_out_of_range: "ask for between 1 and %{limit} problems in total"
+              accuracy_out_of_range: "ask for a share of right answers between 10 and 100"
+            parent_assignment:
+              invalid: "is not this child's"
             target:
               too_many_days: "is more than the days in the period — at most %{count}"
             ends_on:
@@ -2620,8 +2630,61 @@ en:
       month: "every month"
       once: "once"
     sentence:
-      daily: "at least %{threshold} %{unit} a day, on %{count} days"
+      days: "at least %{bars} a day, on %{count} days"
       total: "%{count} %{unit} in total"
+      accuracy: "at least %{percent}% right"
+      in_assignment: "in the assignment „%{name}“"
+    check:
+      days: "Days: %{done} of %{target}"
+      total: "In total: %{done} of %{target}"
+      accuracy: "Right: %{percent}% (goal %{target}%)"
+      accuracy_waiting: "Right: counted after %{needed} problems (%{count} so far)"
+    hindsight:
+      week:
+        one: "Over the last %{of} weeks %{name} would have won it %{count} time."
+        other: "Over the last %{of} weeks %{name} would have won it %{count} times."
+      month:
+        one: "Over the last %{of} months %{name} would have won it %{count} time."
+        other: "Over the last %{of} months %{name} would have won it %{count} times."
+      none: "It may be too hard to start with."
+      some: "Within reach, with effort."
+      all: "It is probably too easy."
+    celebrations:
+      stars:
+        icon: "⭐"
+        name: "Stars"
+        age: "ages 5–8"
+      trophy:
+        icon: "🏆"
+        name: "Trophy"
+        age: "ages 9–12"
+      level:
+        icon: "✅"
+        name: "Level"
+        age: "13+"
+      rocket:
+        icon: "🚀"
+        name: "Rocket"
+        age: "any age"
+    celebration:
+      stat_days: "days"
+      stat_total: "problems"
+      stat_accuracy: "right"
+      promised: "%{name} promised"
+      replay: "↻ Play again"
+      see: "See the celebration"
+      stars:
+        title: "Well done, %{name}!"
+        button: "Hooray!"
+      trophy:
+        title: "Goal reached!"
+        button: "Great!"
+      level:
+        title: "Done."
+        button: "Continue"
+      rocket:
+        title: "To the stars, %{name}!"
+        button: "Brilliant!"
     first_period:
       week: "This first week runs to %{date} — %{target} is enough for now."
       month: "This first month runs to its end — %{target} is enough for now."
@@ -2630,26 +2693,39 @@ en:
       month: "every month"
       once: "by %{date}"
     form:
-      lead: "%{name}, if you do"
-      at_least: "at least"
-      days_before: "on"
-      days_after: "days"
-      until: "by"
-      reward_lead: "you get:"
-      modes:
-        daily: "a day"
-        total: "in total"
-      metric_label: "What we count"
-      mode_label: "A day or in total"
+      when_title: "What counts, and when"
+      scope_label: "What counts"
+      scope_all: "All practice"
+      scope_assignment: "The assignment „%{name}“"
       period_label: "How often"
-      threshold_label: "How much a day"
-      total_label: "How much in total"
-      days_label: "On how many days"
+      periods:
+        week: "Every week"
+        month: "Every month"
+        once: "By a date"
+      period_hint: "A week runs Monday to Sunday. A missed day does not lose the goal, as long as the days add up."
       ends_on: "Deadline"
-      chips_hint: "Tap the coloured words to change them."
+      conditions_title: "Conditions · all must be met"
+      reset: "Back to the suggested"
+      minutes_label: "Minutes a day"
+      minutes_unit: "minutes"
+      problems_label: "Problems a day"
+      problems_unit: "problems, on the same days"
+      days_before: "On how many days:"
+      days_label: "On how many days"
+      days_of_week: "of the 7 in the week"
+      days_of_month: "of the month"
+      days_of_once: "by the deadline"
+      accuracy_label: "Right answers"
+      at_least: "at least"
+      accuracy_unit: "% over the period"
+      total_label: "Problems in total"
+      total_unit: "over the period"
+      conditions_hint: "The share counts after at least %{count} problems, so 3 out of 3 cannot win it. Mistakes solved again in „Review“ do not count against your child."
+      celebration_title: "Celebration"
+      celebration_hint: "%{name} sees it once, full screen, on winning the reward."
       reward: "Reward"
       reward_placeholder: "An hour of Minecraft at the weekend"
-      reward_hint: "Write it in your own words — this is exactly what your child sees."
+      reward_hint: "Write it in your own words. This is exactly what your child sees."
       preview: "This is how %{name} will see it on „Today“"
       save: "Promise"
       back: "Back to %{name}"

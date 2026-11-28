@@ -195,6 +195,7 @@
                             <%= standing.progress.done %>/<%= standing.progress.target %>
                           </span>
                         </div>
+                        <%= render "goals/checks", progress: standing.progress %>
                       </li>
                     <% end %>
                   </ul>

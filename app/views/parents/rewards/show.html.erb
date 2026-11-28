@@ -1,0 +1,11 @@
+<%# „Виж празненството": the child's celebration of a reward, played for a
+    parent with a replay button and nothing stamped. Closing it goes back to
+    the child's goals. %>
+<% back = parents_child_path(@award.goal.child, tab: "goals") %>
+<div class="flex w-full max-w-2xl flex-col gap-4">
+  <%= link_to back, class: "link-cta -ml-1" do %>
+    <%= render "shared/icon", name: :back, size: 20 %>
+    <%= @award.goal.child.name.split.first %>
+  <% end %>
+  <%= render "goals/celebration", award: @award, result: @result, preview: true, back_url: back %>
+</div>

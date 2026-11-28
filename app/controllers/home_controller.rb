@@ -16,6 +16,7 @@ class HomeController < AuthenticatedController
     StaleSessions.close!(current_user) unless impersonating?
     @standings = Goals.standings(current_user)
     @rewards = GoalAward.joins(:goal).where(goals: { child_id: current_user.id }).includes(goal: :parent).unused.recent_first.to_a
+    load_celebration
     load_focus
     # What a parent asked for today, on top of the daily session.
     @parent_assignments_today = ParentAssignments.today(current_user)
@@ -69,6 +70,19 @@ class HomeController < AuthenticatedController
   end
 
   private
+
+  # A goal won since the child last looked is celebrated once, full screen,
+  # in the goal's theme. Several at once play the newest; all are stamped.
+  # Not while an admin is looking: the moment is the child's.
+  def load_celebration
+    waiting = GoalAward.joins(:goal).where(goals: { child_id: current_user.id }).uncelebrated.
+      includes(goal: [ :parent, :child, :parent_assignment ]).recent_first.to_a
+    return if waiting.empty?
+
+    @celebration = waiting.first
+    @celebration_result = Goals.result_for(@celebration)
+    waiting.each(&:celebrate!) unless impersonating?
+  end
 
   # One „Ново за теб" sheet at a time, and only when nothing else is asking
   # for the child: not with the tour, not on the visit that just answered

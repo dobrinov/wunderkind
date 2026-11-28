@@ -177,6 +177,18 @@ namespace :e2e do
     Goal.create!(parent: parent, child: child, metric: :minutes, mode: :daily, period: :week,
                  threshold: 10, target: 3, starts_on: Time.zone.today, reward: "Сладолед в събота")
 
+    # A goal already won and never shown: the child's celebration plays the
+    # first time anyone opens Лора's „Днес" (goals/_celebration).
+    celebrate_parent = make(:parent, "celebrate-parent@e2e.test", "Деница")
+    celebrate_parent.update!(verified_at: Time.current)
+    lora = User.create_managed_child!(parent: celebrate_parent, name: "Лора")
+    lora.update!(toured_at: Time.current, placed_at: Time.current, show_all_features: true,
+                 introduced_features: FeatureVisibility::FEATURES.map(&:to_s))
+    won = Goal.create!(parent: celebrate_parent, child: lora, period: :week, starts_on: Time.zone.today.beginning_of_week - 7,
+                       criteria: { "days" => { "minutes" => 10, "count" => 4 } }, celebration: "rocket", reward: "Кино в неделя")
+    last_week = Time.zone.today.beginning_of_week - 7
+    won.awards.create!(period_start: last_week, period_end: last_week + 6, reward: won.reward, earned_at: Time.current)
+
     # Their own family for „Какво упражнява", so the focus the spec sets is
     # not sitting on Ния's home page when the goals spec reads it. Мира's
     # rating puts every one of the thirty „Ъгли" problems within reach, which

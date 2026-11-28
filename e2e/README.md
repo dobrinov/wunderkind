@@ -37,6 +37,7 @@ one already changed.
 | `parent@e2e.test` | goals and rewards, manages Ния |
 | `focus-parent@e2e.test` | „Какво упражнява": sets a focus for Мира and switches in to see it |
 | `assign-parent@e2e.test` | „Задачи от теб": gives Рада an exercise, switches in and opens it from „Днес" |
+| `celebrate-parent@e2e.test` | a goal already won for Лора: switches in and sees the celebration once |
 | `admin@e2e.test` | impersonation |
 | `behind@e2e.test` | the „Какво е новото" dialog |
 | `feedback-ipad@`, `scratch-ipad@`, `suggest-ipad@e2e.test` | the `ipad` project (WebKit, iPad Pro 11 with touch): scratch paper drawn with a finger, editor keys tapped, the landscape layout |

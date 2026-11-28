@@ -75,7 +75,7 @@ describe "Analytics events", type: :request do
       sign_in parent
 
       post "/parents/children/#{child.id}/goals", params: {
-        goal: { metric: "problems", mode: "total", period: "week", threshold: "15", target: "5", total_target: "100", reward: "Кино" }
+        goal: { period: "week", total_on: "1", total: "100", reward: "Кино" }
       }
 
       follow_and_read_event.should eq("name" => "Goal Created", "props" => { "metric" => "problems", "mode" => "total" })

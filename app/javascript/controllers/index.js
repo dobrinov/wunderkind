@@ -50,6 +50,7 @@ import FocusFormController from "./focus_form_controller"
 import InboxController from "./inbox_controller"
 import ReviewKeysController from "./review_keys_controller"
 import SettingsSwitchesController from "./settings_switches_controller"
+import CelebrationController from "./celebration_controller"
 import GoalFormController from "./goal_form_controller"
 import SampleChoiceController from "./sample_choice_controller"
 import PastPapersController from "./past_papers_controller"
@@ -107,6 +108,7 @@ application.register("focus-form", FocusFormController)
 application.register("inbox", InboxController)
 application.register("review-keys", ReviewKeysController)
 application.register("settings-switches", SettingsSwitchesController)
+application.register("celebration", CelebrationController)
 application.register("goal-form", GoalFormController)
 application.register("sample-choice", SampleChoiceController)
 application.register("past-papers", PastPapersController)

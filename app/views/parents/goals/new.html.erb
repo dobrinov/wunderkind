@@ -1,20 +1,19 @@
-<%# A goal is written as the sentence a parent would say to the child —
-    „Мира, ако направиш поне 15 минути на ден в 5 дни всяка седмица,
-    получаваш кино в събота" — and the words that can change are chips in it.
-    A goal nobody can read back to their child is a goal that does not
-    motivate one, so the form *is* the reading.
+<%# „Нова цел": the reward first, because it is the point; then what counts
+    (all practice, or one assignment from the parent), the period, and the
+    conditions — each a row switched on by its checkbox, all of which must
+    hold. The defaults are a goal most children can reach: ten minutes on
+    four days of the week and seven answers in ten right.
 
-    Under it is what the child will actually see on „Днес" (the home page's
-    own partial, re-rendered by GoalsController#preview), so „Обещай" is
-    pressed knowing what it will say.
+    Under it is what the child will see on „Днес" (the home page's own
+    partial, re-rendered by GoalsController#preview) and how the goal would
+    have gone over the last weeks, so „Обещай" is pressed knowing both.
 
-    Everything works before the script arrives: the chips are radios inside
-    <details>, the parts one mode or period does not say are hidden by CSS
-    (.goal-sentence), and the hidden fields still post — the controller keeps
-    only the number that belongs to the mode that was chosen. %>
+    Everything works with no script: the parts a period or a condition does
+    not use fold away in CSS (.goal-form), and the unused numbers still post
+    — the controller keeps only the conditions whose box is ticked. %>
 <% first_name = @child.name.split.first %>
-<% goal_input = params[:goal] || {} %>
 <% back_path = params[:return_to] == "children" ? parents_children_path : parents_child_path(@child, tab: "goals") %>
+<% form = @form %>
 
 <div class="flex w-full max-w-2xl flex-col gap-5">
   <div>
@@ -25,50 +24,120 @@
     <h1 class="text-page font-black leading-tight tracking-[-.02em]"><%= t("goals.new_title", name: first_name) %></h1>
   </div>
 
-  <%= form_with model: @goal, url: parents_child_goals_path(@child), method: :post, class: "flex flex-col gap-5",
+  <%= form_with model: @goal, url: parents_child_goals_path(@child), method: :post, class: "goal-form flex flex-col gap-5",
                 html: { novalidate: true },
                 data: { controller: "goal-form", goal_form_url_value: preview_parents_child_goals_path(@child),
-                        action: "input->goal-form#refresh change->goal-form#refresh keydown.esc->goal-form#close" } do |f| %>
+                        action: "input->goal-form#refresh change->goal-form#refresh" } do |f| %>
     <% if params[:return_to] == "children" %>
       <%= hidden_field_tag :return_to, "children" %>
     <% end %>
 
-    <section class="flex flex-col gap-5 rounded-[20px] bg-white p-5 ring-1 ring-ink-150 sm:p-6">
-      <div class="goal-sentence">
-        <%= t("goals.form.lead", name: first_name) %>
-        <span class="when-daily"><%= t("goals.form.at_least") %></span>
-        <span class="when-daily"><%= f.number_field :threshold,
-              value: @goal.threshold || goal_input[:threshold].presence || DailyPractice::DEFAULT_MINUTES,
-              min: 1, max: 1000, inputmode: "numeric", class: "goal-chip",
-              aria: { label: t("goals.form.threshold_label") } %></span>
-        <span class="when-total"><%= number_field_tag "goal[total_target]",
-              (@goal.total? && @goal.target) || goal_input[:total_target].presence || 100,
-              min: 1, max: 1000, inputmode: "numeric", class: "goal-chip",
-              aria: { label: t("goals.form.total_label") } %></span>
-        <%= render "slot", form: f, attribute: :metric, label: t("goals.form.metric_label"),
-                   options: Goal.metrics.keys.map { |metric| [ metric, t("goals.metrics.#{metric}") ] } %>
-        <%= render "slot", form: f, attribute: :mode, label: t("goals.form.mode_label"),
-                   options: Goal.modes.keys.map { |mode| [ mode, t("goals.form.modes.#{mode}") ] } %>
-        <span class="when-daily">
-          <%= t("goals.form.days_before") %>
-          <%= f.number_field :target, value: (@goal.daily? && @goal.target) || 5, min: 1, max: 31, inputmode: "numeric",
-                             class: "goal-chip", aria: { label: t("goals.form.days_label") } %>
-          <%= t("goals.form.days_after") %>
-        </span>
-        <%= render "slot", form: f, attribute: :period, label: t("goals.form.period_label"),
-                   options: Goal.periods.keys.map { |period| [ period, t("goals.periods.#{period}") ] } %><span class="when-once">
-          <%= t("goals.form.until") %>
-          <%= f.date_field :ends_on, value: @goal.ends_on || goal_input[:ends_on].presence || Time.zone.today.end_of_week,
-                           min: Time.zone.today, class: "goal-chip", aria: { label: t("goals.form.ends_on") } %></span>,
-        <%= t("goals.form.reward_lead") %>
-      </div>
-      <p class="-mt-3 text-meta font-bold text-ink-500"><%= t("goals.form.chips_hint") %></p>
+    <section class="card" aria-labelledby="goal-reward-title">
+      <header><h2 id="goal-reward-title" class="text-ui font-black"><%= t("goals.form.reward") %></h2></header>
+      <section class="flex flex-col gap-1.5">
+        <%= f.text_field :reward, maxlength: 200, required: true, placeholder: t("goals.form.reward_placeholder"),
+                         aria: { label: t("goals.form.reward") } %>
+        <p class="field-hint"><%= t("goals.form.reward_hint") %></p>
+      </section>
+    </section>
 
-      <div class="flex flex-col gap-1.5">
-        <%= f.label :reward, t("goals.form.reward"), class: "text-sm font-extrabold text-ink-700" %>
-        <%= f.text_field :reward, maxlength: 200, required: true, placeholder: t("goals.form.reward_placeholder") %>
-        <p class="text-meta font-bold text-ink-500"><%= t("goals.form.reward_hint") %></p>
-      </div>
+    <section class="card" aria-labelledby="goal-when-title">
+      <header><h2 id="goal-when-title" class="text-ui font-black"><%= t("goals.form.when_title") %></h2></header>
+      <section class="flex flex-col gap-5">
+        <% if @assignments.any? %>
+          <fieldset class="flex flex-col gap-2">
+            <legend class="mb-1 text-sm font-extrabold text-ink-700"><%= t("goals.form.scope_label") %></legend>
+            <div class="flex flex-wrap gap-2">
+              <label class="goal-option"><%= radio_button_tag "goal[parent_assignment_id]", "", @goal.parent_assignment_id.nil?, id: "goal_scope_all" %><%= t("goals.form.scope_all") %></label>
+              <% @assignments.each do |assignment| %>
+                <label class="goal-option"><%= radio_button_tag "goal[parent_assignment_id]", assignment.id, @goal.parent_assignment_id == assignment.id, id: "goal_scope_#{assignment.id}" %><%= t("goals.form.scope_assignment", name: assignment_exercise_names(assignment)) %></label>
+              <% end %>
+            </div>
+          </fieldset>
+        <% end %>
+
+        <fieldset class="flex flex-col gap-2">
+          <legend class="mb-1 text-sm font-extrabold text-ink-700"><%= t("goals.form.period_label") %></legend>
+          <div class="flex flex-wrap gap-2">
+            <% Goal.periods.each_key do |period| %>
+              <label class="goal-option"><%= f.radio_button :period, period %><%= t("goals.form.periods.#{period}") %></label>
+            <% end %>
+          </div>
+          <div class="when-once">
+            <label class="flex max-w-xs flex-col gap-1.5">
+              <span class="text-sm font-extrabold text-ink-700"><%= t("goals.form.ends_on") %></span>
+              <%= f.date_field :ends_on, value: @goal.ends_on || Time.zone.today.end_of_week, min: Time.zone.today,
+                               class: "h-11 w-full rounded-[12px] border border-ink-200 bg-white px-3 text-base font-bold text-ink-900" %>
+            </label>
+          </div>
+          <p class="field-hint"><%= t("goals.form.period_hint") %></p>
+        </fieldset>
+      </section>
+    </section>
+
+    <section class="card" aria-labelledby="goal-conditions-title">
+      <header class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="goal-conditions-title" class="text-ui font-black"><%= t("goals.form.conditions_title") %></h2>
+        <%= link_to t("goals.form.reset"), new_parents_child_goal_path(@child, return_to: params[:return_to]), class: "text-meta font-extrabold text-primary-700" %>
+      </header>
+      <section class="flex flex-col gap-2.5">
+        <div class="goal-condition">
+          <label><%= check_box_tag "goal[minutes_on]", "1", form[:minutes_on], id: "goal_minutes_on" %><%= t("goals.form.minutes_label") %></label>
+          <span class="goal-condition-controls">
+            <%= number_field_tag "goal[minutes]", form[:minutes], min: 1, max: Goal::BAR_LIMIT, inputmode: "numeric", class: "goal-number", aria: { label: t("goals.form.minutes_label") } %>
+            <%= t("goals.form.minutes_unit") %>
+          </span>
+        </div>
+        <div class="goal-condition">
+          <label><%= check_box_tag "goal[problems_on]", "1", form[:problems_on], id: "goal_problems_on" %><%= t("goals.form.problems_label") %></label>
+          <span class="goal-condition-controls">
+            <%= number_field_tag "goal[problems]", form[:problems], min: 1, max: Goal::BAR_LIMIT, inputmode: "numeric", class: "goal-number", aria: { label: t("goals.form.problems_label") } %>
+            <%= t("goals.form.problems_unit") %>
+          </span>
+        </div>
+        <div class="when-per-day">
+          <div class="flex flex-wrap items-center gap-2 px-3.5 text-sm font-bold text-ink-600">
+            <%= t("goals.form.days_before") %>
+            <%= number_field_tag "goal[days]", form[:days], min: 1, max: 31, inputmode: "numeric", class: "goal-number", aria: { label: t("goals.form.days_label") } %>
+            <span class="when-week"><%= t("goals.form.days_of_week") %></span>
+            <span class="when-month"><%= t("goals.form.days_of_month") %></span>
+            <span class="when-once"><%= t("goals.form.days_of_once") %></span>
+          </div>
+        </div>
+        <div class="goal-condition">
+          <label><%= check_box_tag "goal[accuracy_on]", "1", form[:accuracy_on], id: "goal_accuracy_on" %><%= t("goals.form.accuracy_label") %></label>
+          <span class="goal-condition-controls">
+            <%= t("goals.form.at_least") %>
+            <%= number_field_tag "goal[accuracy]", form[:accuracy], min: 10, max: 100, step: 5, inputmode: "numeric", class: "goal-number", aria: { label: t("goals.form.accuracy_label") } %>
+            <%= t("goals.form.accuracy_unit") %>
+          </span>
+        </div>
+        <div class="goal-condition">
+          <label><%= check_box_tag "goal[total_on]", "1", form[:total_on], id: "goal_total_on" %><%= t("goals.form.total_label") %></label>
+          <span class="goal-condition-controls">
+            <%= number_field_tag "goal[total]", form[:total], min: 1, max: Goal::TOTAL_LIMIT, inputmode: "numeric", class: "goal-number", aria: { label: t("goals.form.total_label") } %>
+            <%= t("goals.form.total_unit") %>
+          </span>
+        </div>
+        <p class="field-hint"><%= t("goals.form.conditions_hint", count: Goals::MIN_ACCURACY_ANSWERS) %></p>
+      </section>
+    </section>
+
+    <section class="card" aria-labelledby="goal-celebration-title">
+      <header><h2 id="goal-celebration-title" class="text-ui font-black"><%= t("goals.form.celebration_title") %></h2></header>
+      <section class="flex flex-col gap-2">
+        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-labelledby="goal-celebration-title">
+          <% Goal::CELEBRATIONS.each do |theme| %>
+            <label class="goal-theme">
+              <%= f.radio_button :celebration, theme %>
+              <span class="text-2xl" aria-hidden="true"><%= t("goals.celebrations.#{theme}.icon") %></span>
+              <span class="text-sm font-extrabold text-ink-900"><%= t("goals.celebrations.#{theme}.name") %></span>
+              <span class="text-caption font-bold text-muted"><%= t("goals.celebrations.#{theme}.age") %></span>
+            </label>
+          <% end %>
+        </div>
+        <p class="field-hint"><%= t("goals.form.celebration_hint", name: first_name) %></p>
+      </section>
     </section>
 
     <section class="flex flex-col gap-2.5 rounded-[20px] bg-ink-100 p-4">

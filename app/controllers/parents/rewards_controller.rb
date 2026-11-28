@@ -10,12 +10,26 @@ module Parents
   # parents read the same owed list, and whoever handed the reward over says
   # so — which clears it for both, so nobody gives it a second time.
   class RewardsController < BaseController
+    # The celebration the child saw (or will see) for this reward, played for
+    # the parent — „Виж празненството" — without stamping it as seen.
+    def show
+      @award = find_award
+      @result = Goals.result_for(@award)
+    end
+
     def update
-      award = GoalAward.joins(:goal).where(goals: { child_id: current_user.children.select(:id) }).find(params[:id])
+      award = find_award
       award.use!
 
       redirect_to helpers.internal_path(params[:return_to], parents_child_path(award.goal.child_id, tab: "goals")),
                   notice: t("goals.reward_used")
+    end
+
+    private
+
+    def find_award
+      GoalAward.joins(:goal).where(goals: { child_id: current_user.children.select(:id) }).
+        includes(goal: [ :child, :parent, :parent_assignment ]).find(params[:id])
     end
   end
 end

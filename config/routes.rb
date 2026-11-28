@@ -221,7 +221,7 @@ end
     end
     # „Как да те наричат децата?"
     resource :name_for_children, only: [ :update ], controller: "names_for_children"
-    resources :rewards, only: [ :update ]
+    resources :rewards, only: [ :show, :update ]
     resources :focus_rewards, only: [ :update ]
   end
 

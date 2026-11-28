@@ -88,6 +88,7 @@
   <%= render "focus", focus: @focus, finished: @finished_focus, celebrate: @celebrate %>
 
   <%= render "goals", standings: @standings, rewards: @rewards %>
+  <%= render "goals/celebration", award: @celebration, result: @celebration_result if @celebration %>
 
   <% if @report_replies.any? %>
     <%= render "report_replies", replies: @report_replies %>

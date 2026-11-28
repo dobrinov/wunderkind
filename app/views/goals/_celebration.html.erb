@@ -1,0 +1,113 @@
+<%# A goal won, celebrated once, full screen, in the goal's theme
+    (Goal#celebration_theme): stars and balloons for the youngest, a trophy
+    and a burst of coins, a quiet ring closing for teenagers, a rocket for
+    anyone. The numbers are the period's own (Goals.result_for) and the reward
+    is the parent's words, verbatim.
+
+    A <dialog> opened with showModal by celebration_controller, so Esc and the
+    button both close it and the page behind is inert. Every animation stops
+    under prefers-reduced-motion and the screen still says everything.
+    locals: award, result, preview (a parent looking: a replay button, no
+    stamp — see RewardsController#show), back_url (where closing it
+    goes, for that page) %>
+<% preview = local_assigns.fetch(:preview, false) %>
+<% goal = award.goal %>
+<% theme = goal.celebration_theme %>
+<% name = goal.child.name.split.first %>
+<% stats = result.checks.map do |check|
+     case check.key
+     when :days then [ "#{check.done}/#{check.target}", t("goals.celebration.stat_days") ]
+     when :total then [ check.done.to_s, t("goals.celebration.stat_total") ]
+     else [ "#{check.done}%", t("goals.celebration.stat_accuracy") ]
+     end
+   end %>
+<dialog class="celebration celebration-<%= theme %>" aria-labelledby="celebration-title-<%= award.id %>"
+        data-controller="celebration" data-action="close->celebration#closed"
+        <% if local_assigns[:back_url] %>data-back-url="<%= back_url %>"<% end %>>
+  <% if preview %>
+    <button type="button" class="celebration-replay" data-action="celebration#replay"><%= t("goals.celebration.replay") %></button>
+  <% end %>
+
+  <div class="celebration-sky" aria-hidden="true">
+    <% case theme %>
+    <% when "stars" %>
+      <% [ [ 6, 5, -1, "#f59e0b", 22 ], [ 20, 6.5, -3, "#ec4899", 16 ], [ 38, 4.5, -2, "#5048e5", 20 ], [ 58, 5.8, -4, "#10b981", 18 ], [ 76, 5.2, -0.5, "#f59e0b", 24 ], [ 90, 6, -2.5, "#ec4899", 14 ] ].each do |left, duration, delay, color, size| %>
+        <svg class="celebration-confetti" style="left: <%= left %>%; animation-duration: <%= duration %>s; animation-delay: <%= delay %>s" width="<%= size %>" height="<%= size %>" viewBox="0 0 24 24" fill="<%= color %>"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/></svg>
+      <% end %>
+      <% [ [ 6, 9, -4, "#f472b6" ], [ 78, 10, -7, "#818cf8" ] ].each do |left, duration, delay, color| %>
+        <svg class="celebration-balloon" style="left: <%= left %>%; animation-duration: <%= duration %>s; animation-delay: <%= delay %>s" width="56" height="90" viewBox="0 0 56 90"><ellipse cx="28" cy="30" rx="24" ry="29" fill="<%= color %>"/><ellipse cx="20" cy="20" rx="6" ry="9" fill="#fff" opacity=".35"/><path d="M28 59 Q24 75 30 90" stroke="#9a9ab0" fill="none"/></svg>
+      <% end %>
+    <% when "trophy" %>
+      <svg class="celebration-rays" viewBox="0 0 200 200"><g fill="#7f7ff7" opacity=".35"><% 12.times do |i| %><path d="M100 100L95 0h10z" transform="rotate(<%= i * 30 %> 100 100)"/><% end %></g></svg>
+      <% [ [ -150, -180, 0.2 ], [ 140, -200, 0.5 ], [ -170, 60, 0.8 ], [ 160, 90, 1.1 ], [ -40, -260, 1.4 ], [ 60, -240, 0.35 ] ].each do |x, y, delay| %>
+        <span class="celebration-coin" style="--x: <%= x %>px; --y: <%= y %>px; animation-delay: <%= delay %>s"></span>
+      <% end %>
+    <% when "level" %>
+      <% [ [ 18, 0.3 ], [ 31, 1.6 ], [ 51, 0.9 ], [ 67, 2.2 ], [ 82, 1.2 ] ].each do |left, delay| %>
+        <span class="celebration-spark" style="left: <%= left %>%; animation-delay: <%= delay %>s"></span>
+      <% end %>
+    <% else %>
+      <% [ [ 10, 10, 0 ], [ 80, 7, 0.6 ], [ 51, 17, 1.2 ], [ 23, 36, 0.3 ], [ 87, 31, 0.9 ], [ 8, 62, 1.5 ] ].each do |left, top, delay| %>
+        <span class="celebration-twinkle" style="left: <%= left %>%; top: <%= top %>%; animation-delay: <%= delay %>s"></span>
+      <% end %>
+      <% [ [ 15, 1.1, -0.2 ], [ 38, 0.9, -0.6 ], [ 64, 1.3, -0.4 ], [ 85, 1, -0.8 ] ].each do |left, duration, delay| %>
+        <span class="celebration-streak" style="left: <%= left %>%; animation-duration: <%= duration %>s; animation-delay: <%= delay %>s"></span>
+      <% end %>
+      <svg class="celebration-planet" width="160" height="160" viewBox="0 0 160 160"><circle cx="80" cy="80" r="50" fill="#0f766e"/><circle cx="62" cy="64" r="10" fill="#14b8a6" opacity=".6"/><circle cx="96" cy="98" r="7" fill="#14b8a6" opacity=".6"/><ellipse cx="80" cy="80" rx="78" ry="16" fill="none" stroke="#5eead4" stroke-width="5" transform="rotate(-18 80 80)"/></svg>
+    <% end %>
+  </div>
+
+  <div class="celebration-stage">
+    <div class="celebration-hero">
+      <% case theme %>
+      <% when "stars" %>
+        <svg width="190" height="190" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M50 6l12.4 27.6 30 3.2-22.4 20.2 6.4 29.6L50 71.4 23.6 86.6 30 57 7.6 36.8l30-3.2z" fill="#fbbf24" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="41" cy="45" r="4" fill="#17162b"/><circle cx="59" cy="45" r="4" fill="#17162b"/>
+          <circle cx="35" cy="54" r="4" fill="#fb7185" opacity=".6"/><circle cx="65" cy="54" r="4" fill="#fb7185" opacity=".6"/>
+          <path d="M42 55 Q50 63 58 55" stroke="#17162b" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>
+      <% when "trophy" %>
+        <svg width="170" height="186" viewBox="0 0 170 186" aria-hidden="true">
+          <defs><linearGradient id="celebration-gold-<%= award.id %>" x1="0" x2="1"><stop offset="0" stop-color="#b45309"/><stop offset=".45" stop-color="#fde68a"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs>
+          <path d="M40 18h90v50a45 45 0 0 1-90 0z" fill="url(#celebration-gold-<%= award.id %>)"/>
+          <path d="M40 30H16v14a28 28 0 0 0 28 28M130 30h24v14a28 28 0 0 1-28 28" fill="none" stroke="#f59e0b" stroke-width="9" stroke-linecap="round"/>
+          <rect x="76" y="110" width="18" height="34" fill="#d97706"/><rect x="50" y="144" width="70" height="16" rx="4" fill="url(#celebration-gold-<%= award.id %>)"/>
+          <rect x="38" y="160" width="94" height="24" rx="6" fill="#312e81" stroke="#fbbf24" stroke-width="2"/>
+          <path d="M85 40l6 13 14 1.5-10.5 9.5 3 14L85 71l-12.5 7 3-14L65 54.5 79 53z" fill="#fff" opacity=".85"/>
+        </svg>
+      <% when "level" %>
+        <svg width="180" height="180" viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="90" fill="none" stroke="#27273d" stroke-width="10"/>
+          <circle class="celebration-ring" cx="100" cy="100" r="90" fill="none" stroke="#a5aaff" stroke-width="10" stroke-linecap="round" transform="rotate(-90 100 100)"/>
+          <path class="celebration-tick" d="M70 102l20 20 42-44" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      <% else %>
+        <svg width="110" height="210" viewBox="0 0 120 230" aria-hidden="true">
+          <path d="M60 6c26 22 34 60 30 104H30C26 66 34 28 60 6z" fill="#fff"/>
+          <path d="M60 6c10 8 18 20 23 34H37C42 26 50 14 60 6z" fill="#f43f5e"/>
+          <circle cx="60" cy="68" r="14" fill="#7f7ff7" stroke="#312e81" stroke-width="5"/>
+          <path d="M30 80L8 120l22-6zM90 80l22 40-22-6z" fill="#f43f5e"/>
+          <rect x="42" y="110" width="36" height="12" rx="3" fill="#9a9ab0"/>
+          <g class="celebration-flame"><path d="M44 122q16 70 16 100q0-30 16-100z" fill="#fbbf24"/><path d="M52 122q8 40 8 64q0-24 8-64z" fill="#fff7ed"/></g>
+        </svg>
+      <% end %>
+    </div>
+
+    <h1 id="celebration-title-<%= award.id %>" class="celebration-title celebration-step-1"><%= t("goals.celebration.#{theme}.title", name: name) %></h1>
+    <p class="celebration-sub celebration-step-1"><%= goal_sentence(goal) %> · <span class="whitespace-nowrap"><%= goal_window([ award.period_start, award.period_end ]) %></span></p>
+
+    <ul class="celebration-stats celebration-step-2">
+      <% stats.each do |value, label| %>
+        <li><span class="celebration-stat-value"><%= value %></span><span class="celebration-stat-label"><%= label %></span></li>
+      <% end %>
+    </ul>
+
+    <div class="celebration-reward celebration-step-3">
+      <span class="celebration-reward-from"><%= t("goals.celebration.promised", name: goal.parent.name_for_children) %></span>
+      <span class="celebration-reward-text"><%= award.reward %></span>
+    </div>
+
+    <button type="button" class="celebration-close celebration-step-3" data-action="celebration#close" autofocus><%= t("goals.celebration.#{theme}.button") %></button>
+  </div>
+</dialog>

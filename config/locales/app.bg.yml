@@ -11,6 +11,8 @@ bg:
         threshold: "Количеството на ден"
         ends_on: "Крайният срок"
         reward: "Наградата"
+        criteria: "Условията"
+        parent_assignment: "Задачата"
       parent_assignment:
         exercises: "Упражненията"
         weekdays: "Дните"
@@ -70,6 +72,14 @@ bg:
               before_start: "не може да е преди началото"
         goal:
           attributes:
+            criteria:
+              no_effort: "трябва да включват минути или задачи на ден, или общ брой задачи"
+              bar_out_of_range: "искат на ден между 1 и %{limit}"
+              days_out_of_range: "искат поне 1 ден"
+              total_out_of_range: "искат общо между 1 и %{limit} задачи"
+              accuracy_out_of_range: "искат процент верни между 10 и 100"
+            parent_assignment:
+              invalid: "не е на това дете"
             target:
               too_many_days: "е повече от дните в периода — най-много %{count}"
             ends_on:
@@ -2620,8 +2630,61 @@ bg:
       month: "всеки месец"
       once: "еднократно"
     sentence:
-      daily: "поне %{threshold} %{unit} на ден, %{count} дни"
+      days: "поне %{bars} на ден, %{count} дни"
       total: "общо %{count} %{unit}"
+      accuracy: "поне %{percent}% верни"
+      in_assignment: "в задачата „%{name}“"
+    check:
+      days: "Дни: %{done} от %{target}"
+      total: "Общо: %{done} от %{target}"
+      accuracy: "Верни: %{percent}% (цел %{target}%)"
+      accuracy_waiting: "Верни: броят се след %{needed} задачи (сега %{count})"
+    hindsight:
+      week:
+        one: "Последните %{of} седмици %{name} щеше да я спечели %{count} път."
+        other: "Последните %{of} седмици %{name} щеше да я спечели %{count} пъти."
+      month:
+        one: "Последните %{of} месеца %{name} щеше да я спечели %{count} път."
+        other: "Последните %{of} месеца %{name} щеше да я спечели %{count} пъти."
+      none: "Може би е твърде трудна за начало."
+      some: "Постижима, но с усилие."
+      all: "Сигурно е твърде лесна."
+    celebrations:
+      stars:
+        icon: "⭐"
+        name: "Звездички"
+        age: "5–8 г."
+      trophy:
+        icon: "🏆"
+        name: "Купа"
+        age: "9–12 г."
+      level:
+        icon: "✅"
+        name: "Ниво"
+        age: "13+ г."
+      rocket:
+        icon: "🚀"
+        name: "Ракета"
+        age: "всяка възраст"
+    celebration:
+      stat_days: "дни"
+      stat_total: "задачи"
+      stat_accuracy: "верни"
+      promised: "%{name} обеща"
+      replay: "↻ Пусни отново"
+      see: "Виж празненството"
+      stars:
+        title: "Браво, %{name}!"
+        button: "Ура!"
+      trophy:
+        title: "Целта е изпълнена!"
+        button: "Супер!"
+      level:
+        title: "Изпълнено."
+        button: "Продължи"
+      rocket:
+        title: "Към звездите, %{name}!"
+        button: "Страхотно!"
     first_period:
       week: "Тази първа седмица е до %{date} — сега стигат %{target}."
       month: "Този първи месец е до края му — сега стигат %{target}."
@@ -2630,26 +2693,39 @@ bg:
       month: "всеки месец"
       once: "до %{date}"
     form:
-      lead: "%{name}, ако направиш"
-      at_least: "поне"
-      days_before: "в"
-      days_after: "дни"
-      until: "до"
-      reward_lead: "получаваш:"
-      modes:
-        daily: "на ден"
-        total: "общо"
-      metric_label: "Какво броим"
-      mode_label: "На ден или общо"
+      when_title: "Какво броим и кога"
+      scope_label: "Какво се брои"
+      scope_all: "Цялата тренировка"
+      scope_assignment: "Задачата „%{name}“"
       period_label: "Колко често"
-      threshold_label: "Колко на ден"
-      total_label: "Колко общо"
-      days_label: "В колко дни"
+      periods:
+        week: "Всяка седмица"
+        month: "Всеки месец"
+        once: "До дата"
+      period_hint: "Седмицата е от понеделник до неделя. Пропуснат ден не проваля целта, стига дните да се съберат."
       ends_on: "Краен срок"
-      chips_hint: "Докосни оцветените думи, за да ги смениш."
+      conditions_title: "Условия · всички трябва да са изпълнени"
+      reset: "Върни препоръчаното"
+      minutes_label: "Минути на ден"
+      minutes_unit: "минути"
+      problems_label: "Задачи на ден"
+      problems_unit: "задачи, в същите дни"
+      days_before: "В колко дни:"
+      days_label: "В колко дни"
+      days_of_week: "от 7 в седмицата"
+      days_of_month: "от месеца"
+      days_of_once: "до крайния срок"
+      accuracy_label: "Верни отговори"
+      at_least: "поне"
+      accuracy_unit: "% за периода"
+      total_label: "Общо задачи"
+      total_unit: "за периода"
+      conditions_hint: "Процентът се брои след поне %{count} задачи, за да не се печели с 3 от 3. Грешките, решени отново в „Преговор“, не се броят срещу детето."
+      celebration_title: "Празненство"
+      celebration_hint: "%{name} ще го види веднъж, на цял екран, щом спечели наградата."
       reward: "Награда"
       reward_placeholder: "1 час Minecraft през уикенда"
-      reward_hint: "Напиши я с твои думи — детето вижда точно това."
+      reward_hint: "Напиши я с твои думи. Детето вижда точно това."
       preview: "Така %{name} ще я вижда на „Днес“"
       save: "Обещай"
       back: "Назад към %{name}"

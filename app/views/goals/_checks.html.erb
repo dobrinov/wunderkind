@@ -1,0 +1,14 @@
+<%# The conditions of a goal beyond its main one, a line each, under the bar
+    every screen draws for the main one (Goals::Progress#headline). A goal of
+    one condition says nothing here: its bar already is the whole story.
+    locals: progress %>
+<% others = progress.checks - [ progress.headline ] %>
+<% if others.any? %>
+  <ul class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-caption font-bold">
+    <% others.each do |check| %>
+      <li class="<%= check.complete? ? "text-green-700" : "text-muted" %>">
+        <%= goal_check_line(check) %><% if check.complete? %> ✓<% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

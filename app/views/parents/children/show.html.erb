@@ -110,6 +110,7 @@
                 <% if @co_parented %>· <%= t("family.credit.promised_by", name: award.goal.parent.name_for_children) %><% end %>
               </div>
             </div>
+            <%= link_to t("goals.celebration.see"), parents_reward_path(award), class: "shrink-0 text-meta font-extrabold text-primary-700" %>
             <%= button_to t("goals.mark_used"), parents_reward_path(award), method: :patch,
                           form_class: "shrink-0", class: "button button-secondary" %>
           </li>
@@ -151,6 +152,7 @@
                     <%= standing.progress.done %>/<%= standing.progress.target %>
                   </span>
                 </div>
+                <%= render "goals/checks", progress: standing.progress %>
               </div>
               <%= button_to t("goals.archive"), parents_goal_path(standing.goal), method: :delete,
                             form_class: "shrink-0", class: "button button-secondary",

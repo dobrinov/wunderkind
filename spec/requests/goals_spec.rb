@@ -150,33 +150,36 @@ describe "Goals a parent sets, and the rewards they pay", type: :request do
       response.body.should_not include(I18n.t("goals.archive"))
     end
 
-    it "sets a goal through the form, keeping only the number its mode uses" do
+    it "sets a goal through the form, keeping only the ticked conditions" do
       sign_in parent
       post "/parents/children/#{child.id}/goals", params: {
-        goal: { metric: "minutes", mode: "daily", period: "week",
-                threshold: "15", target: "5", total_target: "100", reward: "1 час Minecraft" }
+        goal: { period: "week", minutes_on: "1", minutes: "15", problems_on: "0", problems: "8", days: "5",
+                accuracy_on: "1", accuracy: "70", total_on: "0", total: "100", celebration: "trophy",
+                reward: "1 час Minecraft" }
       }
 
       goal = Goal.last
-      goal.target.should eq(5)
-      goal.threshold.should eq(15)
+      goal.criteria.should eq("days" => { "minutes" => 15, "count" => 5 }, "accuracy" => 70)
+      goal.celebration.should eq("trophy")
+      # The older release reads these: the main condition, as the goal it most resembles.
+      [ goal.metric, goal.mode, goal.threshold, goal.target ].should eq([ "minutes", "daily", 15, 5 ])
       goal.reward.should eq("1 час Minecraft")
       response.should redirect_to("/parents/children/#{child.id}?tab=goals")
     end
 
-    # The form is the sentence: every choice is a radio (so it works with no
-    # script), and under it is the child's own card, drawn by the home page's
-    # partial, saying what they will read.
-    it "writes the new goal as one sentence, with the child's card under it" do
+    # Every condition is a checkbox row and every choice a radio, so the form
+    # works with no script; under it is the child's own card, drawn by the
+    # home page's partial, saying what they will read.
+    it "offers the conditions with sensible defaults, and the child's card under them" do
       sign_in parent
       get new_parents_child_goal_path(child)
 
-      response.body.should include(I18n.t("goals.form.lead", name: "Мими"))
-      { metric: %w[minutes problems correct], mode: %w[daily total], period: %w[week month once] }.each do |name, values|
-        values.each { |value| response.body.should match(/type="radio" value="#{value}"[^>]*name="goal\[#{name}\]"/) }
-      end
+      response.body.should include(I18n.t("goals.form.conditions_title"))
+      %w[minutes_on accuracy_on].each { |box| response.body.should match(/name="goal\[#{box}\]"[^>]*checked/) }
+      %w[problems_on total_on].each { |box| response.body.should_not match(/name="goal\[#{box}\]"[^>]*checked/) }
+      Goal::CELEBRATIONS.each { |theme| response.body.should match(/type="radio" value="#{theme}"[^>]*name="goal\[celebration\]"/) }
       response.body.should include(%(<turbo-frame id="goal_preview"))
-      response.body.should include(I18n.t("goals.child_title"))
+      response.body.should include(CGI.escapeHTML(I18n.t("goals.sentence.accuracy", percent: 70)))
       response.body.should include(I18n.t("goals.form.save"))
     end
 
@@ -185,8 +188,7 @@ describe "Goals a parent sets, and the rewards they pay", type: :request do
 
       expect {
         get preview_parents_child_goals_path(child), params: {
-          goal: { metric: "problems", mode: "total", period: "once", ends_on: 3.days.from_now.to_date.iso8601,
-                  threshold: "15", target: "5", total_target: "40", reward: "Кино в събота" }
+          goal: { period: "once", ends_on: 3.days.from_now.to_date.iso8601, total_on: "1", total: "40", reward: "Кино в събота" }
         }
       }.not_to change(Goal, :count)
 
@@ -199,17 +201,24 @@ describe "Goals a parent sets, and the rewards they pay", type: :request do
     it "says in the preview what would stop the goal saving" do
       sign_in parent
       get preview_parents_child_goals_path(child), params: {
-        goal: { metric: "minutes", mode: "daily", period: "week", threshold: "15", target: "9", reward: "" }
+        goal: { period: "week", minutes_on: "1", minutes: "15", days: "9", reward: "" }
       }
 
       response.body.should include(I18n.t("activerecord.errors.models.goal.attributes.target.too_many_days", count: 7))
       response.body.should_not include(I18n.t("goals.child_title"))
     end
 
+    it "refuses a goal of nothing but a share of right answers" do
+      sign_in parent
+      get preview_parents_child_goals_path(child), params: { goal: { period: "week", accuracy_on: "1", accuracy: "70" } }
+
+      response.body.should include(I18n.t("activerecord.errors.models.goal.attributes.criteria.no_effort"))
+    end
+
     it "keeps what was typed when the goal is refused" do
       sign_in parent
       post "/parents/children/#{child.id}/goals", params: {
-        goal: { metric: "minutes", mode: "daily", period: "week", threshold: "20", target: "9", reward: "Кино" }
+        goal: { period: "week", minutes_on: "1", minutes: "20", days: "9", reward: "Кино" }
       }
 
       response.should have_http_status(:unprocessable_entity)
@@ -225,22 +234,23 @@ describe "Goals a parent sets, and the rewards they pay", type: :request do
       sign_in parent
 
       post "/parents/children/#{child.id}/goals", params: {
-        goal: { metric: "minutes", mode: "daily", period: "week", threshold: "15", target: "5", reward: "Кино" }
+        goal: { period: "week", minutes_on: "1", minutes: "15", days: "5", reward: "Кино" }
       }
 
       Goal.count.should eq(0)
     end
 
-    it "takes the total field when the total mode is chosen" do
+    it "counts only one assignment's sessions when the goal names it" do
       sign_in parent
+      assignment = ParentAssignment.create!(child: child, parent: parent, exercises: [ Exercises.all.first.slug ],
+                                            question_count: 5, schedule: :daily, starts_on: Time.zone.today)
       post "/parents/children/#{child.id}/goals", params: {
-        goal: { metric: "problems", mode: "total", period: "month",
-                threshold: "15", target: "5", total_target: "100", reward: "Кино" }
+        goal: { period: "week", total_on: "1", total: "20", parent_assignment_id: assignment.id, reward: "Кино" }
       }
 
       goal = Goal.last
-      goal.target.should eq(100)
-      goal.threshold.should be_nil
+      goal.parent_assignment.should eq(assignment)
+      [ goal.mode, goal.metric, goal.target ].should eq([ "total", "problems", 20 ])
     end
 
     it "marks a reward used, and only the parent who set it can" do
@@ -347,7 +357,7 @@ describe "Goals a parent sets, and the rewards they pay", type: :request do
       sign_in parent
       post parents_child_goals_path(child), params: {
         return_to: "children",
-        goal: { metric: "minutes", mode: "daily", period: "week", threshold: 15, target: 5, reward: "кино" }
+        goal: { period: "week", minutes_on: "1", minutes: "15", days: "5", reward: "кино" }
       }
 
       response.should redirect_to(parents_children_path)

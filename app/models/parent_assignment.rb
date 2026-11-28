@@ -22,6 +22,7 @@ class ParentAssignment < ApplicationRecord
   belongs_to :child, class_name: "User"
   belongs_to :parent, class_name: "User"
   has_many :assignments, dependent: :nullify
+  has_many :goals, dependent: :nullify
 
   # How hard, against the child's rating in what is asked: the same target as
   # everyday practice, or a step either side of it (ParentAssignments::LIFT).

@@ -467,6 +467,7 @@ offered = ->(child) { Exercises.offer(child).flat_map(&:entries) }
 # else whatever has the most problems near her.
 eli_offer = offered.(eli)
 eli_exercise = (eli_offer.find { |entry| entry.exercise.slug == "add_carry" } || eli_offer.max_by(&:near))&.exercise
+weekdays = nil
 if eli_exercise
   weekdays = ParentAssignment.create!(parent: ivana, child: eli, exercises: [ eli_exercise.slug ], question_count: 8,
                                       schedule: :chosen_days, weekdays: [ 1, 2, 3, 4, 5 ], starts_on: today - 9)
@@ -492,6 +493,11 @@ end
 # goal already paid (Ели practised most days for weeks), a monthly one still
 # running, and a one-off for the managed child. Progress is measured from the
 # answers above rather than written here — see Goals.
+#
+# Then two of several conditions (Goal#criteria): minutes on enough days and
+# a share right, with the rocket; and one counting only the weekday
+# assignment, with the trophy. Ели's newest award is left uncelebrated, so
+# signing in as her plays the celebration once.
 
 puts "  Goals and rewards..."
 Goal.create!(parent: ivana, child: eli, metric: :minutes, mode: :daily, period: :week,
@@ -504,7 +510,19 @@ Goal.create!(parent: ivana, child: niya, metric: :problems, mode: :total, period
              target: 20, starts_on: 2.weeks.ago.to_date, ends_on: 1.week.from_now.to_date,
              reward: "Нова книжка с пъзели")
 
+Goal.create!(parent: ivana, child: eli, period: :week, starts_on: 6.weeks.ago.to_date, celebration: "rocket",
+             criteria: { "days" => { "minutes" => 10, "count" => 3 }, "accuracy" => 60 },
+             reward: "Пица в петък")
+if weekdays
+  Goal.create!(parent: ivana, child: eli, period: :week, starts_on: weekdays.starts_on, celebration: "trophy",
+               parent_assignment: weekdays, criteria: { "days" => { "problems" => 8, "count" => 4 } },
+               reward: "Избира филма в неделя")
+end
+
 [ eli, niya ].each { |child| Goals.refresh!(child) }
+eli_awards = GoalAward.joins(:goal).where(goals: { child_id: eli.id }).recent_first.to_a
+eli_awards.drop(1).each { |award| award.update_column(:celebrated_at, award.earned_at) }
+GoalAward.joins(:goal).where(goals: { child_id: niya.id }).find_each { |award| award.update_column(:celebrated_at, award.earned_at) }
 # One of Ели's rewards has already been handed over, so the parent's page shows
 # both halves of the list.
 GoalAward.joins(:goal).where(goals: { child_id: eli.id }).order(:period_start).first&.use!

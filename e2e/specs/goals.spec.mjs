@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test"
 import { signIn } from "../support/helpers.mjs"
 
 test.describe("Goals and rewards", () => {
-  test("a parent sets a goal and the child sees it in the parent's own words", async ({ page }) => {
+  test("a parent sets a goal of several conditions and the child sees it in the parent's own words", async ({ page }) => {
     await signIn(page, "parent@e2e.test")
 
     await page.getByRole("link", { name: "Виж напредъка" }).first().click()
@@ -14,33 +14,55 @@ test.describe("Goals and rewards", () => {
 
     await page.getByRole("link", { name: "Нова цел" }).click()
 
-    // The goal is a sentence; a coloured word opens the choices for it, and
-    // the card under it is redrawn by the server in the child's own words.
+    // The suggested goal: minutes on four days and seven answers in ten. The
+    // card under the form is redrawn by the server in the child's own words.
     const preview = page.locator("#goal_preview")
-    await page.locator(".goal-slot summary", { hasText: "на ден" }).click()
-    await page.locator(".goal-option", { hasText: "общо" }).click()
-    await expect(page.locator(".goal-slot[open]")).toHaveCount(0)
-    await page.getByLabel("Колко общо").fill("60")
-    await expect(preview).toContainText("общо 60 минути тренировка")
-    await page.locator(".goal-slot summary", { hasText: "общо" }).click()
-    await page.locator(".goal-option", { hasText: "на ден" }).click()
-    await expect(preview).toContainText(/поне \d+ минути тренировка на ден, 5 дни/)
+    await expect(preview).toContainText("поне 70% верни")
+    await expect(preview).toContainText(/поне \d+ минути тренировка на ден, 4 дни/)
 
-    await page.getByLabel("Награда").fill("Разходка до зоопарка")
+    await page.locator("#goal_accuracy_on").uncheck()
+    await expect(preview).not.toContainText("верни")
+    await page.locator("#goal_total_on").check()
+    await page.getByRole("spinbutton", { name: "Общо задачи" }).fill("60")
+    await expect(preview).toContainText("общо 60 решени задачи")
+
+    // The days row belongs to the per-day conditions and folds away without them.
+    await page.locator("#goal_minutes_on").uncheck()
+    await expect(page.getByRole("spinbutton", { name: "В колко дни" })).toBeHidden()
+    await page.locator("#goal_minutes_on").check()
+
+    await page.getByRole("textbox", { name: "Награда" }).fill("Разходка до зоопарка")
     await expect(preview).toContainText("Разходка до зоопарка")
+    await page.locator(".goal-theme", { hasText: "Ракета" }).click()
     await page.getByRole("button", { name: "Обещай" }).click()
 
     await page.waitForURL(/\/parents\/children\/\d+/)
     await expect(page.getByText("Разходка до зоопарка")).toBeVisible()
-    // Two goals now, the fixture's and the one just set: both read as the
-    // sentence a parent would say.
-    await expect(page.getByText(/поне .* на ден/)).toHaveCount(2)
+    await expect(page.getByText(/общо 60 решени задачи/)).toBeVisible()
 
-    // The child reads it on their own home page, verbatim — the half that
-    // makes the feature work at all.
+    // The child reads it on their own home page, verbatim.
     await page.getByRole("button", { name: "Влез в профила" }).click()
     await page.waitForURL(/home/)
     await expect(page.getByText("Цели и награди")).toBeVisible()
     await expect(page.getByText("Разходка до зоопарка")).toBeVisible()
+  })
+
+  test("a won goal is celebrated once, full screen, in its theme", async ({ page }) => {
+    await signIn(page, "celebrate-parent@e2e.test")
+    await page.getByRole("link", { name: "Виж напредъка" }).first().click()
+    await page.waitForURL(/\/parents\/children\/\d+/)
+    await page.getByRole("button", { name: "Влез в профила" }).click()
+    await page.waitForURL(/home/)
+
+    const celebration = page.getByRole("dialog", { name: "Към звездите, Лора!" })
+    await expect(celebration).toBeVisible()
+    await expect(celebration).toContainText("Кино в неделя")
+    await expect(celebration).toContainText("Деница обеща")
+    await celebration.getByRole("button", { name: "Страхотно!" }).click()
+    await expect(celebration).toBeHidden()
+
+    await page.reload()
+    await expect(page.getByText("Кино в неделя").first()).toBeVisible()
+    await expect(page.getByRole("dialog", { name: "Към звездите, Лора!" })).toHaveCount(0)
   })
 })

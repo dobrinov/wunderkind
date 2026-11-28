@@ -1,22 +1,36 @@
 <%# What the child will read on „Днес" once this goal is set — the home
-    page's own partial with the goal not yet started, so the preview and the
-    real card cannot word it differently. Re-rendered by GoalsController#preview
-    as the sentence changes (goal_form_controller).
+    page's own partial with nothing done yet, so the preview and the real card
+    cannot word it differently. Re-rendered by GoalsController#preview as the
+    form changes (goal_form_controller).
+
+    Under it, how the goal would have gone over the child's last whole weeks
+    or months (Goals.hindsight): a parent about to promise something can see
+    a goal nobody could win, or one already won without trying.
 
     The reward is the one field a goal is born without, so its absence is not
     reported as a mistake here; anything else that would refuse to save is
-    said under the card, before „Обещай" is pressed rather than after. %>
+    said under the card, before „Обещай" is pressed rather than after.
+    locals: goal, child %>
 <%= turbo_frame_tag "goal_preview" do %>
   <% goal.valid? %>
   <% problems = goal.errors.reject { |error| error.attribute == :reward } %>
   <% if problems.any? %>
     <div class="alert-warning" role="status">
-      <%= problems.map(&:full_message).to_sentence %>
+      <%= problems.map(&:full_message).uniq.to_sentence %>
     </div>
   <% else %>
     <% goal.reward = goal.reward.presence || "…" %>
     <% period = goal.starts_on && Goals.current_period(goal) %>
-    <% standing = Goals::Standing.new(goal: goal, period: period, progress: Goals::Progress.new(done: 0, target: period ? Goals.target_for(goal, period) : goal.target)) %>
-    <%= render "home/goals", rewards: [], standings: [ standing ] %>
+    <% if period %>
+      <% standing = Goals::Standing.new(goal: goal, period: period, progress: Goals.progress(goal, period, Goals::Tally.blank)) %>
+      <%= render "home/goals", rewards: [], standings: [ standing ] %>
+    <% end %>
+    <% won, of = Goals.hindsight(goal, child) %>
+    <% if of %>
+      <p class="px-1 text-meta font-bold text-ink-700" id="goal-hindsight">
+        <%= t("goals.hindsight.#{goal.period}", name: child.name.split.first, count: won, of: of) %>
+        <span class="text-muted"><%= t("goals.hindsight.#{won.zero? ? "none" : (won == of ? "all" : "some")}") %></span>
+      </p>
+    <% end %>
   <% end %>
 <% end %>

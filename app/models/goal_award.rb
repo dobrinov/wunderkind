@@ -9,8 +9,15 @@ class GoalAward < ApplicationRecord
 
   scope :unused, -> { where(used_at: nil) }
   scope :recent_first, -> { order(earned_at: :desc) }
+  # Won and not yet celebrated: the child has not been shown it
+  # (goals/_celebration). Stamped by the child only, like Coins.mark_seen!.
+  scope :uncelebrated, -> { where(celebrated_at: nil) }
 
   def used? = used_at.present?
+
+  def celebrate!
+    update_column(:celebrated_at, Time.current) if celebrated_at.nil?
+  end
 
   def use!
     update!(used_at: Time.current) unless used?
