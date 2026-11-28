@@ -62,6 +62,12 @@ class ParentAssignment < ApplicationRecord
     end
   end
 
+  # The first day from `from` it is due, within a fortnight — for „the first
+  # day is Monday" before anything was due. nil once it is over.
+  def next_due_on(from = Time.zone.today)
+    (from..(from + 14)).find { |date| due_on?(date) }
+  end
+
   # The last day it can still be due: the one day of a single assignment, the
   # end date of a scheduled one, or nil while it runs open-ended.
   def last_day

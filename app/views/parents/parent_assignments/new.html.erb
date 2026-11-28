@@ -63,7 +63,7 @@
     </section>
 
     <section class="card" aria-labelledby="how-title">
-      <h2 id="how-title" class="text-ui font-black"><%= t("parent_assignments.how_title") %></h2>
+      <header><h2 id="how-title" class="text-ui font-black"><%= t("parent_assignments.how_title") %></h2></header>
       <section class="flex flex-col gap-5">
         <fieldset class="flex flex-col gap-2">
           <legend class="mb-1 text-sm font-extrabold text-ink-700"><%= t("parent_assignments.count_label") %></legend>
@@ -91,10 +91,15 @@
               <label class="goal-option"><%= f.radio_button :schedule, schedule %><%= t("parent_assignments.schedules.#{schedule}") %></label>
             <% end %>
           </div>
-          <div class="when-chosen-days flex flex-wrap gap-1.5" role="group" aria-label="<%= t("parent_assignments.weekdays_label") %>">
-            <% t("parent_assignments.weekday_names").each_with_index do |name, index| %>
-              <label class="goal-option !px-3"><%= check_box_tag "parent_assignment[weekdays][]", index + 1, @assignment.weekdays.include?(index + 1), id: "weekday_#{index + 1}" %><%= name %></label>
-            <% end %>
+          <%# The folding class sits on a wrapper with no display utility of its
+              own: .when-chosen-days is a component rule, and a `flex` on the
+              same element would outrank it and keep the chips showing. %>
+          <div class="when-chosen-days">
+            <div class="flex flex-wrap gap-1.5" role="group" aria-label="<%= t("parent_assignments.weekdays_label") %>">
+              <% t("parent_assignments.weekday_names").each_with_index do |name, index| %>
+                <label class="goal-option !px-3"><%= check_box_tag "parent_assignment[weekdays][]", index + 1, @assignment.weekdays.include?(index + 1), id: "weekday_#{index + 1}" %><%= name %></label>
+              <% end %>
+            </div>
           </div>
         </fieldset>
 
@@ -103,10 +108,12 @@
             <span class="text-sm font-extrabold text-ink-700"><%= t("parent_assignments.starts_label") %></span>
             <%= f.date_field :starts_on, class: "h-11 w-full rounded-[12px] border border-ink-200 bg-white px-3 text-base font-bold text-ink-900" %>
           </label>
-          <label class="when-repeating flex flex-col gap-1.5">
-            <span class="text-sm font-extrabold text-ink-700"><%= t("parent_assignments.ends_label") %></span>
-            <%= f.date_field :ends_on, class: "h-11 w-full rounded-[12px] border border-ink-200 bg-white px-3 text-base font-bold text-ink-900" %>
-          </label>
+          <div class="when-repeating">
+            <label class="flex flex-col gap-1.5">
+              <span class="text-sm font-extrabold text-ink-700"><%= t("parent_assignments.ends_label") %></span>
+              <%= f.date_field :ends_on, class: "h-11 w-full rounded-[12px] border border-ink-200 bg-white px-3 text-base font-bold text-ink-900" %>
+            </label>
+          </div>
           <label class="flex flex-col gap-1.5">
             <span class="text-sm font-extrabold text-ink-700"><%= t("parent_assignments.from_label") %></span>
             <%= time_field_tag "parent_assignment[available_from]", @assignment.available_from_label, class: "h-11 w-full rounded-[12px] border border-ink-200 bg-white px-3 text-base font-bold text-ink-900", step: 900 %>

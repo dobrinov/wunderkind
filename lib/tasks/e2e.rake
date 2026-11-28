@@ -39,7 +39,7 @@ namespace :e2e do
     ActiveRecord::Base.transaction do
       # Order matters: anything with a foreign key to a table comes before it.
       [ FamilyInvitation, QuestionRevision, QuestionReportMessage, QuestionReport, LeagueMembership, League, PracticeFocusTopic, PracticeFocus, GoalAward, Goal, Friendship, ChallengeAnswer, ChallengeQuestion, ChallengeTopic, ChallengeParticipant, Challenge,
-        UserAnswer, AssignmentQuestion, Assignment, XpEvent, BadgeAward, Skill, ParentLink,
+        UserAnswer, AssignmentQuestion, Assignment, ParentAssignment, XpEvent, BadgeAward, Skill, ParentLink,
         PossibleAnswer, Question, Topic, User ].each(&:delete_all)
     end
 
@@ -184,6 +184,28 @@ namespace :e2e do
     focus_parent = make(:parent, "focus-parent@e2e.test", "Ралица")
     focus_parent.update!(verified_at: Time.current)
     User.create_managed_child!(parent: focus_parent, name: "Мира").update!(elo: 1100, placed_at: Time.current, toured_at: Time.current,
+                                                                           show_all_features: true, introduced_features: FeatureVisibility::FEATURES.map(&:to_s))
+
+    # „Задачи от теб": twenty problems of one ladder family, so the exercise
+    # „Събиране с преминаване" (config/exercises.yml) has enough near Рада to
+    # be offered (Exercises::MIN_NEAR). Rated far above everyone else's
+    # problems, with Рада among them, so ordinary sessions do not draw them.
+    20.times do |index|
+      # Forty-two like every other fixture problem, because a spec that is
+      # not about this one (placement climbs this far) answers „42".
+      question = Question.new(
+        body: RichContent.text_to_doc("Пресметни в колонка: #{258 + index} + 184 − #{400 + index} (#{index + 1})"), answer: "42",
+        answer_type: :multiple_choice, grading: {}, explanation: "Събираме в колонка, после изваждаме.",
+        status: :published, elo: 2000 + (index % 10) * 20, family: "add.column_carry"
+      )
+      question.possible_answers.build(value: "42", correct: true, position: 1)
+      question.possible_answers.build(value: "41", correct: false, position: 2)
+      question.save!
+      question.topics << topic
+    end
+    assign_parent = make(:parent, "assign-parent@e2e.test", "Росица")
+    assign_parent.update!(verified_at: Time.current)
+    User.create_managed_child!(parent: assign_parent, name: "Рада").update!(elo: 2200, placed_at: Time.current, toured_at: Time.current,
                                                                            show_all_features: true, introduced_features: FeatureVisibility::FEATURES.map(&:to_s))
 
     seed_widgets

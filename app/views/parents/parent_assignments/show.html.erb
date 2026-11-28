@@ -23,31 +23,32 @@
 
   <section class="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="<%= t("parent_assignments.report.summary") %>" id="assignment-summary">
     <div class="card !gap-0.5 !p-4">
-      <span class="text-xl font-black tabular-nums"><%= t("parent_assignments.report.of", done: @report.days_done, total: @report.days_due) %></span>
-      <span class="text-caption font-bold text-muted"><%= t("parent_assignments.report.days_done") %></span>
+      <span class="block text-xl font-black tabular-nums"><%= t("parent_assignments.report.of", done: @report.days_done, total: @report.days_due) %></span>
+      <span class="block text-caption font-bold text-muted"><%= t("parent_assignments.report.days_done") %></span>
     </div>
     <div class="card !gap-0.5 !p-4">
-      <span class="text-xl font-black tabular-nums"><%= @report.accuracy ? "#{@report.accuracy}%" : "—" %></span>
-      <span class="text-caption font-bold text-muted"><%= t("parent_assignments.report.correct", correct: @report.correct_count, total: @report.attempted.size) %></span>
+      <span class="block text-xl font-black tabular-nums"><%= @report.accuracy ? "#{@report.accuracy}%" : "—" %></span>
+      <span class="block text-caption font-bold text-muted"><%= t("parent_assignments.report.correct", correct: @report.correct_count, total: @report.attempted.size) %></span>
     </div>
     <div class="card !gap-0.5 !p-4">
-      <span class="text-xl font-black tabular-nums"><%= @report.average_seconds ? t("parent_assignments.report.seconds", count: @report.average_seconds) : "—" %></span>
-      <span class="text-caption font-bold text-muted"><%= t("parent_assignments.report.per_problem") %></span>
+      <span class="block text-xl font-black tabular-nums"><%= @report.average_seconds ? t("parent_assignments.report.seconds", count: @report.average_seconds) : "—" %></span>
+      <span class="block text-caption font-bold text-muted"><%= t("parent_assignments.report.per_problem") %></span>
     </div>
     <div class="card !gap-0.5 !p-4">
-      <span class="text-xl font-black tabular-nums"><%= @report.minutes_per_day ? t("parent_assignments.report.minutes", count: @report.minutes_per_day) : "—" %></span>
-      <span class="text-caption font-bold text-muted"><%= t("parent_assignments.report.per_day") %></span>
+      <span class="block text-xl font-black tabular-nums"><%= @report.minutes_per_day ? t("parent_assignments.report.minutes", count: @report.minutes_per_day) : "—" %></span>
+      <span class="block text-caption font-bold text-muted"><%= t("parent_assignments.report.per_day") %></span>
     </div>
   </section>
 
   <section class="card" aria-labelledby="by-day-title">
     <header class="flex flex-wrap items-baseline justify-between gap-2">
       <h2 id="by-day-title" class="text-ui font-black"><%= t("parent_assignments.report.by_day") %></h2>
-      <span class="text-caption font-bold text-muted"><%= t("parent_assignments.report.by_day_hint") %></span>
+      <span class="block text-caption font-bold text-muted"><%= t("parent_assignments.report.by_day_hint") %></span>
     </header>
     <section>
       <% if days.empty? %>
-        <p class="text-meta font-bold text-muted"><%= t("parent_assignments.report.not_started", date: l(@assignment.starts_on, format: :short)) %></p>
+        <% upcoming = @assignment.next_due_on %>
+        <p class="text-meta font-bold text-muted"><%= upcoming ? t("parent_assignments.report.not_started", date: l(upcoming, format: :short)) : t("parent_assignments.report.no_days") %></p>
       <% else %>
         <ul class="divide-y divide-ink-100">
           <% days.first(21).each do |day| %>
@@ -76,7 +77,7 @@
   </section>
 
   <section class="card" aria-labelledby="by-exercise-title">
-    <h2 id="by-exercise-title" class="text-ui font-black"><%= t("parent_assignments.report.by_exercise") %></h2>
+    <header><h2 id="by-exercise-title" class="text-ui font-black"><%= t("parent_assignments.report.by_exercise") %></h2></header>
     <section class="flex flex-col gap-4">
       <% @report.by_exercise.each do |result| %>
         <div>
@@ -99,7 +100,7 @@
   <% misses = @report.misses %>
   <% if misses.any? %>
     <div id="assignment-misses">
-      <%= render "shared/answer_day", answers: misses, own: false %>
+      <%= render "shared/answer_day", answers: misses, own: false, hide_empty: true %>
     </div>
   <% end %>
 

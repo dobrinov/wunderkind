@@ -14,6 +14,9 @@
 <% skipped, answered = answers.partition(&:skipped?) %>
 <% correct, wrong = answered.partition(&:correct?) %>
 <% sections = all ? { "wrong" => wrong, "correct" => correct, "skipped" => skipped } : { "wrong" => wrong, "skipped" => skipped } %>
+<%# `hide_empty` drops a section with nothing in it — an assignment's misses
+    (ParentAssignments::Report), where „nothing skipped" is not news. %>
+<% sections = sections.reject { |_, list| list.empty? } if local_assigns[:hide_empty] %>
 <% back = request.fullpath %>
 
 <div class="flex flex-col gap-5">

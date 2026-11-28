@@ -2,7 +2,8 @@ module ParentAssignmentsHelper
   # „Събиране с преминаване и изваждане със заемане“: the exercises in the
   # parent's own order, joined the way a sentence would.
   def assignment_exercise_names(assignment)
-    assignment.exercise_records.map(&:name).to_sentence
+    names = assignment.exercise_records.map(&:name)
+    names.each_with_index.map { |name, index| index.zero? ? name : name.sub(/\A./) { |letter| letter.downcase } }.to_sentence
   end
 
   # When it is due, in one line: „Пон–Пет от 14:00 · до 21 дек.“, „Всеки ден“,

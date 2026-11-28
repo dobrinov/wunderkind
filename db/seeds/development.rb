@@ -14,7 +14,8 @@
 #   ani@example.com      Ани    — struggling beginner, deferred topics
 #   parent@example.com   Ивана  — linked to Ели by code, manages Ния (who has
 #                                 her own practice history to look at, and a
-#                                 focus Ивана set her on one topic)
+#                                 focus Ивана set her on one topic); gave Ели a
+#                                 weekday assignment and Ния a daily one
 #   admin@example.com    Деян   — report queue and review queue both populated
 #
 # Idempotent: bails out if the cast already exists.
@@ -451,6 +452,40 @@ end
 
 eli.ensure_link_code!
 ivana.parent_links.create!(child: eli)
+
+# --- Assignments from a parent ------------------------------------------------------
+# Ивана gives Ели eight problems of one exercise on weekdays, from nine days ago:
+# played through ParentAssignments.start! and AnswerSubmission on the days she
+# did it, one day missed, today still open — so the assignment's page has days
+# done, a missed day, a share right and misses to show. Ния gets a daily five
+# from today, so the card on her „Днес" is waiting. Exercises are the ones the
+# parent's form would offer, so the seed asks for nothing a parent could not.
+
+puts "  Assignments from a parent..."
+offered = ->(child) { Exercises.offer(child).flat_map(&:entries) }
+# The brief's own example when it is offered — „събиране с преминаване" —
+# else whatever has the most problems near her.
+eli_offer = offered.(eli)
+eli_exercise = (eli_offer.find { |entry| entry.exercise.slug == "add_carry" } || eli_offer.max_by(&:near))&.exercise
+if eli_exercise
+  weekdays = ParentAssignment.create!(parent: ivana, child: eli, exercises: [ eli_exercise.slug ], question_count: 8,
+                                      schedule: :chosen_days, weekdays: [ 1, 2, 3, 4, 5 ], starts_on: today - 9)
+  (weekdays.starts_on...today).select { |date| weekdays.due_on?(date) }.each_with_index do |date, index|
+    next if index == 2 # the missed day
+
+    travel_to(date.to_time.change(hour: 17, min: rand(0..50))) do
+      session = ParentAssignments.start!(weekdays)
+      session.assignment_questions.includes(:question).order(:position).each do |row|
+        submit_answer(row, eli, correct: answers_correctly?(1150, row.question))
+      end
+    end
+  end
+end
+niya_exercise = offered.(niya).max_by(&:near)&.exercise
+if niya_exercise
+  ParentAssignment.create!(parent: ivana, child: niya, exercises: [ niya_exercise.slug ], question_count: 5,
+                           schedule: :daily, starts_on: today)
+end
 
 # --- Goals and rewards --------------------------------------------------------------
 # Three shapes, so the parent's child page has one of each to draw: a weekly
