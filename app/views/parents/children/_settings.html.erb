@@ -1,0 +1,47 @@
+<%# „Настройки": who the child is (the profile a parent can correct), how
+    features arrive and whether friends'
+    leagues are on. How long a day's session is lives with the practice it
+    sizes, on „Задачи". %>
+<% child_grade = @child.estimated_grade %>
+<div class="card" id="profile">
+  <header class="flex flex-wrap items-center gap-2.5">
+    <span class="text-ui font-black"><%= t("parents.shell.profile_title") %></span>
+    <%= link_to t("parents.child_profile.edit"), edit_parents_child_profile_path(@child), class: "button button-secondary ml-auto" %>
+  </header>
+  <section class="flex flex-col gap-2 text-sm font-bold text-ink-700">
+    <span><%= @child.name %><% if (grade = SchoolGrade.label(child_grade)) %> · <%= grade %><% end %><% if @child.birth_year %> · <%= t("parents.shell.born", year: @child.birth_year) %><% end %></span>
+    <span class="text-meta text-muted"><%= @child.managed? ? t("parents.shell.managed") : t("parents.shell.own_login") %></span>
+  </section>
+</div>
+
+
+  <%# Features arrive one at a time (FeatureVisibility); a child who already
+      knows the app can have them all at once. %>
+  <div class="card" id="features">
+    <header><span class="text-ui font-black"><%= t("parents.features.title") %></span></header>
+    <section class="flex flex-col gap-3">
+      <p class="text-meta font-bold text-muted"><%= t("parents.features.body", name: @child.name) %></p>
+      <%= form_with url: parents_child_features_path(@child), method: :patch do %>
+        <%= hidden_field_tag :show_all, @child.show_all_features? ? "0" : "1" %>
+        <%= submit_tag @child.show_all_features? ? t("parents.features.gradual_button") : t("parents.features.show_all_button"),
+                       class: "button button-secondary" %>
+      <% end %>
+    </section>
+  </div>
+
+  <%# Friends' leaderboards show a child by first name, so for a child whose
+      account the parent holds it is the parent's call — see Leagues. One with a
+      login of their own is in until the parent says otherwise. %>
+  <% if @child.managed? %>
+    <div class="card" id="leagues">
+      <header><span class="text-ui font-black"><%= t("leagues.parent.title") %></span></header>
+      <section class="flex flex-col gap-3">
+        <p class="text-meta font-bold text-muted"><%= t("leagues.parent.body", name: @child.name) %></p>
+        <%= form_with url: parents_child_league_permission_path(@child), method: :patch do %>
+          <%= hidden_field_tag :allowed, @child.leagues_on? ? "0" : "1" %>
+          <%= submit_tag @child.leagues_on? ? t("leagues.parent.stop") : t("leagues.parent.allow"),
+                         class: "button #{@child.leagues_on? ? "button-secondary" : "button-primary"}" %>
+        <% end %>
+      </section>
+    </div>
+  <% end %>

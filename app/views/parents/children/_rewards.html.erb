@@ -1,0 +1,62 @@
+<%# „Награди": the goals running, with their bars, and the rewards already
+    handed over. %>
+<% used = @awards.select(&:used?) %>
+  <div class="card">
+    <header class="flex flex-wrap items-center gap-2.5">
+      <span class="text-ui font-black"><%= t("goals.title") %></span>
+      <span class="text-meta font-bold text-muted"><%= t("goals.subtitle") %></span>
+      <%= link_to t("goals.new"), new_parents_child_goal_path(@child), class: "button button-secondary ml-auto" %>
+    </header>
+
+    <section>
+      <% if @standings.any? %>
+        <ul class="flex flex-col gap-3.5">
+          <% @standings.each do |standing| %>
+            <li class="goal-row">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  <span class="text-sm font-black"><%= goal_sentence(standing.goal) %></span>
+                  <span class="text-caption font-bold text-muted"><%= goal_period_sentence(standing.goal) %></span>
+                </div>
+                <div class="mt-0.5 text-caption font-bold text-muted">
+                  🎁 <%= standing.goal.reward %> · <%= goal_window(standing.period) %>
+                  <% if @co_parented %>· <%= t("family.credit.goal_from", name: standing.goal.parent.name_for_children) %><% end %>
+                </div>
+                <div class="mt-2 flex items-center gap-2.5">
+                  <span class="goal-bar <%= "is-complete" if standing.progress.complete? %>">
+                    <span style="width: <%= standing.progress.percent %>%"></span>
+                  </span>
+                  <span class="shrink-0 text-caption font-black tabular-nums">
+                    <%= standing.progress.done %>/<%= standing.progress.target %>
+                  </span>
+                </div>
+                <%= render "goals/checks", progress: standing.progress %>
+              </div>
+              <%= button_to t("goals.archive"), parents_goal_path(standing.goal), method: :delete,
+                            form_class: "shrink-0", class: "button button-secondary",
+                            form: { data: { turbo_confirm: t("goals.archive_confirm") } } %>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <div class="card-quiet text-center text-sm font-bold text-muted"><%= t("goals.none") %></div>
+      <% end %>
+    </section>
+  </div>
+
+  <% if used.any? %>
+    <div class="card">
+      <header><span class="text-ui font-black"><%= t("goals.used_title") %></span></header>
+      <section>
+        <ul class="flex flex-col gap-1.5">
+          <% used.each do |award| %>
+            <li class="flex flex-wrap items-baseline gap-x-2.5 text-meta font-bold text-muted">
+              <span class="text-ink-700"><%= award.reward %></span>
+              <span><%= goal_window([ award.period_start, award.period_end ]) %></span>
+              <span class="ml-auto"><%= t("goals.used_on", date: l(award.used_at.to_date, format: :short)) %></span>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+    </div>
+  <% end %>

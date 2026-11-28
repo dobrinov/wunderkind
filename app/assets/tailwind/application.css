@@ -1814,6 +1814,52 @@ body {
     &.is-complete > span { @apply bg-green-500; }
   }
 
+  /* A parent's pages: the family's navigation beside the content on a wide
+     screen (parents/children/_side), the child switcher on a phone
+     (_switcher). The side column sticks under the header so the children
+     stay in reach down a long page. */
+  .parent-shell {
+    @apply flex flex-col gap-5 lg:grid lg:grid-cols-[232px_minmax(0,1fr)] lg:items-start lg:gap-7;
+  }
+
+  .parent-side {
+    @apply sticky top-20 flex flex-col gap-0.5 max-lg:hidden;
+  }
+
+  .parent-side-label { @apply px-3 pt-4 pb-1 text-micro font-black uppercase tracking-[.08em] text-ink-500; }
+
+  .parent-side-link {
+    @apply flex min-h-11 items-center gap-2.5 rounded-[12px] px-3 py-1.5 text-sm font-extrabold text-ink-800 hover:bg-ink-100;
+
+    &.is-active, &[aria-current="page"] { @apply bg-white ring-1 ring-ink-150; }
+  }
+
+  .parent-side-count {
+    @apply inline-grid min-w-6 place-items-center rounded-full bg-reward-100 px-1.5 text-caption font-black tabular-nums text-reward-800;
+  }
+
+  .parent-side-sections {
+    @apply mb-1 ml-[1.375rem] flex flex-col gap-0.5 border-l-2 border-ink-150 pl-2.5;
+
+    a { @apply flex min-h-10 items-center gap-2 rounded-[10px] px-2.5 text-meta font-bold text-ink-600 hover:bg-ink-100; }
+    a.is-active { @apply bg-primary-50 font-black text-primary-800; }
+  }
+
+  .parent-switcher {
+    @apply relative;
+
+    > summary {
+      @apply flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-[14px] bg-white px-3 ring-1 ring-ink-150;
+    }
+    > summary::-webkit-details-marker { @apply hidden; }
+    &[open] > summary { @apply ring-2 ring-primary-500; }
+  }
+
+  .parent-switcher-menu {
+    @apply absolute inset-x-0 z-30 mt-1.5 flex flex-col gap-0.5 rounded-[14px] bg-white p-2 ring-1 ring-ink-150;
+    box-shadow: var(--shadow-card-v2);
+  }
+
   /* „Нова цел": the reward, what counts, the period and the conditions, each
      condition a row whose checkbox switches it on. Works with no script: the
      parts one period or condition does not use fold away through :has(). */

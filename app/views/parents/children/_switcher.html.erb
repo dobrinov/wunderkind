@@ -1,0 +1,32 @@
+<%# The child switcher on a phone, where the side navigation does not fit:
+    the open child's name and mode, and under it the family and the other
+    children — each into the same section (see _side). A <details>, so it
+    works with no script. %>
+<details class="parent-switcher lg:hidden">
+  <summary>
+    <%= person_avatar(@child, size: "size-9 text-sm") %>
+    <span class="min-w-0 flex-1">
+      <span class="block truncate text-ui font-black"><%= @child.name %></span>
+      <span class="block text-caption font-bold text-muted"><%= @shell_children.to_h[@child] ? t("parents.shell.steered") : t("parents.shell.automatic") %></span>
+    </span>
+    <%= render "shared/icon", name: :chevron_down, size: 20 %>
+  </summary>
+  <div class="parent-switcher-menu">
+    <%= link_to parents_children_path, class: "parent-side-link" do %>
+      <%= render "shared/icon", name: :family, size: 20 %>
+      <span class="min-w-0 flex-1"><%= t("parents.shell.whole_family") %></span>
+      <% if @shell_owed.positive? %><span class="parent-side-count"><%= @shell_owed %></span><% end %>
+    <% end %>
+    <% @shell_children.each do |child, steered| %>
+      <% next if child == @child %>
+      <%= link_to parents_child_path(child, tab: @tab), class: "parent-side-link" do %>
+        <%= person_avatar(child, size: "size-8 text-meta") %>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-sm font-extrabold"><%= child.name %></span>
+          <span class="block text-caption font-bold text-muted"><%= steered ? t("parents.shell.steered") : t("parents.shell.automatic") %></span>
+        </span>
+      <% end %>
+    <% end %>
+    <p class="px-3 pt-1 text-caption font-bold text-muted"><%= t("parents.shell.keeps_tab") %></p>
+  </div>
+</details>

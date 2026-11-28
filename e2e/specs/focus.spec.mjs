@@ -7,7 +7,7 @@ test.describe("What a child practises", () => {
 
     await page.getByRole("link", { name: "Виж напредъка" }).first().click()
     await page.waitForURL(/\/parents\/children\/\d+/)
-    await page.locator(".segmented").getByRole("link", { name: "Какво упражнява" }).click()
+    await page.locator(".segmented").getByRole("link", { name: /^Задачи/ }).click()
     await page.waitForURL(/tab=practice/)
 
     // The topic list is folded away while general practice is picked — CSS,

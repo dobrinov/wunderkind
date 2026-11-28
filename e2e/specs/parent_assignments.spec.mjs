@@ -7,7 +7,7 @@ test.describe("Assignments from a parent", () => {
 
     await page.getByRole("link", { name: "Виж напредъка" }).first().click()
     await page.waitForURL(/\/parents\/children\/\d+/)
-    await page.locator(".segmented").getByRole("link", { name: "Какво упражнява" }).click()
+    await page.locator(".segmented").getByRole("link", { name: /^Задачи/ }).click()
     await page.waitForURL(/tab=practice/)
     await expect(page.getByText("Задачи от теб")).toBeVisible()
 

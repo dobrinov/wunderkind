@@ -138,16 +138,19 @@ describe "Goals a parent sets, and the rewards they pay", type: :request do
       response.body.should include(I18n.t("goals.archive"))
     end
 
-    it "opens on the progress tab, with the owed reward still above it" do
+    it "opens on the overview, with the owed reward above it and the statistics a link away" do
       set_goal
       2.times { |day| practise!(on: (Time.zone.today.beginning_of_week + day).in_time_zone + 9.hours) }
 
       sign_in parent
       get "/parents/children/#{child.id}"
 
-      response.body.should include(RatingBand.new(child.reload.elo).grades_label)
+      response.body.should include(I18n.t("parents.overview.week_title"))
       response.body.should include(I18n.t("goals.mark_used"))
       response.body.should_not include(I18n.t("goals.archive"))
+
+      get "/parents/children/#{child.id}?tab=progress"
+      response.body.should include(RatingBand.new(child.reload.elo).grades_label)
     end
 
     it "sets a goal through the form, keeping only the ticked conditions" do

@@ -5,7 +5,9 @@
     they ever practise. That makes it the card's primary button, with „Нова
     цел" next to it; a child who signs in on their own gets „Нова цел" as the
     primary instead. The detail page is a plain link. %>
-<div class="page" data-trace-mask>
+<div class="<%= "parent-shell" if @overviews.any? %>">
+<%= render "side" if @overviews.any? %>
+<div class="page min-w-0" data-trace-mask>
   <header>
     <h1><%= t("parents.children.title") %></h1>
     <%# Not on the empty page, whose welcome card makes adding a child its
@@ -13,6 +15,11 @@
         different things to do. %>
     <%= link_to t("parents.children.new"), new_parents_child_path, class: "button button-secondary" if @overviews.any? %>
   </header>
+  <%# Every child practises without a parent: said once, where a parent
+      lands, so steering reads as an option and not a duty. %>
+  <% if @overviews.any? %>
+    <p class="-mt-2 max-w-3xl text-sm font-bold text-muted"><%= t("parents.shell.family_lead") %></p>
+  <% end %>
 
   <main>
     <%= render "shared/verification_notice" if @overviews.any? || current_user.pending_link_code.present? %>
@@ -226,4 +233,5 @@
                             child_count: @overviews.size, children_names: @overviews.map { |overview| overview.child.name }.to_sentence %>
     <% end %>
   </main>
+</div>
 </div>

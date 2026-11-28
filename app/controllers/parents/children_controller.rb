@@ -13,9 +13,16 @@ module Parents
     def index
       @overviews = current_user.children.order(:name).map { |child| ChildOverview.new(child) }
       load_family if @overviews.any?
+      load_shell
     end
 
-    TABS = %w[progress practice goals].freeze
+    # „Преглед" (ChildInsights), „Задачи" (what the child practises: a focus,
+    # the parent's assignments, how long a session is), „Награди" (goals and
+    # rewards) and „Настройки". The detailed statistics („progress", the
+    # charts the child sees on „Аз") are one link from „Преглед" rather than a
+    # tab of their own — the old default, kept so links to it still land.
+    TABS = %w[overview practice goals settings].freeze
+    HIDDEN_TABS = %w[progress].freeze
     # „Сигнали" — the questions the child reported, and the conversation with
     # the team about each — is a tab only once there is one.
     REPORTS_TAB = "reports"
@@ -33,17 +40,22 @@ module Parents
       PracticeFocuses.refresh!(@child)
 
       @tabs = TABS + (@child.question_reports.exists? ? [ REPORTS_TAB ] : [])
+      load_shell
       # Two parents promising things to one child need to see whose promise
       # each is, so neither gives a reward twice; one parent does not.
       @co_parented = @child.parents.count > 1
-      @tab = @tabs.include?(params[:tab]) ? params[:tab] : TABS.first
+      @tab = (@tabs + HIDDEN_TABS).include?(params[:tab]) ? params[:tab] : TABS.first
       @band = RatingBand.new(@child.elo)
       @standings = Goals.standings(@child)
       @awards = GoalAward.joins(:goal).where(goals: { child_id: @child.id }).includes(goal: :parent).recent_first
       @focus = PracticeFocuses.current(@child)
       @owed_focuses = @child.practice_focuses.completed.where(reward_given_at: nil).where.not(reward: nil).includes(:parent, :topics).order(completed_at: :desc)
 
+      @tab_counts = { "goals" => @standings.size, "practice" => @child.parent_assignments.active.count { |assignment| !assignment.finished? } }
+
       case @tab
+      when "overview"
+        @insights = ChildInsights.new(@child)
       when "progress"
         @trend = PerformanceTrend.new(@child)
         @stats = AnswerStats.new(days: AnswerStats.range(params[:days]), user: @child)
@@ -78,6 +90,21 @@ module Parents
     end
 
     private
+
+    # The side navigation and the phone switcher: every child, whether a
+    # parent has steered them (a focus, an assignment or a goal running) or
+    # Wunderkind runs them on its own, and how many rewards are owed. Four
+    # queries, however many children.
+    def load_shell
+      children = current_user.children.order(:name).to_a
+      ids = children.map(&:id)
+      steered = (Goal.active.where(child_id: ids).distinct.pluck(:child_id) +
+                 ParentAssignment.active.where(child_id: ids).distinct.pluck(:child_id) +
+                 PracticeFocus.active.where(child_id: ids).distinct.pluck(:child_id)).to_set
+      @shell_children = children.map { |child| [ child, steered.include?(child.id) ] }
+      @shell_owed = GoalAward.joins(:goal).where(goals: { child_id: ids }).unused.count +
+                    PracticeFocus.completed.where(child_id: ids, reward_given_at: nil).where.not(reward: nil).count
+    end
 
     # The „Родители" card: every parent sharing a child with this one, which of
     # these children each is linked to (named only when it is not all of them),

@@ -1,35 +1,32 @@
-<%# The parent's whole view of one child, in three tabs — see
-    Parents::ChildrenController#show. Owed rewards lead on all three, because
-    „did she get it?" is the one thing here a parent has to do something about.
-    „Напредък" is the same charts the child sees on „Аз", deliberately: a
-    parent sitting down with their child should be looking at the same
-    picture. %>
-<div class="flex flex-col gap-5" data-trace-mask>
-  <div class="flex flex-wrap items-center gap-3">
-    <%= link_to parents_children_path, class: "link-cta" do %>
-      ← <%= t("parents.children.title") %>
-    <% end %>
-    <h1 class="text-page font-black tracking-[-.02em]"><%= @child.name %></h1>
-    <span class="text-sm font-semibold text-muted"><% if (grade = SchoolGrade.label(@child.estimated_grade)) %><%= grade %> · <% end %><%= @band.name %> · <%= t("profile.level_n", level: @child.level) %></span>
-    <%= link_to t("parents.child_profile.edit"), edit_parents_child_profile_path(@child), class: "link-cta" %>
-    <%# „Наръчник" on the child's own grade: the formulas and explanations a
-        parent helping with homework is looking for (HandbookController). %>
-    <% child_grade = @child.estimated_grade %>
-    <% if child_grade.is_a?(Integer) %>
-      <%= link_to t("handbook.for_grade", grade: child_grade), handbook_path(grade: child_grade), class: "link-cta" %>
-    <% else %>
-      <%= link_to t("handbook.title"), handbook_path, class: "link-cta" %>
-    <% end %>
+<%# The parent's view of one child — see Parents::ChildrenController#show.
+    On a wide screen the family's navigation sits beside it (_side); on a
+    phone the child switcher is at the top (_switcher). Four tabs: „Преглед"
+    (how the child is doing, and ideas if a parent wants to steer), „Задачи",
+    „Награди" and „Настройки"; the detailed statistics are a link from
+    „Преглед". Owed rewards lead on „Преглед" and „Награди", because „did
+    she get it?" is the one thing here a parent has to act on. %>
+<div class="parent-shell" data-trace-mask>
+  <%= render "side", child: @child, tab: @tab %>
 
-    <div class="ml-auto flex items-center gap-2">
-      <%# The same order as the family card: for a child with no login of their
-          own, switching in is how they practise at all. %>
+  <div class="flex min-w-0 flex-col gap-5">
+    <%= render "switcher" %>
+
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <div class="min-w-0 flex-1">
+        <h1 class="text-page font-black tracking-[-.02em] max-lg:sr-only"><%= @child.name %></h1>
+        <span class="text-sm font-semibold text-muted"><% if (grade = SchoolGrade.label(@child.estimated_grade)) %><%= grade %> · <% end %><%= @band.name %> · <%= t("profile.level_n", level: @child.level) %></span>
+      </div>
+      <%# „Наръчник" on the child's own grade: the formulas and explanations a
+          parent helping with homework is looking for (HandbookController). %>
+      <% child_grade = @child.estimated_grade %>
+      <%= link_to(child_grade.is_a?(Integer) ? t("handbook.for_grade", grade: child_grade) : t("handbook.title"),
+                  child_grade.is_a?(Integer) ? handbook_path(grade: child_grade) : handbook_path, class: "link-cta") %>
+      <%# For a child with no login of their own, switching in is how they
+          practise at all. %>
       <% if @child.managed? %>
         <%= button_to t("parents.children.switch"), switch_child_path(@child), form_class: "inline", class: "button button-primary" %>
       <% end %>
-      <%= link_to t("goals.new"), new_parents_child_goal_path(@child), class: "button #{@child.managed? ? "button-secondary" : "button-primary"}" %>
     </div>
-  </div>
 
   <%# Step two of a parent's first run, straight after adding the child (see
       Parents::ChildrenController#create): the settings below are already
@@ -61,179 +58,38 @@
     </div>
   <% end %>
 
-  <nav class="segmented" aria-label="<%= @child.name %>">
-    <% @tabs.map { |key| [ key, t("parents.children.tabs.#{key}") ] }.each do |key, label| %>
-      <%= link_to parents_child_path(@child, tab: key), class: ("is-active" if @tab == key), "aria-current": ("page" if @tab == key) do %>
-        <%= label %>
-        <% if key == "goals" && @standings.any? %>
-          <span class="text-caption font-black text-ink-500"><%= @standings.size %></span>
+    <nav class="segmented" aria-label="<%= @child.name %>">
+      <% @tabs.each do |key| %>
+        <%= link_to parents_child_path(@child, tab: key), class: ("is-active" if @tab == key), "aria-current": ("page" if @tab == key) do %>
+          <%= t("parents.children.tabs.#{key}") %>
+          <% if (count = @tab_counts[key]).to_i.positive? %>
+            <span class="text-caption font-black text-ink-500"><%= count %></span>
+          <% end %>
         <% end %>
       <% end %>
+    </nav>
+
+    <%= render "shared/verification_notice" %>
+
+    <% case @tab %>
+    <% when "overview" %>
+      <%= render "owed" %>
+      <%= render "overview", insights: @insights %>
+    <% when "practice" %>
+      <%= render "practice" %>
+    <% when "goals" %>
+      <%= render "owed" %>
+      <%= render "rewards" %>
+    <% when "settings" %>
+      <%= render "settings" %>
+    <% when "reports" %>
+      <%= render "reports", child: @child, reports: @reports %>
+    <% else %>
+      <%= link_to parents_child_path(@child), class: "link-cta -ml-1 self-start" do %>
+        <%= render "shared/icon", name: :back, size: 20 %>
+        <%= t("parents.children.tabs.overview") %>
+      <% end %>
+      <%= render "stats" %>
     <% end %>
-  </nav>
-
-  <%= render "shared/verification_notice" %>
-
-  <% unused, used = @awards.partition { |award| !award.used? } %>
-
-  <%# Outstanding rewards first and on their own: this is the one thing on the
-      page a parent has to *do* something about. %>
-  <%# A focus finished with a reward attached is owed the same way a goal's
-      period is, so it sits in the same box. %>
-  <% if unused.any? || @owed_focuses.any? %>
-    <div class="rounded-[14px] border border-reward-400/60 bg-reward-50 px-5 py-4">
-      <div class="mb-3 text-meta font-black text-reward-800"><%= t("goals.owed", count: unused.size + @owed_focuses.size) %></div>
-      <ul class="flex flex-col gap-2.5">
-        <% @owed_focuses.each do |focus| %>
-          <li class="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[12px] bg-white px-4 py-3">
-            <span class="text-lg" aria-hidden="true">🎁</span>
-            <div class="min-w-0 flex-1">
-              <div class="text-sm font-black"><%= focus.reward %></div>
-              <div class="text-caption font-bold text-muted">
-                <%= t("practice_focus.reward_owed_line", topics: focus_topic_names(focus), date: l(focus.completed_at.to_date, format: :short)) %>
-                <% if @co_parented %>· <%= t("family.credit.promised_by", name: focus.parent.name_for_children) %><% end %>
-              </div>
-            </div>
-            <%= button_to t("goals.mark_used"), parents_focus_reward_path(focus), method: :patch,
-                          form_class: "shrink-0", class: "button button-secondary" %>
-          </li>
-        <% end %>
-        <% unused.each do |award| %>
-          <li class="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[12px] bg-white px-4 py-3">
-            <span class="text-lg" aria-hidden="true">🎁</span>
-            <div class="min-w-0 flex-1">
-              <div class="text-sm font-black"><%= award.reward %></div>
-              <div class="text-caption font-bold text-muted">
-                <%= goal_sentence(award.goal) %> · <%= goal_window([ award.period_start, award.period_end ]) %>
-                <%# Whose promise it is, so the other parent does not give it a
-                    second time — „Дадено" from either clears it for both. %>
-                <% if @co_parented %>· <%= t("family.credit.promised_by", name: award.goal.parent.name_for_children) %><% end %>
-              </div>
-            </div>
-            <%= link_to t("goals.celebration.see"), parents_reward_path(award), class: "shrink-0 text-meta font-extrabold text-primary-700" %>
-            <%= button_to t("goals.mark_used"), parents_reward_path(award), method: :patch,
-                          form_class: "shrink-0", class: "button button-secondary" %>
-          </li>
-        <% end %>
-      </ul>
-    </div>
-  <% end %>
-
-  <% if @tab == "practice" %>
-  <%= render "practice" %>
-  <% elsif @tab == "reports" %>
-  <%= render "reports", child: @child, reports: @reports %>
-  <% elsif @tab == "goals" %>
-  <div class="card">
-    <header class="flex flex-wrap items-center gap-2.5">
-      <span class="text-ui font-black"><%= t("goals.title") %></span>
-      <span class="text-meta font-bold text-muted"><%= t("goals.subtitle") %></span>
-    </header>
-
-    <section>
-      <% if @standings.any? %>
-        <ul class="flex flex-col gap-3.5">
-          <% @standings.each do |standing| %>
-            <li class="goal-row">
-              <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                  <span class="text-sm font-black"><%= goal_sentence(standing.goal) %></span>
-                  <span class="text-caption font-bold text-muted"><%= goal_period_sentence(standing.goal) %></span>
-                </div>
-                <div class="mt-0.5 text-caption font-bold text-muted">
-                  🎁 <%= standing.goal.reward %> · <%= goal_window(standing.period) %>
-                  <% if @co_parented %>· <%= t("family.credit.goal_from", name: standing.goal.parent.name_for_children) %><% end %>
-                </div>
-                <div class="mt-2 flex items-center gap-2.5">
-                  <span class="goal-bar <%= "is-complete" if standing.progress.complete? %>">
-                    <span style="width: <%= standing.progress.percent %>%"></span>
-                  </span>
-                  <span class="shrink-0 text-caption font-black tabular-nums">
-                    <%= standing.progress.done %>/<%= standing.progress.target %>
-                  </span>
-                </div>
-                <%= render "goals/checks", progress: standing.progress %>
-              </div>
-              <%= button_to t("goals.archive"), parents_goal_path(standing.goal), method: :delete,
-                            form_class: "shrink-0", class: "button button-secondary",
-                            form: { data: { turbo_confirm: t("goals.archive_confirm") } } %>
-            </li>
-          <% end %>
-        </ul>
-      <% else %>
-        <div class="card-quiet text-center text-sm font-bold text-muted"><%= t("goals.none") %></div>
-      <% end %>
-    </section>
   </div>
-
-  <% if used.any? %>
-    <div class="card">
-      <header><span class="text-ui font-black"><%= t("goals.used_title") %></span></header>
-      <section>
-        <ul class="flex flex-col gap-1.5">
-          <% used.each do |award| %>
-            <li class="flex flex-wrap items-baseline gap-x-2.5 text-meta font-bold text-muted">
-              <span class="text-ink-700"><%= award.reward %></span>
-              <span><%= goal_window([ award.period_start, award.period_end ]) %></span>
-              <span class="ml-auto"><%= t("goals.used_on", date: l(award.used_at.to_date, format: :short)) %></span>
-            </li>
-          <% end %>
-        </ul>
-      </section>
-    </div>
-  <% end %>
-
-  <%# Features arrive one at a time (FeatureVisibility); a child who already
-      knows the app can have them all at once. %>
-  <div class="card" id="features">
-    <header><span class="text-ui font-black"><%= t("parents.features.title") %></span></header>
-    <section class="flex flex-col gap-3">
-      <p class="text-meta font-bold text-muted"><%= t("parents.features.body", name: @child.name) %></p>
-      <%= form_with url: parents_child_features_path(@child), method: :patch do %>
-        <%= hidden_field_tag :show_all, @child.show_all_features? ? "0" : "1" %>
-        <%= submit_tag @child.show_all_features? ? t("parents.features.gradual_button") : t("parents.features.show_all_button"),
-                       class: "button button-secondary" %>
-      <% end %>
-    </section>
-  </div>
-
-  <%# Friends' leaderboards show a child by first name, so for a child whose
-      account the parent holds it is the parent's call — see Leagues. One with a
-      login of their own is in until the parent says otherwise. %>
-  <% if @child.managed? %>
-    <div class="card" id="leagues">
-      <header><span class="text-ui font-black"><%= t("leagues.parent.title") %></span></header>
-      <section class="flex flex-col gap-3">
-        <p class="text-meta font-bold text-muted"><%= t("leagues.parent.body", name: @child.name) %></p>
-        <%= form_with url: parents_child_league_permission_path(@child), method: :patch do %>
-          <%= hidden_field_tag :allowed, @child.leagues_on? ? "0" : "1" %>
-          <%= submit_tag @child.leagues_on? ? t("leagues.parent.stop") : t("leagues.parent.allow"),
-                         class: "button #{@child.leagues_on? ? "button-secondary" : "button-primary"}" %>
-        <% end %>
-      </section>
-    </div>
-  <% end %>
-  <% else %>
-  <%# The band is for the parent, with the school grades that make it readable;
-      the child's own home page shows their progress instead. %>
-  <%# Beside the chart once there is one; until two weeks carry a point the
-      trend renders nothing and the band card would sit beside a hole. %>
-  <% if @trend.enough? %>
-    <div class="grid gap-5 lg:grid-cols-[1fr_336px]">
-      <div class="min-w-0"><%= render "home/trend", trend: @trend, labelled: true %></div>
-      <%= render "shared/rating_band_card", band: @band %>
-    </div>
-  <% else %>
-    <div class="max-w-md"><%= render "shared/rating_band_card", band: @band %></div>
-  <% end %>
-
-  <%# Under an anchor, so switching the range lands back on the charts
-      rather than at the top of the page. %>
-  <div id="stats" class="scroll-mt-20">
-    <%= render "shared/answer_stats", stats: @stats, always: true,
-               goal_minutes: @child.daily_minutes_target.presence || DailyPractice::DEFAULT_MINUTES,
-               range_path: ->(days) { parents_child_path(@child, tab: "progress", days: days, anchor: "stats") },
-               day_path: ->(date) { stats_day_parents_child_path(@child, date: date.iso8601) } %>
-  </div>
-  <% end %>
 </div>

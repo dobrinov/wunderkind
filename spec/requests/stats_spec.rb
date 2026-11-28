@@ -48,7 +48,7 @@ describe "Answer stats for students and parents", type: :request do
     stranger = create(:user)
     sign_in parent
 
-    get parents_child_path(student)
+    get parents_child_path(student, tab: "progress")
     response.body.should include(I18n.t("stats.subtitle"))
 
     get stats_day_parents_child_path(student, date: 1.day.ago.to_date.iso8601)

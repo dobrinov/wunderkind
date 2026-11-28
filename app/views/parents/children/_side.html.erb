@@ -1,0 +1,46 @@
+<%# The parent's navigation on a wide screen: the family, every child with
+    whether Wunderkind runs them on its own („Автоматично") or with something
+    the parent added, and the open child's sections. Switching child keeps the
+    section — „Задачи" of one child leads to „Задачи" of the next — because a
+    parent comparing two children is asking the same question twice. On a
+    phone the same choices are the switcher at the top (_switcher). %>
+<% current = local_assigns[:child] %>
+<% tab = local_assigns[:tab] %>
+<nav class="parent-side" aria-label="<%= t("parents.shell.nav_label") %>">
+  <%= link_to parents_children_path, class: "parent-side-link #{"is-active" if current.nil?}", "aria-current": ("page" if current.nil?) do %>
+    <%= render "shared/icon", name: :family, size: 20 %>
+    <span class="min-w-0 flex-1"><%= t("parents.children.title") %></span>
+    <% if @shell_owed.positive? %><span class="parent-side-count" title="<%= t("goals.owed", count: @shell_owed) %>"><%= @shell_owed %></span><% end %>
+  <% end %>
+
+  <div class="parent-side-label"><%= t("parents.shell.children") %></div>
+  <% @shell_children.each do |child, steered| %>
+    <% open = current&.id == child.id %>
+    <%= link_to parents_child_path(child, tab: (tab if open || current)), class: "parent-side-link #{"is-active" if open && tab == "overview"}",
+                "aria-current": ("page" if open) do %>
+      <%= person_avatar(child, size: "size-8 text-meta") %>
+      <span class="min-w-0 flex-1">
+        <span class="block truncate text-sm font-extrabold"><%= child.name %></span>
+        <span class="block text-caption font-bold text-muted"><%= steered ? t("parents.shell.steered") : t("parents.shell.automatic") %></span>
+      </span>
+    <% end %>
+    <% if open %>
+      <ul class="parent-side-sections">
+        <% @tabs.each do |key| %>
+          <li>
+            <%= link_to parents_child_path(child, tab: key), class: ("is-active" if tab == key) do %>
+              <span class="min-w-0 flex-1"><%= t("parents.children.tabs.#{key}") %></span>
+              <% if (count = @tab_counts[key]).to_i.positive? %><span class="parent-side-count"><%= count %></span><% end %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% end %>
+
+  <%= link_to parents_children_path(anchor: "parents"), class: "parent-side-link mt-2" do %>
+    <%= render "shared/icon", name: :me, size: 20 %>
+    <span class="min-w-0 flex-1"><%= t("parents.shell.parents") %></span>
+  <% end %>
+  <%= link_to t("parents.shell.add_child"), new_parents_child_path, class: "parent-side-link text-primary-700" %>
+</nav>
