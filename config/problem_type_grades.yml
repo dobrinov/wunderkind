@@ -128,6 +128,12 @@ sub.column_borrow: [1, 2, 3, 3, 4, 4]
 sub.temperature: 6
 table.column_addition: [3, 3, 4, 4, 4, 4]
 table.subtraction_check: [3, 3, 4, 4, 4, 4]
+three_digit.add: 3
+three_digit.column_add: 3
+three_digit.column_sub: 3
+three_digit.missing: 3
+three_digit.story: 3
+three_digit.sub: 3
 working.column.addition: [2, 2, 3, 3, 4, 4]
 working.column.subtraction: [2, 2, 3, 3, 4, 4]
 working.hops.add_within_100: 2

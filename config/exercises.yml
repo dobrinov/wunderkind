@@ -66,6 +66,15 @@ exercises:
     example: "Пресметни: 612 − 348."
     families: [sub.column_borrow, working.column.subtraction, table.subtraction_check, working.hops.three_digit]
 
+  # Only three-digit numbers, results within 1000: the three_digit.* families
+  # (tools/authoring/families/three_digit.rb) never drop to two digits the way
+  # the low rungs of add.column_carry or working.column.* do.
+  - slug: three_digit
+    name: "Трицифрени числа до 1000"
+    area: add_sub
+    example: "Запиши едно под друго и събери: 408 + 297."
+    families: [three_digit.add, three_digit.sub, three_digit.column_add, three_digit.column_sub, three_digit.missing, three_digit.story, working.hops.three_digit]
+
   - slug: missing_number
     name: "Липсващо число"
     area: add_sub

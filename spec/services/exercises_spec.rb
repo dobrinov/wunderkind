@@ -16,6 +16,22 @@ RSpec.describe Exercises do
     Exercises.all.map(&:slug).uniq.size.should eq(Exercises.all.size)
   end
 
+  # A parent who asks for three-digit numbers should never get 12 + 99: the
+  # older families reach three digits only on their upper rungs.
+  it "keeps „Трицифрени числа до 1000“ to three-digit numbers and results within 1000" do
+    families = Exercises.find("three_digit").families.to_set
+    problems = Dir[Rails.root.join("db/seeds/ladders/*.yml")].flat_map { |file| YAML.safe_load_file(file).fetch("problems") }.
+      select { |problem| families.include?(problem["family"]) }
+
+    problems.size.should be >= 400
+    problems.each do |problem|
+      numbers = problem["text"].scan(/\d+/).map(&:to_i)
+      numbers.should all(be_between(100, 1000)), problem["text"]
+      result = problem["answer"] || problem.dig("widget", "solution", "result")
+      result.to_i.should be_between(100, 1000), problem["text"] if result
+    end
+  end
+
   it "offers the exercises with enough problems near the child, with how the child did on them" do
     child = create(:user, elo: 1000, placed_at: Time.current)
     target = Dispatcher.target_rating(child.elo)
