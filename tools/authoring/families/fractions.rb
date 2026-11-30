@@ -15,10 +15,13 @@ Authoring.family "frac.of_amount_story", topic: "Дроби", area: "fractions",
   unit = c.int(spec[1])
   total = denominator * unit
   part = numerator * unit
-  group = c.pick([ "ученици", "книги", "стикери", "ябълки", "билета", "въпроса" ])
+  # Each noun with what happens to it: "handed out" fitted tickets, not students.
+  group, done = c.pick([ [ "ученици", "са на екскурзия" ], [ "книги", "са прочетени" ],
+                         [ "стикера", "са залепени" ], [ "ябълки", "са изядени" ],
+                         [ "билета", "са продадени" ], [ "задачи", "са решени" ] ])
 
   c.q(
-    text: "От #{total} #{group} #{Num.frac(numerator, denominator)} са раздадени. Колко #{group} са раздадени?",
+    text: "От #{total} #{group} #{Num.frac(numerator, denominator)} #{done}. Колко #{group} #{done}?",
     answer: Num.ans(part),
     explanation: Explain.build(
       idea: "Дробта от число се намира на две стъпки: делим на знаменателя, умножаваме по числителя.",
