@@ -290,11 +290,10 @@ describe "Two parents, one family", type: :request do
       invitation = dad.sent_family_invitations.create!(email: "baba@example.com")
 
       sign_in mum
-      get "/parents/children"
+      get "/parents/children?tab=parents"
       response.body.should include(dad.name)
       response.body.should include(mum.name)
       response.body.should include("baba@example.com")
-      response.body.should include(I18n.t("family.parents.of_child", names: "Деян, Елена"))
 
       delete "/parents/family_invitations/#{invitation.token}"
       invitation.reload.revoked_at.should be_present
@@ -302,17 +301,17 @@ describe "Two parents, one family", type: :request do
 
     it "asks for a second parent only while there is none, here or invited" do
       sign_in dad
-      get "/parents/children"
+      get "/parents/children?tab=parents"
       response.body.should include(I18n.t("family.invite.title"))
 
       invitation = dad.sent_family_invitations.create!(email: "elena@example.com")
-      get "/parents/children"
+      get "/parents/children?tab=parents"
       response.body.should include(I18n.t("family.invite.title_another"))
       response.body.should_not include(I18n.t("family.invite.title"))
 
       invitation.update!(revoked_at: Time.current)
       mum.parent_links.create!(child: maya)
-      get "/parents/children"
+      get "/parents/children?tab=parents"
       response.body.should include(I18n.t("family.invite.title_another"))
     end
 

@@ -842,11 +842,27 @@ en:
       add_child: "+ Add a child"
       whole_family: "The whole family"
       keeps_tab: "Switching child keeps the section you are in."
-      family_lead: "Every child practises without you: Wunderkind picks the problems, brings weak spots back and keeps the streak. Here you see how each is doing and, if you want, steer."
       profile_title: "Profile"
       born: "born %{year}"
       managed: "No login of their own: you sign in for your child."
       own_login: "Has their own Wunderkind login."
+    child_home:
+      today_line: "Today: %{problems} problems · %{minutes} min"
+      today_none: "No practice yet today"
+      actions_label: "What to do for %{name}"
+      quick_title: "Problems for today"
+      quick_sub: "Pick an exercise and how many. Today they replace the daily session."
+      special_title: "Special assignment"
+      special_sub: "By day, difficulty, time, until when, exam preparation"
+      goal_title: "Goal with a reward"
+      goal_sub: "How much to practise and what it earns"
+      stats_title: "Statistics"
+      stats_sub: "Exercises, mistakes, weeks back"
+      running_title: "Running now"
+      running_none: "Nothing set. Wunderkind picks %{name}'s practice by itself."
+      all_tasks: "All assignments"
+      all_goals: "All goals and rewards"
+      switch_in: "Open %{name}'s profile"
     overview:
       week_title: "This week"
       streak:
@@ -887,19 +903,6 @@ en:
       delta_label: "change of %{delta} points"
       delta_new: "nothing to compare with"
       stats_title: "Detailed statistics"
-      stats_hint: "The charts your child sees in „Me“, and every day with its answers"
-      auto_title: "Wunderkind does on its own"
-      auto:
-        daily: "%{minutes} minutes a day, with problems at %{name}'s level"
-        weak: "Brings weak spots back: %{topic}"
-        weak_any: "Brings weak spots back as it finds them"
-        review: "Reviews what was forgotten after 3 weeks"
-        motivation: "Coins, badges and a streak for motivation"
-      auto_alone: "Nothing is needed from you. If you want, assign an exercise or promise a reward: Wunderkind keeps leading and puts them on top."
-      yours_title: "Plus yours"
-      yours_none: "Nothing yet. Everything here is optional."
-      yours_focus: "Main exercise"
-      yours_goal: "Goal: %{reward}"
     child_profile:
       edit: "Edit"
       title: "About %{name}"
@@ -908,20 +911,6 @@ en:
       missing_title: "What year was %{name} born?"
       missing_body: "With it, problems follow the grade too — no negative numbers in second grade, for one."
       missing_cta: "Add the year"
-    today:
-      praise: "Praise today"
-      title: "Today"
-      practised:
-        one: "Practised today"
-        other: "Practised today (%{count})"
-      not_yet:
-        one: "Not yet today"
-        other: "Not yet today (%{count})"
-      amount: "%{problems} problems · %{minutes} min"
-      streaks_end: "%{names}'s streak ends tonight without practice."
-      owed_for:
-        one: "One promised reward is waiting:"
-        other: "%{count} promised rewards are waiting:"
     reports:
       title: "Report from %{name}"
       suggestion_title: "Problem suggested by %{name}"
@@ -955,9 +944,26 @@ en:
       saved:
         one: "%{name} now practises %{count} minute a day."
         other: "%{name} now practises %{count} minutes a day."
+    family_tabs:
+      children: "Children"
+      parents: "Parents"
     children:
+      today_done: "Today ✓ %{minutes} min"
+      today_not_yet: "Not yet today"
+      week_accuracy: "%{percent}% right this week"
+      week_label:
+        one: "Practised %{count} day this week"
+        other: "Practised %{count} days this week"
       title: "Family"
+      sections:
+        stats: "Statistics"
+        practice: "Assignments and focus"
+        goals: "Goals and rewards"
+        settings: "Settings"
+        reports: "Reports"
       tabs:
+        home: "Home"
+        stats: "Statistics"
         overview: "Overview"
         progress: "Detailed statistics"
         practice: "Tasks"
@@ -982,10 +988,6 @@ en:
       create_hint: "A child can practise without an email — you open their profile from this screen."
       own_login_title: "The child has an email and will sign in themselves"
       own_login_hint: "Only if so. Otherwise leave it empty — the child plays through your account."
-      switch: "Open profile"
-      switch_note: "This profile is used through your account."
-      switch_short: "Open"
-      open: "See progress"
       own_login_note: "The child signs in with their own email and password."
       level: "Rank"
       streak: "Streak"
@@ -997,22 +999,7 @@ en:
       day_tip:
         one: "%{count} problem"
         other: "%{count} problems"
-      day_tip_minutes:
-        one: "%{count} minute"
-        other: "%{count} minutes"
-      problems: "problems"
-      accuracy: "correct"
-      minutes: "minutes"
-      last_practised:
-        zero: "Practised today"
-        one: "Practised yesterday"
-        other: "Last practised %{count} days ago"
       never_practised: "Has not practised yet"
-      last_practised_short:
-        zero: "today"
-        one: "yesterday"
-        other: "%{count} days ago"
-      no_goal: "No goal set. A goal with a reward — say 15 minutes a day, 5 days a week — is the best way to keep a child coming back."
   suggestions:
     title: "My suggestions"
     new: "Suggest a problem"
@@ -2503,11 +2490,25 @@ en:
       one: "%{count} more"
       other: "%{count} more"
   parent_assignments:
+    quick:
+      title: "Problems for today"
+      lead: "They replace %{name}'s daily session. The difficulty is the child's own level."
+      what: "What"
+      more: "All exercises and settings"
+      how_many: "How many problems"
+      when: "When"
+      when_options:
+        today: "Today only"
+        week: "Every day until Sunday"
+      replaces: "On these days the problems replace the daily session."
+      saved: "Done. %{name} will see the problems on “Today”."
+    focus_link: "Preparing for an exam, or topics until a target is reached?"
+    focus_cta: "Topic focus"
     saved: "The assignment for %{name} is saved."
     stopped: "The assignment is stopped. Its statistics stay."
     stopped_on: "stopped on %{date}"
     new: "New assignment"
-    new_title: "New assignment for %{name}"
+    new_title: "Special assignment for %{name}"
     new_lead: "On its days it replaces the daily session. It is optional: without it Wunderkind picks the practice by itself."
     list_title: "Your assignments"
     list_hint: "On their days %{name} gets them instead of the daily session."
@@ -2658,7 +2659,6 @@ en:
     unchanged: "Nothing changed."
     no_topics: "Choose at least one topic for the focus."
     family_line: "Focus: %{topics}"
-    family_done: "Focus reached ✓"
     child_kicker: "Focus"
     child_title: "%{asker} asked you to practise"
     child_note: "Your daily session is on these topics now."
@@ -2988,7 +2988,6 @@ en:
     at: "at %{n}"
     earned_on: "earned %{date}"
     quiet: "%{material} coin · %{track}: %{does}"
-    praise: "%{name} · %{track}"
     week: "Coins this week"
     materials:
       wood: "Wood"

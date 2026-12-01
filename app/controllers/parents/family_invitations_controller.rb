@@ -23,7 +23,7 @@ module Parents
       return redirect_to(parents_children_path, alert: t("family.invite.no_children")) unless current_user.children.exists?
 
       invitation = current_user.sent_family_invitations.new(email: params[:email].to_s.strip.presence)
-      return redirect_to(parents_children_path(anchor: "parents"), alert: t("family.invite.email_required")) if invitation.email.nil?
+      return redirect_to(parents_children_path(tab: "parents", anchor: "parents"), alert: t("family.invite.email_required")) if invitation.email.nil?
 
       if invitation.save
         if Mailing.enabled?
@@ -36,7 +36,7 @@ module Parents
         flash[:alert] = invitation.errors.full_messages.join(", ")
       end
 
-      redirect_to parents_children_path(anchor: "parents")
+      redirect_to parents_children_path(tab: "parents", anchor: "parents")
     end
 
     # „Нов код": the code read out loud. Whatever code this parent had out is
@@ -50,7 +50,7 @@ module Parents
         current_user.sent_family_invitations.create!
       end
 
-      redirect_to parents_children_path(anchor: "parents")
+      redirect_to parents_children_path(tab: "parents", anchor: "parents")
     end
 
     # Either parent of the family can take back an invitation either of them
@@ -59,18 +59,18 @@ module Parents
       invitation = FamilyInvitation.where(inviter_id: current_user.family_parents.select(:id)).find_by!(token: params[:token])
       invitation.revoke!
 
-      redirect_to parents_children_path(anchor: "parents"), notice: t("family.invite.revoked")
+      redirect_to parents_children_path(tab: "parents", anchor: "parents"), notice: t("family.invite.revoked")
     end
 
     # The other end: a parent typing the code they were given.
     def redeem
       invitation = FamilyInvitation.find_by_code(params[:code])
-      return redirect_to(parents_children_path(anchor: "join"), alert: t("family.join.invalid_code")) if invitation.nil?
+      return redirect_to(parents_children_path(tab: "parents", anchor: "join"), alert: t("family.join.invalid_code")) if invitation.nil?
 
       invitation.accept!(current_user, name_for_children: params[:name_for_children])
       redirect_to parents_children_path, notice: t("family.join.joined", name: invitation.inviter.name)
     rescue FamilyInvitation::Refused => refusal
-      redirect_to parents_children_path(anchor: "join"), alert: t("family.join.refused.#{refusal.reason}")
+      redirect_to parents_children_path(tab: "parents", anchor: "join"), alert: t("family.join.refused.#{refusal.reason}")
     end
   end
 end

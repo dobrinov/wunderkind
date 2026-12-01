@@ -1,30 +1,32 @@
 <%# The parent's view of one child — see Parents::ChildrenController#show.
     On a wide screen the family's navigation sits beside it (_side); on a
-    phone the child switcher is at the top (_switcher). Four tabs: „Преглед"
-    (how the child is doing, and ideas if a parent wants to steer), „Задачи",
-    „Награди" and „Настройки"; the detailed statistics are a link from
-    „Преглед". Owed rewards lead on „Преглед" and „Награди", because „did
-    she get it?" is the one thing here a parent has to act on. %>
+    phone the child switcher is at the top (_switcher). The page opens on
+    „home" (_home: today, the four actions, what is running); statistics,
+    every assignment, every goal and the settings are each a section of their
+    own with a way back, not a strip of tabs. %>
 <div class="parent-shell" data-trace-mask>
   <%= render "side", child: @child, tab: @tab %>
 
   <div class="flex min-w-0 flex-col gap-5">
     <%= render "switcher" %>
 
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+    <div class="flex items-center gap-x-3">
       <div class="min-w-0 flex-1">
-        <h1 class="text-page font-black tracking-[-.02em] max-lg:sr-only"><%= @child.name %></h1>
-        <span class="text-sm font-semibold text-muted"><% if (grade = SchoolGrade.label(@child.estimated_grade)) %><%= grade %> · <% end %><%= @band.name %> · <%= t("profile.level_n", level: @child.level) %></span>
+        <% if @tab == "home" %>
+          <h1 class="text-page font-black tracking-[-.02em] max-lg:sr-only"><%= @child.name %></h1>
+          <span class="text-sm font-semibold text-muted"><% if (grade = SchoolGrade.label(@child.estimated_grade)) %><%= grade %> · <% end %><%= @band.name %> · <%= t("profile.level_n", level: @child.level) %></span>
+        <% else %>
+          <%= link_to parents_child_path(@child), class: "link-cta -ml-1" do %>
+            <%= render "shared/icon", name: :back, size: 20 %><%= @child.name.split.first %>
+          <% end %>
+          <h1 class="text-page font-black tracking-[-.02em]"><%= t("parents.children.sections.#{@tab}") %></h1>
+        <% end %>
       </div>
-      <%# „Наръчник" on the child's own grade: the formulas and explanations a
-          parent helping with homework is looking for (HandbookController). %>
-      <% child_grade = @child.estimated_grade %>
-      <%= link_to(child_grade.is_a?(Integer) ? t("handbook.for_grade", grade: child_grade) : t("handbook.title"),
-                  child_grade.is_a?(Integer) ? handbook_path(grade: child_grade) : handbook_path, class: "link-cta") %>
-      <%# For a child with no login of their own, switching in is how they
-          practise at all. %>
-      <% if @child.managed? %>
-        <%= button_to t("parents.children.switch"), switch_child_path(@child), form_class: "inline", class: "button button-primary" %>
+      <% if @tab == "home" %>
+        <%= link_to parents_child_path(@child, tab: "settings"), class: "button button-quiet shrink-0", id: "child-settings",
+                    title: t("parents.children.sections.settings"), "aria-label": t("parents.children.sections.settings") do %>
+          <%= render "shared/icon", name: :settings, size: 22 %>
+        <% end %>
       <% end %>
     </div>
 
@@ -58,23 +60,18 @@
     </div>
   <% end %>
 
-    <nav class="segmented" aria-label="<%= @child.name %>">
-      <% @tabs.each do |key| %>
-        <%= link_to parents_child_path(@child, tab: key), class: ("is-active" if @tab == key), "aria-current": ("page" if @tab == key) do %>
-          <%= t("parents.children.tabs.#{key}") %>
-          <% if (count = @tab_counts[key]).to_i.positive? %>
-            <span class="text-caption font-black text-ink-500"><%= count %></span>
-          <% end %>
-        <% end %>
-      <% end %>
-    </nav>
-
     <%= render "shared/verification_notice" %>
 
     <% case @tab %>
-    <% when "overview" %>
-      <%= render "owed" %>
+    <% when "home" %>
+      <%= render "home" %>
+    <% when "stats" %>
       <%= render "overview", insights: @insights %>
+      <h2 class="text-title font-black tracking-[-.01em]"><%= t("parents.overview.stats_title") %></h2>
+      <%= render "stats" %>
+      <% child_grade = @child.estimated_grade %>
+      <%= link_to(child_grade.is_a?(Integer) ? t("handbook.for_grade", grade: child_grade) : t("handbook.title"),
+                  child_grade.is_a?(Integer) ? handbook_path(grade: child_grade) : handbook_path, class: "link-cta self-start") %>
     <% when "practice" %>
       <%= render "practice" %>
     <% when "goals" %>
@@ -84,12 +81,6 @@
       <%= render "settings" %>
     <% when "reports" %>
       <%= render "reports", child: @child, reports: @reports %>
-    <% else %>
-      <%= link_to parents_child_path(@child), class: "link-cta -ml-1 self-start" do %>
-        <%= render "shared/icon", name: :back, size: 20 %>
-        <%= t("parents.children.tabs.overview") %>
-      <% end %>
-      <%= render "stats" %>
     <% end %>
   </div>
 </div>

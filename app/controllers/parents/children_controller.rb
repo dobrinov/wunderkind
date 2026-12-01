@@ -5,35 +5,36 @@ module Parents
     # the family code's redeem.
     rate_limit to: Rails.env.local? ? 1000 : 10, within: 1.minute, only: :create
 
-    # From this many children the family page lists each as one row rather
-    # than a full card (parents/children/_child_row): a parent of twelve had
-    # 8000px of cards to scroll on a phone.
-    ROWS_FROM = 3
+    # The family page is two tabs: „Деца", a card per child and nothing else
+    # (everything else happens on the child's page), and „Родители", the
+    # grown-ups, invitations and the family code. They used to be one page
+    # with today's summary, full cards with goals and focus, and the parents'
+    # card under them, and a parent on a phone got lost in it.
+    FAMILY_TABS = %w[children parents].freeze
 
     def index
+      @family_tab = FAMILY_TABS.include?(params[:tab]) ? params[:tab] : FAMILY_TABS.first
       @overviews = current_user.children.order(:name).map { |child| ChildOverview.new(child) }
       load_family if @overviews.any?
       load_shell
     end
 
-    # „Преглед" (ChildInsights), „Задачи" (what the child practises: a focus,
-    # the parent's assignments, how long a session is), „Награди" (goals and
-    # rewards) and „Настройки". The detailed statistics („progress", the
-    # charts the child sees on „Аз") are one link from „Преглед" rather than a
-    # tab of their own — the old default, kept so links to it still land.
-    TABS = %w[overview practice goals settings].freeze
-    HIDDEN_TABS = %w[progress].freeze
+    # A child's page is what a parent comes to do: give problems for today, an
+    # assignment with every setting, a goal with a reward, or look at the
+    # statistics. „home" (the default) is today, those four actions and what
+    # is running; „stats" is ChildInsights with the detailed charts under it;
+    # „settings" is behind the gear. „practice" (every assignment and the
+    # topic focus) and „goals" (every goal and the rewards given) are reached
+    # from what is running, not from a strip of tabs: the five-tab page was too
+    # much on a phone, and it never said what a task was against a goal.
+    TABS = %w[home stats settings].freeze
+    HIDDEN_TABS = %w[practice goals].freeze
+    # Links from before the redesign still land.
+    LEGACY_TABS = { "overview" => "home", "progress" => "stats" }.freeze
     # „Сигнали" — the questions the child reported, and the conversation with
-    # the team about each — is a tab only once there is one.
+    # the team about each — is a section only once there is one.
     REPORTS_TAB = "reports"
 
-    # The parent's observation space, in three tabs: „Напредък" (how the child
-    # is actually doing — the same charts the child sees on „Аз", because there
-    # is no second way of drawing nine weeks of practice), „Какво упражнява"
-    # (general practice or a focus, and how long a day's session is) and „Цели
-    # и награди" (what has been asked and what was earned). Rewards still owed
-    # sit above the tabs on all three: they are the one thing on the page a
-    # parent has to act on.
     def show
       @child = current_user.children.find(params[:id])
       Goals.refresh!(@child)
@@ -44,19 +45,22 @@ module Parents
       # Two parents promising things to one child need to see whose promise
       # each is, so neither gives a reward twice; one parent does not.
       @co_parented = @child.parents.count > 1
-      @tab = (@tabs + HIDDEN_TABS).include?(params[:tab]) ? params[:tab] : TABS.first
+      requested = LEGACY_TABS.fetch(params[:tab].to_s, params[:tab])
+      @tab = (@tabs + HIDDEN_TABS).include?(requested) ? requested : TABS.first
       @band = RatingBand.new(@child.elo)
       @standings = Goals.standings(@child)
       @awards = GoalAward.joins(:goal).where(goals: { child_id: @child.id }).includes(goal: :parent).recent_first
       @focus = PracticeFocuses.current(@child)
       @owed_focuses = @child.practice_focuses.completed.where(reward_given_at: nil).where.not(reward: nil).includes(:parent, :topics).order(completed_at: :desc)
-
-      @tab_counts = { "goals" => @standings.size, "practice" => @child.parent_assignments.active.count { |assignment| !assignment.finished? } }
+      @tab_counts = {}
 
       case @tab
-      when "overview"
+      when "home"
+        @overview = ChildOverview.new(@child)
+        @running_assignments = @child.parent_assignments.includes(:parent).order(created_at: :desc).reject(&:finished?)
+        @assignments_today = ParentAssignments.today(@child).index_by { |entry| entry.assignment.id }
+      when "stats"
         @insights = ChildInsights.new(@child)
-      when "progress"
         @trend = PerformanceTrend.new(@child)
         @stats = AnswerStats.new(days: AnswerStats.range(params[:days]), user: @child)
       when "practice"
@@ -153,7 +157,7 @@ module Parents
       else
         current_user.parent_links.create!(child: child)
         track :child_added, how: "linked"
-        redirect_to parents_child_path(child, tab: "practice", welcome: 1), notice: t("parents.children.linked", name: child.name)
+        redirect_to parents_child_path(child, welcome: 1), notice: t("parents.children.linked", name: child.name)
       end
     end
 
@@ -183,7 +187,8 @@ module Parents
       track :child_added, how: "created"
       # Straight on to step two of a parent's first run — how long and what —
       # rather than back to a list with one card on it.
-      redirect_to parents_child_path(child, tab: "practice", welcome: 1, preset: enter_signup_competition(child)),
+      preset = enter_signup_competition(child)
+      redirect_to preset ? parents_child_path(child, tab: "practice", welcome: 1, preset: preset) : parents_child_path(child, welcome: 1),
                   notice: t("parents.children.created", name: child.name)
     rescue ActiveRecord::RecordInvalid => error
       # The form again with what was typed (bar the password): a redirect

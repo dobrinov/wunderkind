@@ -138,19 +138,25 @@ describe "Goals a parent sets, and the rewards they pay", type: :request do
       response.body.should include(I18n.t("goals.archive"))
     end
 
-    it "opens on the overview, with the owed reward above it and the statistics a link away" do
+    it "opens on what a parent comes to do, with the owed reward and the running goal, and the statistics a section away" do
       set_goal
       2.times { |day| practise!(on: (Time.zone.today.beginning_of_week + day).in_time_zone + 9.hours) }
 
       sign_in parent
       get "/parents/children/#{child.id}"
 
-      response.body.should include(I18n.t("parents.overview.week_title"))
+      response.body.should include(I18n.t("parents.child_home.quick_title"), I18n.t("parents.child_home.goal_title"))
       response.body.should include(I18n.t("goals.mark_used"))
+      response.body.should include("1 час Minecraft")
       response.body.should_not include(I18n.t("goals.archive"))
 
-      get "/parents/children/#{child.id}?tab=progress"
+      get "/parents/children/#{child.id}?tab=stats"
+      response.body.should include(I18n.t("parents.overview.week_title"))
       response.body.should include(RatingBand.new(child.reload.elo).grades_label)
+
+      # A link from before the redesign still lands on the statistics.
+      get "/parents/children/#{child.id}?tab=progress"
+      response.body.should include(RatingBand.new(child.elo).grades_label)
     end
 
     it "sets a goal through the form, keeping only the ticked conditions" do
@@ -167,7 +173,7 @@ describe "Goals a parent sets, and the rewards they pay", type: :request do
       # The older release reads these: the main condition, as the goal it most resembles.
       [ goal.metric, goal.mode, goal.threshold, goal.target ].should eq([ "minutes", "daily", 15, 5 ])
       goal.reward.should eq("1 час Minecraft")
-      response.should redirect_to("/parents/children/#{child.id}?tab=goals")
+      response.should redirect_to("/parents/children/#{child.id}")
     end
 
     # Every condition is a checkbox row and every choice a radio, so the form
@@ -317,19 +323,18 @@ describe "Goals a parent sets, and the rewards they pay", type: :request do
   end
 
   describe "the children list" do
-    # The list is where a parent checks in, so the week and the goals are on
-    # the card; the detail page and the child's profile are a click further.
-    it "shows this week's practice and the goals on the child's card" do
+    # The list is a card per child: the week, today, the share right and
+    # what is owed. Goals and the actions are on the child's page.
+    it "shows this week's practice on the child's card, and the card opens the child" do
       set_goal
       practise!(on: Time.zone.today - 1, problems: 4, minutes: 20)
 
       sign_in parent
       get "/parents/children"
 
-      response.body.should include(I18n.t("parents.children.last_practised", count: 1))
-      response.body.should include("1 час Minecraft")
-      response.body.should include(I18n.t("parents.children.this_week"))
-      response.body.should include(%(href="#{new_parents_child_goal_path(child, return_to: "children")}"))
+      response.body.should include(I18n.t("parents.children.week_label", count: 1))
+      response.body.should include(%(href="#{parents_child_path(child)}"))
+      response.body.should_not include("1 час Minecraft")
     end
 
     # A family whose goals are in minutes reads the week in minutes: a strip
@@ -339,10 +344,9 @@ describe "Goals a parent sets, and the rewards they pay", type: :request do
       practise!(on: Time.zone.today - 1, problems: 4, minutes: 20)
 
       sign_in parent
-      get "/parents/children"
+      get "/parents/children/#{child.id}"
 
-      tip = "#{I18n.t("parents.children.day_tip", count: 4)} · #{I18n.t("parents.children.day_tip_minutes", count: 20)}"
-      response.body.should match(/title="#{tip}"[^>]*>\s*20\s*</)
+      response.body.should match(/title="#{I18n.t("parents.children.day_tip", count: 4)}"[^>]*>\s*20\s*</)
     end
 
     it "counts the week's days in problems when no goal is in minutes" do
@@ -350,10 +354,9 @@ describe "Goals a parent sets, and the rewards they pay", type: :request do
       practise!(on: Time.zone.today - 1, problems: 4, minutes: 20)
 
       sign_in parent
-      get "/parents/children"
+      get "/parents/children/#{child.id}"
 
-      response.body.should match(/title="[^"]*"[^>]*>\s*4\s*</)
-      response.body.should_not include("· #{I18n.t("parents.children.minutes")}</span>")
+      response.body.should match(/title="#{I18n.t("parents.children.day_tip", count: 4)}"[^>]*>\s*4\s*</)
     end
 
     it "brings a goal set from the list back to the list" do

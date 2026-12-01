@@ -13,7 +13,7 @@ module Parents
         child.leagues.each { |league| Leagues.leave!(child, league) } unless allowed
       end
 
-      redirect_to parents_child_path(child, tab: "goals"),
+      redirect_to parents_child_path(child, tab: "settings", anchor: "leagues"),
                   notice: t(allowed ? "leagues.parent.allowed" : "leagues.parent.stopped", name: child.name)
     end
   end

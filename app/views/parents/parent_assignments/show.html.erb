@@ -7,7 +7,7 @@
 
 <div class="flex w-full max-w-3xl flex-col gap-5">
   <div>
-    <%= link_to parents_child_path(@child, tab: "practice"), class: "link-cta -ml-1" do %>
+    <%= link_to parents_child_path(@child), class: "link-cta -ml-1" do %>
       <%= render "shared/icon", name: :back, size: 20 %>
       <%= first_name %>
     <% end %>

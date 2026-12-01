@@ -351,6 +351,53 @@ body {
      chevron. The rows of „Упражнения" and „Още в Wunderkind" — a list a
      finger aims at anywhere along, so the row is the target, not a word at
      its end. .is-primary is the one row that is today's thing to do. */
+  /* A child on the family page's „Деца" (parents/children/_child_card): the
+     whole card is the link, so it gets the hover a row gets. */
+  .child-card {
+    @apply flex flex-col gap-3 rounded-[20px] bg-white p-4 ring-1 ring-ink-150 hover:ring-primary-200 hover:bg-primary-25;
+  }
+
+  /* The four things a parent comes to a child's page for (_home): „Задачи
+     за днес" across the top in indigo, „Специална задача" and „Цел с
+     награда" side by side, „Статистика" across the bottom. */
+  .child-actions {
+    @apply grid grid-cols-2 gap-3;
+  }
+
+  .child-action {
+    @apply flex min-h-28 flex-col gap-2 rounded-[20px] bg-white p-4 ring-1 ring-ink-150 hover:ring-primary-200 hover:bg-primary-25;
+
+    &.is-main { @apply col-span-2 min-h-0 flex-row items-center gap-3 bg-primary-600 ring-primary-600 hover:bg-primary-700; }
+    &.is-wide { @apply col-span-2 min-h-0 flex-row items-center gap-3; }
+  }
+
+  .child-action-icon {
+    @apply grid size-10 shrink-0 place-items-center rounded-[12px] bg-primary-50 text-primary-700;
+
+    .is-main & { @apply bg-white/20 text-white; }
+    .is-reward & { @apply bg-reward-50 text-reward-700; }
+    .is-stats & { @apply bg-green-50 text-green-700; }
+  }
+
+  .child-action-title {
+    @apply block text-ui font-black leading-tight text-ink-900;
+
+    .is-main & { @apply text-lead text-white; }
+  }
+
+  .child-action-sub {
+    @apply mt-0.5 block text-caption font-bold leading-snug text-ink-500;
+
+    .is-main & { @apply text-primary-100; }
+  }
+
+  .child-pill {
+    @apply inline-flex min-h-7 items-center rounded-full bg-ink-100 px-2.5 text-caption font-extrabold text-ink-700;
+
+    &.is-done { @apply bg-green-50 text-green-800; }
+    &.is-reward { @apply bg-reward-50 text-reward-800; }
+  }
+
   .list-row {
     @apply flex min-h-[72px] items-center gap-4 rounded-[20px] bg-white px-4 py-3 text-ink-900 ring-1 ring-ink-150 hover:bg-ink-25;
 

@@ -104,10 +104,10 @@ describe "Features arriving one at a time", type: :request do
       patch parents_child_features_path(student), params: { show_all: "1" }
 
       student.reload.should be_show_all_features
-      response.should redirect_to(parents_child_path(student, tab: "goals", anchor: "features"))
+      response.should redirect_to(parents_child_path(student, tab: "settings", anchor: "features"))
     end
 
-    it "is walked from an empty family to the child's practice settings" do
+    it "is walked from an empty family to the child's page" do
       sign_in parent
       get parents_children_path
       response.body.should include(I18n.t("parents.welcome.title"), new_parents_child_path)
@@ -115,7 +115,7 @@ describe "Features arriving one at a time", type: :request do
       post parents_children_path, params: { name: "Мира" }
       child = parent.reload.managed_children.last
 
-      response.should redirect_to(parents_child_path(child, tab: "practice", welcome: 1))
+      response.should redirect_to(parents_child_path(child, welcome: 1))
       follow_redirect!
       response.body.should include(I18n.t("parents.welcome.step_two_title", name: "Мира"), switch_child_path(child))
     end

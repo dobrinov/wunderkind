@@ -1,15 +1,12 @@
-<%# „Преглед": how the child is doing, in one screen (ChildInsights). The
-    week first, then each exercise against the three weeks before it, then —
-    only if a parent wants to steer — ideas that become an assignment or a
-    goal in one tap. Last, what Wunderkind does on its own and what the parent
-    added on top, because a parent's part is optional: a child left alone
-    still gets a sized daily session, their weak spots back and review.
+<%# The top of „Статистика": how the child is doing (ChildInsights). The
+    week first, then — only if a parent wants to steer — ideas that become an
+    assignment or a goal in one tap, then each exercise against the three
+    weeks before it. The detailed charts follow on the same page (_stats).
     locals: insights %>
 <% first_name = @child.name.split.first %>
 <% week = insights.week %>
 
-<div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-  <div class="flex min-w-0 flex-col gap-5">
+<div class="flex min-w-0 flex-col gap-5">
     <section class="card" aria-labelledby="overview-week">
       <header class="flex flex-wrap items-baseline gap-x-2.5">
         <h2 id="overview-week" class="text-ui font-black"><%= t("parents.overview.week_title") %></h2>
@@ -112,66 +109,4 @@
       </section>
     </section>
 
-    <%= link_to parents_child_path(@child, tab: "progress"), class: "list-row" do %>
-      <span class="list-row-icon"><%= render "shared/icon", name: :chart, size: 20 %></span>
-      <span class="min-w-0 flex-1">
-        <span class="block text-sm font-black"><%= t("parents.overview.stats_title") %></span>
-        <span class="block text-meta font-bold text-muted"><%= t("parents.overview.stats_hint") %></span>
-      </span>
-      <%= render "shared/icon", name: :chevron, size: 20 %>
-    <% end %>
-  </div>
-
-  <aside class="flex flex-col gap-5">
-    <section class="card" aria-labelledby="overview-auto">
-      <header><h2 id="overview-auto" class="text-ui font-black"><%= t("parents.overview.auto_title") %></h2></header>
-      <section class="flex flex-col gap-3">
-        <ul class="flex flex-col gap-2 text-meta font-bold text-ink-700">
-          <li>✓ <%= t("parents.overview.auto.daily", minutes: @child.daily_minutes_target.presence || DailyPractice::DEFAULT_MINUTES, name: first_name) %></li>
-          <% if (weak = insights.weak_topic) %>
-            <li>✓ <%= t("parents.overview.auto.weak", topic: weak.topic.name) %></li>
-          <% else %>
-            <li>✓ <%= t("parents.overview.auto.weak_any") %></li>
-          <% end %>
-          <li>✓ <%= t("parents.overview.auto.review") %></li>
-          <li>✓ <%= t("parents.overview.auto.motivation") %></li>
-        </ul>
-        <% if insights.automatic? %>
-          <p class="text-caption font-bold text-muted"><%= t("parents.overview.auto_alone") %></p>
-        <% end %>
-      </section>
-    </section>
-
-    <section class="card" aria-labelledby="overview-yours">
-      <header><h2 id="overview-yours" class="text-ui font-black"><%= t("parents.overview.yours_title") %></h2></header>
-      <section class="flex flex-col gap-2">
-        <% if insights.automatic? %>
-          <p class="text-meta font-bold text-muted"><%= t("parents.overview.yours_none") %></p>
-        <% end %>
-        <% if (focus = insights.focus) %>
-          <%= link_to parents_child_path(@child, tab: "practice"), class: "block rounded-[12px] px-3 py-2 hover:bg-ink-50" do %>
-            <span class="block text-caption font-extrabold text-muted"><%= t("parents.overview.yours_focus") %></span>
-            <span class="block text-meta font-black text-ink-900"><%= focus_topic_names(focus) %></span>
-          <% end %>
-        <% end %>
-        <% insights.assignments.each do |assignment| %>
-          <%= link_to parents_child_parent_assignment_path(@child, assignment), class: "block rounded-[12px] px-3 py-2 hover:bg-ink-50" do %>
-            <span class="block text-caption font-extrabold text-muted"><%= assignment_schedule_line(assignment) %></span>
-            <span class="block text-meta font-black text-ink-900"><%= t("parent_assignments.count_line", count: assignment.question_count) %>: <%= assignment_exercise_names(assignment) %></span>
-          <% end %>
-        <% end %>
-        <% insights.standings.each do |standing| %>
-          <%= link_to parents_child_path(@child, tab: "goals"), class: "block rounded-[12px] px-3 py-2 hover:bg-ink-50" do %>
-            <span class="block text-caption font-extrabold text-muted"><%= t("parents.overview.yours_goal", reward: standing.goal.reward) %></span>
-            <span class="block text-meta font-black text-ink-900"><%= goal_sentence(standing.goal) %></span>
-            <span class="mt-1 flex items-center gap-2"><span class="goal-bar <%= "is-complete" if standing.progress.complete? %>"><span style="width: <%= standing.progress.percent %>%"></span></span><span class="text-caption font-black tabular-nums"><%= standing.progress.done %>/<%= standing.progress.target %></span></span>
-          <% end %>
-        <% end %>
-        <div class="flex flex-wrap gap-2 pt-1">
-          <%= link_to t("parent_assignments.new"), new_parents_child_parent_assignment_path(@child), class: "button button-secondary" %>
-          <%= link_to t("goals.new"), new_parents_child_goal_path(@child), class: "button button-quiet" %>
-        </div>
-      </section>
-    </section>
-  </aside>
 </div>

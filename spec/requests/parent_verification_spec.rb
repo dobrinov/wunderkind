@@ -45,7 +45,7 @@ describe "A new parent's unconfirmed email", type: :request do
 
       parent.reload.children.should include(stranger)
       parent.pending_link_code.should be_nil
-      response.should redirect_to(parents_child_path(stranger, tab: "practice", welcome: 1))
+      response.should redirect_to(parents_child_path(stranger, welcome: 1))
     end
 
     it "still refuses a code that leads nowhere, confirmed or not" do

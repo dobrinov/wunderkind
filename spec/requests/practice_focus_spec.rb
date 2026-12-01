@@ -38,7 +38,7 @@ describe "What a child practises: a parent's focus", type: :request do
       child.practice_focuses.should be_empty
     end
 
-    it "offers general practice or a focus, the topics with how far the child has got, and the minutes" do
+    it "offers general practice or a focus, and the topics with how far the child has got" do
       child.skills.create!(topic: fractions, rating: 1150, games_count: 6)
       sign_in parent
 
@@ -46,13 +46,12 @@ describe "What a child practises: a parent's focus", type: :request do
 
       response.should have_http_status(:ok)
       body = response.body
-      body.should include(I18n.t("parents.children.tabs.practice"))
+      body.should include(I18n.t("parents.children.sections.practice"))
       body.should include(I18n.t("practice_focus.general_title"))
       body.should include(I18n.t("practice_focus.focus_title"))
       body.should include("Дроби и проценти")
       body.should include(I18n.t("practice_focus.stages.midway"))
       body.should include(I18n.t("practice_focus.stages.not_started"))
-      body.should include(I18n.t("parents.daily_minutes.title"))
       body.should include(I18n.t("practice_focus.preview_general"))
     end
 
@@ -175,13 +174,12 @@ describe "What a child practises: a parent's focus", type: :request do
   end
 
   describe "completion" do
-    it "shows a finished focus as done with its reward owed, on the child page and the family list, until it is given" do
+    it "shows a finished focus as done with its reward owed, on the child page and the family card, until it is given" do
       focus = PracticeFocuses.set!(child: child, parent: parent, topic_ids: [ fractions.id ], target: :step, reward: "кино в събота")
       child.skill_for(fractions).update!(rating: 1260, games_count: 4)
       sign_in parent
 
       get parents_children_path
-      response.body.should include(I18n.t("practice_focus.family_done"))
       response.body.should include(I18n.t("goals.owed", count: 1))
       focus.reload.should be_completed
 

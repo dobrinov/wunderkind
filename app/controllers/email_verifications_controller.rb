@@ -51,7 +51,7 @@ class EmailVerificationsController < ApplicationController
     track :child_added, how: "linked"
     return redirect_to(sign_in_path, notice: t("parents.children.linked", name: child.name)) unless session[:user_id] == user.id
 
-    redirect_to parents_child_path(child, tab: "practice", welcome: 1), notice: t("parents.children.linked", name: child.name)
+    redirect_to parents_child_path(child, welcome: 1), notice: t("parents.children.linked", name: child.name)
   end
 
   # A parent with nobody in the account yet goes straight back to adding the

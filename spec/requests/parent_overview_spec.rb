@@ -66,18 +66,32 @@ describe "A parent's overview of one child", type: :request do
     end
   end
 
-  it "opens on the overview with the week, the exercises and what Wunderkind does alone" do
+  it "shows the week, the exercises and the ideas under „Статистика“" do
     answer!(on: 1.day.ago, count: 10, right: 4)
     sign_in parent
 
-    get parents_child_path(child)
+    get parents_child_path(child, tab: "stats")
 
     response.body.should include(I18n.t("parents.overview.week_title"))
     response.body.should include(exercise.name)
     response.body.should include(I18n.t("parents.overview.ideas.weak.kind"))
     response.body.should include(new_parents_child_parent_assignment_path(child, exercise: [ exercise.slug ]))
-    response.body.should include(I18n.t("parents.overview.auto_title"))
-    response.body.should include(I18n.t("parents.overview.auto_alone"))
+    response.body.should include(I18n.t("stats.subtitle"))
+  end
+
+  it "opens on the four things a parent comes to do, and what is running" do
+    ParentAssignment.create!(child: child, parent: parent, exercises: [ exercise.slug ], question_count: 5, schedule: :daily, starts_on: Time.zone.today)
+    sign_in parent
+
+    get parents_child_path(child)
+
+    page = Nokogiri::HTML(response.body)
+    page.at_css("#action-quick")["href"].should eq(new_parents_child_parent_assignment_path(child, quick: 1))
+    page.at_css("#action-special")["href"].should eq(new_parents_child_parent_assignment_path(child))
+    page.at_css("#action-goal")["href"].should eq(new_parents_child_goal_path(child))
+    page.at_css("#action-stats")["href"].should eq(parents_child_path(child, tab: "stats"))
+    page.at_css("#running").text.should include(exercise.name)
+    page.at_css("#child-settings")["href"].should eq(parents_child_path(child, tab: "settings"))
   end
 
   it "lists every child in the side navigation with its mode, keeping the section when switching" do

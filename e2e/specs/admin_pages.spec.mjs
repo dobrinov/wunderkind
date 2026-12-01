@@ -161,7 +161,7 @@ test.describe("Two parents of one child", () => {
   test("the second joins by code and can hand the device to the child", async ({ browser }) => {
     const first = await (await browser.newContext()).newPage()
     await signIn(first, "family-a@e2e.test")
-    await first.goto("/parents/children")
+    await first.goto("/parents/children?tab=parents")
     await first.getByText("Покани втори родител").click()
     await first.getByRole("button", { name: "Покажи код" }).click()
     const label = await first.locator(".family-code").first().getAttribute("aria-label")
@@ -172,9 +172,8 @@ test.describe("Two parents of one child", () => {
     await second.goto("/parents/children")
     await second.getByRole("textbox", { name: "Код от другия родител" }).fill(code)
     await second.getByRole("button", { name: "Присъедини се" }).click()
-    await expect(second.getByRole("link", { name: "Ели" }).first()).toBeVisible()
-
-    await second.getByRole("button", { name: "Влез в профила" }).first().click()
+    await second.locator(".child-card", { hasText: "Ели" }).click()
+    await second.getByRole("button", { name: /^Влез в профила на Ели/ }).click()
     await second.waitForURL(/home|placements/)
     // The strip is in the page twice, a phone's and a desktop's; one shows.
     await expect(second.getByText("В профила на Ели").filter({ visible: true })).toBeVisible()

@@ -17,7 +17,7 @@ module Parents
 
       # On „Какво упражнява", beside the focus: how long a session is belongs
       # with what it is about.
-      redirect_to parents_child_path(child, tab: "practice", anchor: "daily-minutes")
+      redirect_to parents_child_path(child, tab: "settings", anchor: "daily-minutes")
     end
   end
 end

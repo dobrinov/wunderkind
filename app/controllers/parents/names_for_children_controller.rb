@@ -6,7 +6,7 @@ module Parents
   class NamesForChildrenController < BaseController
     def update
       current_user.update!(name_for_children: params[:name_for_children].to_s.strip.first(40).presence)
-      redirect_to parents_children_path(anchor: "parents"), notice: t("family.parents.name_saved")
+      redirect_to parents_children_path(tab: "parents", anchor: "parents"), notice: t("family.parents.name_saved")
     end
   end
 end

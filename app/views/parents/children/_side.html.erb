@@ -16,7 +16,7 @@
   <div class="parent-side-label"><%= t("parents.shell.children") %></div>
   <% @shell_children.each do |child, steered| %>
     <% open = current&.id == child.id %>
-    <%= link_to parents_child_path(child, tab: (tab if open || current)), class: "parent-side-link #{"is-active" if open && tab == "overview"}",
+    <%= link_to parents_child_path(child, tab: (tab if open || current)), class: "parent-side-link #{"is-active" if open && tab == "home"}",
                 "aria-current": ("page" if open) do %>
       <%= person_avatar(child, size: "size-8 text-meta") %>
       <span class="min-w-0 flex-1">
@@ -38,7 +38,7 @@
     <% end %>
   <% end %>
 
-  <%= link_to parents_children_path(anchor: "parents"), class: "parent-side-link mt-2" do %>
+  <%= link_to parents_children_path(tab: "parents"), class: "parent-side-link mt-2" do %>
     <%= render "shared/icon", name: :me, size: 20 %>
     <span class="min-w-0 flex-1"><%= t("parents.shell.parents") %></span>
   <% end %>

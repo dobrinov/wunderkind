@@ -1,0 +1,44 @@
+<%# A child on „Деца": who, this week, today, how many right and what is owed,
+    and the whole card is the way in. Nothing to act on here: giving problems,
+    a goal or a look at the statistics is the child's page. locals: overview %>
+<% child = overview.child %>
+<%= link_to parents_child_path(child), class: "child-card", id: "child-#{child.id}" do %>
+  <span class="flex items-center gap-3">
+    <%= person_avatar(child, size: "size-11 text-lg") %>
+    <span class="min-w-0 flex-1">
+      <span class="block truncate text-lead font-black text-ink-900"><%= child.name %></span>
+      <span class="block truncate text-caption font-bold text-muted">
+        <% if (grade = SchoolGrade.label(child.estimated_grade)) %><%= grade %><% end %>
+        <% if overview.streak.positive? %><%= " · " if grade %>🔥 <%= t("parents.children.streak_days", count: overview.streak) %><% end %>
+      </span>
+    </span>
+    <%= render "shared/icon", name: :chevron, size: 20, class: "shrink-0 text-ink-400" %>
+  </span>
+
+  <span class="flex gap-1.5" role="img" aria-label="<%= t("parents.children.week_label", count: overview.active_days) %>">
+    <% overview.week.each do |day| %>
+      <span class="flex flex-1 flex-col items-center gap-0.5">
+        <span class="grid h-6 w-full place-items-center rounded-md text-micro font-black
+                     <%= day.active? ? "bg-green-500 text-white" : (day.future? ? "border border-dashed border-ink-200" : "bg-ink-100 text-ink-400") %>">
+          <%= day.active? ? (overview.week_in_minutes? ? overview.day_minutes(day) : day.count) : "" %>
+        </span>
+        <span class="text-micro font-extrabold <%= day.today? ? "text-primary-700" : "text-ink-400" %>"><%= t("home.day_names")[day.date.cwday - 1] %></span>
+      </span>
+    <% end %>
+  </span>
+
+  <span class="flex flex-wrap gap-1.5">
+    <% if overview.practised_today? %>
+      <span class="child-pill is-done"><%= t("parents.children.today_done", minutes: overview.today.minutes >= 1 ? overview.today.minutes.round : "<1") %></span>
+    <% else %>
+      <% days = overview.days_since_practice %>
+      <span class="child-pill"><%= days.nil? ? t("parents.children.never_practised") : t("parents.children.today_not_yet") %></span>
+    <% end %>
+    <% if overview.accuracy %>
+      <span class="child-pill"><%= t("parents.children.week_accuracy", percent: overview.accuracy) %></span>
+    <% end %>
+    <% if overview.owed.positive? %>
+      <span class="child-pill is-reward">🎁 <%= t("goals.owed", count: overview.owed) %></span>
+    <% end %>
+  </span>
+<% end %>

@@ -1,6 +1,6 @@
 require "rails_helper"
 
-describe "Assignments a parent gives on top of the daily session", type: :request do
+describe "Assignments a parent gives, which replace the daily session on their days", type: :request do
   let(:parent) { create(:user, role: :parent, verified_at: Time.current) }
   let(:child) { create(:user, name: "Мила", elo: 1000, placed_at: Time.current, toured_at: Time.current) }
   let(:target) { Dispatcher.target_rating(child.elo) }
@@ -25,6 +25,34 @@ describe "Assignments a parent gives on top of the daily session", type: :reques
     assignment = ParentAssignment.last
     assignment.should have_attributes(parent: parent, child: child, exercises: %w[add_carry], schedule: "daily", question_count: 8)
     response.should redirect_to(parents_child_parent_assignment_path(child, assignment))
+  end
+
+  describe "„Задачи за днес“" do
+    it "ticks an exercise near the child and gives it for today only" do
+      sign_in parent
+
+      get new_parents_child_parent_assignment_path(child, quick: 1)
+      page = Nokogiri::HTML(response.body)
+      page.at_css("#exercise_add_carry")["checked"].should be_present
+      page.at_css("#when_today")["checked"].should be_present
+
+      post parents_child_parent_assignments_path(child), params: { quick: 1, when: "today", parent_assignment: { exercises: %w[add_carry], question_count: 10 } }
+      ParentAssignment.last.should have_attributes(schedule: "once", starts_on: Time.zone.today, ends_on: nil, question_count: 10, level: "at")
+      response.should redirect_to(parents_child_path(child))
+    end
+
+    it "gives it every day to Sunday, and keeps the short form on a mistake" do
+      sign_in parent
+
+      post parents_child_parent_assignments_path(child), params: { quick: 1, when: "week", parent_assignment: { exercises: %w[add_carry], question_count: 5 } }
+      ParentAssignment.last.should have_attributes(schedule: "daily", starts_on: Time.zone.today, ends_on: Time.zone.today.end_of_week)
+
+      expect {
+        post parents_child_parent_assignments_path(child), params: { quick: 1, when: "today", parent_assignment: { question_count: 5 } }
+      }.not_to change(ParentAssignment, :count)
+      response.should have_http_status(:unprocessable_content)
+      response.body.should include(I18n.t("parent_assignments.quick.title"))
+    end
   end
 
   it "keeps weekdays only for chosen days and reads the time of day" do

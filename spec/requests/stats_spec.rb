@@ -79,11 +79,11 @@ describe "Answer stats for students and parents", type: :request do
     response.body.should_not include("Колко е 3 по 3?")
   end
 
-  it "links each day of practice on the family card to that day" do
+  it "links each day of practice on the child's page to that day" do
     parent.parent_links.create!(child: student)
     sign_in parent
 
-    get parents_children_path
+    get parents_child_path(student)
     response.body.should include(stats_day_parents_child_path(student, date: Time.zone.today.iso8601))
   end
 

@@ -1,7 +1,6 @@
-<%# „Настройки": who the child is (the profile a parent can correct), how
-    features arrive and whether friends'
-    leagues are on. How long a day's session is lives with the practice it
-    sizes, on „Задачи". %>
+<%# „Настройки", behind the gear on the child's page: who the child is (the
+    profile a parent can correct), how long a day's session is, how features
+    arrive and whether friends' leagues are on. %>
 <% child_grade = @child.estimated_grade %>
 <div class="card" id="profile">
   <header class="flex flex-wrap items-center gap-2.5">
@@ -11,6 +10,26 @@
   <section class="flex flex-col gap-2 text-sm font-bold text-ink-700">
     <span><%= @child.name %><% if (grade = SchoolGrade.label(child_grade)) %> · <%= grade %><% end %><% if @child.birth_year %> · <%= t("parents.shell.born", year: @child.birth_year) %><% end %></span>
     <span class="text-meta text-muted"><%= @child.managed? ? t("parents.shell.managed") : t("parents.shell.own_login") %></span>
+  </section>
+</div>
+
+
+<%# How long a day's session is. Every linked child, managed or not: it is
+    the parent's call, and the child's own settings show it read-only. %>
+<% current_minutes = @child.daily_minutes_target.presence || DailyPractice::DEFAULT_MINUTES %>
+<div class="card scroll-mt-20" id="daily-minutes">
+  <header><span class="text-ui font-black"><%= t("parents.daily_minutes.title") %></span></header>
+  <section class="flex flex-col gap-3">
+    <p class="text-meta font-bold text-muted"><%= t("parents.daily_minutes.body", name: @child.name) %></p>
+    <div class="segmented self-start" role="group" aria-label="<%= t("parents.daily_minutes.title") %>">
+      <% DailyPractice::MINUTES_OPTIONS.each do |minutes| %>
+        <%= button_to t("profile.minutes_option", count: minutes),
+                      parents_child_daily_minutes_path(@child), method: :patch,
+                      params: { minutes: minutes }, form_class: "contents",
+                      class: ("is-active" if minutes == current_minutes),
+                      "aria-pressed": (minutes == current_minutes) %>
+      <% end %>
+    </div>
   </section>
 </div>
 

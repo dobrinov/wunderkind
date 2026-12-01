@@ -1,8 +1,8 @@
 require "rails_helper"
 
-# The family page on a phone: a big family is one row per child, and an owed
-# reward says whose it is — a parent of twelve scrolled 10,000px of cards to
-# find out.
+# The family page is two tabs: „Деца", a card per child and nothing else, and
+# „Родители", the grown-ups. Everything a parent does for a child happens on
+# the child's page, one tap away.
 describe "The family page", type: :request do
   let(:parent) { create(:user, role: :parent, verified_at: Time.current) }
 
@@ -10,24 +10,18 @@ describe "The family page", type: :request do
     Array.new(count) { |index| User.create_managed_child!(parent: parent, name: "Дете#{index} Петрово") }
   end
 
-  it "lists a big family one row per child, with the way in" do
-    kids = children(Parents::ChildrenController::ROWS_FROM + 1)
+  it "is a card per child that opens the child, with no actions of its own" do
+    kids = children(5)
     sign_in parent
     get parents_children_path
 
-    response.body.scan(I18n.t("parents.children.switch_short")).size.should be >= kids.size
+    page = Nokogiri::HTML(response.body)
+    page.css("a.child-card").map { |card| card["href"] }.should eq(kids.sort_by(&:name).map { |kid| parents_child_path(kid) })
     response.body.should_not include(I18n.t("goals.new"))
+    page.at_css("#parents").should be_nil
   end
 
-  it "keeps full cards for a small family" do
-    children(2)
-    sign_in parent
-    get parents_children_path
-
-    response.body.should include(I18n.t("goals.new"))
-  end
-
-  it "names the child an owed reward is for" do
+  it "says on the card what is owed" do
     first, = children(2)
     goal = Goal.create!(parent: parent, child: first, metric: :problems, mode: :total, period: :week, target: 1,
                         starts_on: 2.weeks.ago.to_date, reward: "Кино")
@@ -36,6 +30,25 @@ describe "The family page", type: :request do
     sign_in parent
     get parents_children_path
 
-    response.body.should include(I18n.t("parents.today.owed_for", count: 1), "Дете0")
+    card = Nokogiri::HTML(response.body).at_css("#child-#{first.id}")
+    card.text.should include(I18n.t("goals.owed", count: 1))
+  end
+
+  it "keeps the grown-ups on their own tab" do
+    children(1)
+    sign_in parent
+    get parents_children_path(tab: "parents")
+
+    response.body.should include(I18n.t("family.parents.title"))
+    Nokogiri::HTML(response.body).css("a.child-card").should be_empty
+  end
+
+  it "folds a big family into one menu in the header" do
+    children(4)
+    sign_in parent
+    get parents_children_path
+
+    Nokogiri::HTML(response.body).css(".child-switcher-button").should be_empty
+    response.body.should include("child-switcher-menu")
   end
 end

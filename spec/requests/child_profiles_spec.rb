@@ -93,16 +93,17 @@ describe "Child profiles inside a parent's account", type: :request do
     response.should have_http_status(:ok)
   end
 
-  it "offers the switch on the children screen only for managed accounts" do
+  it "offers the switch on the child's page only for managed accounts" do
     linked = create(:user)
     ParentLink.create!(parent: parent, child: linked)
 
     sign_in parent
-    create_child
-    get "/parents/children"
+    managed = create_child
+    get "/parents/children/#{managed.id}"
+    response.body.should include(switch_child_path(managed))
 
-    response.body.scan(">#{I18n.t("parents.children.switch")}<").length.should eq(1)
-    response.body.should include(I18n.t("parents.children.own_login_note"))
+    get "/parents/children/#{linked.id}"
+    response.body.should_not include(switch_child_path(linked))
 
     get "/parents/children/new"
     response.should have_http_status(:ok)

@@ -5,9 +5,11 @@ test.describe("What a child practises", () => {
   test("a parent sets a focus and the child's home shows it", async ({ page }) => {
     await signIn(page, "focus-parent@e2e.test")
 
-    await page.getByRole("link", { name: "Виж напредъка" }).first().click()
+    await page.locator(".child-card").first().click()
     await page.waitForURL(/\/parents\/children\/\d+/)
-    await page.locator(".segmented").getByRole("link", { name: /^Задачи/ }).click()
+    // A topic focus is a kind of special assignment: from „Специална задача“.
+    await page.locator("#action-special").click()
+    await page.locator("#focus-link").click()
     await page.waitForURL(/tab=practice/)
 
     // The topic list is folded away while general practice is picked — CSS,
@@ -26,7 +28,8 @@ test.describe("What a child practises", () => {
     await page.waitForURL(/tab=practice/)
     await expect(page.getByText("Сега: фокус")).toBeVisible()
 
-    await page.getByRole("button", { name: "Влез в профила" }).click()
+    await page.getByRole("link", { name: "Мира", exact: true }).click()
+    await page.getByRole("button", { name: /^Влез в профила на/ }).click()
     await page.waitForURL(/home/)
     const card = page.locator("#focus-card")
     await expect(card.getByText("Ралица те помоли да упражняваш")).toBeVisible()

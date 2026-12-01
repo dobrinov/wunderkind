@@ -12,7 +12,7 @@
     not use fold away in CSS (.goal-form), and the unused numbers still post
     — the controller keeps only the conditions whose box is ticked. %>
 <% first_name = @child.name.split.first %>
-<% back_path = params[:return_to] == "children" ? parents_children_path : parents_child_path(@child, tab: "goals") %>
+<% back_path = params[:return_to] == "children" ? parents_children_path : parents_child_path(@child) %>
 <% form = @form %>
 
 <div class="flex w-full max-w-2xl flex-col gap-5">

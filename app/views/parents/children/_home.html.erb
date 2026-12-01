@@ -1,0 +1,133 @@
+<%# A child's page as a parent opens it: how today went, what is owed, the
+    four things a parent comes to do, and what is running. Each of the four
+    says in a line what it is, because „задача" and „цел" used to sit side by
+    side with nothing to tell them apart: a task is *what* to solve and on its
+    days replaces the daily session; a goal is *how much* to practise and the
+    reward for it. %>
+<% overview = @overview %>
+<% today = overview.today %>
+<% first_name = @child.name.split.first %>
+
+<section class="card" aria-labelledby="child-today">
+  <section class="flex flex-col gap-3">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+      <h2 id="child-today" class="text-ui font-black">
+        <% if overview.practised_today? %>
+          <%= t("parents.child_home.today_line", problems: today.count, minutes: today.minutes >= 1 ? today.minutes.round : "<1") %>
+        <% else %>
+          <%= t("parents.child_home.today_none") %>
+        <% end %>
+      </h2>
+      <% if overview.accuracy %>
+        <span class="text-meta font-bold text-muted"><%= t("parents.children.week_accuracy", percent: overview.accuracy) %></span>
+      <% end %>
+    </div>
+    <ol class="flex gap-1.5" aria-label="<%= t("parents.children.week_label", count: overview.active_days) %>">
+      <% overview.week.each do |day| %>
+        <li class="flex flex-1 flex-col items-center gap-1">
+          <% cell = "grid h-8 w-full place-items-center rounded-[10px] text-caption font-black tabular-nums" %>
+          <% if day.active? %>
+            <%= link_to (overview.week_in_minutes? ? overview.day_minutes(day) : day.count), stats_day_parents_child_path(@child, date: day.date.iso8601),
+                        class: "#{cell} bg-green-500 text-white hover:bg-green-600",
+                        title: t("parents.children.day_tip", count: day.count) %>
+          <% else %>
+            <span class="<%= cell %> <%= day.future? ? "border border-dashed border-ink-200" : "bg-ink-100" %>"></span>
+          <% end %>
+          <span class="text-micro font-extrabold <%= day.today? ? "text-primary-700" : "text-ink-400" %>"><%= t("home.day_names")[day.date.cwday - 1] %></span>
+        </li>
+      <% end %>
+    </ol>
+  </section>
+</section>
+
+<%= render "owed" %>
+
+<nav class="child-actions" aria-label="<%= t("parents.child_home.actions_label", name: first_name) %>">
+  <%= link_to new_parents_child_parent_assignment_path(@child, quick: 1), class: "child-action is-main", id: "action-quick" do %>
+    <span class="child-action-icon"><%= render "shared/icon", name: :practice, size: 22 %></span>
+    <span class="min-w-0 flex-1">
+      <span class="child-action-title"><%= t("parents.child_home.quick_title") %></span>
+      <span class="child-action-sub"><%= t("parents.child_home.quick_sub") %></span>
+    </span>
+  <% end %>
+  <%= link_to new_parents_child_parent_assignment_path(@child), class: "child-action", id: "action-special" do %>
+    <span class="child-action-icon"><%= render "shared/icon", name: :calendar, size: 22 %></span>
+    <span class="min-w-0">
+      <span class="child-action-title"><%= t("parents.child_home.special_title") %></span>
+      <span class="child-action-sub"><%= t("parents.child_home.special_sub") %></span>
+    </span>
+  <% end %>
+  <%= link_to new_parents_child_goal_path(@child), class: "child-action is-reward", id: "action-goal" do %>
+    <span class="child-action-icon"><%= render "shared/icon", name: :gift, size: 22 %></span>
+    <span class="min-w-0">
+      <span class="child-action-title"><%= t("parents.child_home.goal_title") %></span>
+      <span class="child-action-sub"><%= t("parents.child_home.goal_sub") %></span>
+    </span>
+  <% end %>
+  <%= link_to parents_child_path(@child, tab: "stats"), class: "child-action is-wide is-stats", id: "action-stats" do %>
+    <span class="child-action-icon"><%= render "shared/icon", name: :chart, size: 22 %></span>
+    <span class="min-w-0 flex-1">
+      <span class="child-action-title"><%= t("parents.child_home.stats_title") %></span>
+      <span class="child-action-sub"><%= t("parents.child_home.stats_sub") %></span>
+    </span>
+    <%= render "shared/icon", name: :chevron, size: 20, class: "shrink-0 text-ink-400" %>
+  <% end %>
+</nav>
+
+<section class="card" aria-labelledby="child-running" id="running">
+  <header><h2 id="child-running" class="text-ui font-black"><%= t("parents.child_home.running_title") %></h2></header>
+  <section class="flex flex-col gap-1">
+    <% active_focus = @focus if @focus&.active? %>
+    <% if @running_assignments.empty? && @standings.empty? && active_focus.nil? %>
+      <p class="text-meta font-bold text-muted"><%= t("parents.child_home.running_none", name: first_name) %></p>
+    <% end %>
+
+    <% @running_assignments.each do |assignment| %>
+      <% entry = @assignments_today[assignment.id] %>
+      <%= link_to parents_child_parent_assignment_path(@child, assignment), class: "list-row is-quiet" do %>
+        <span class="min-w-0 flex-1">
+          <span class="list-row-title"><%= t("parent_assignments.count_line", count: assignment.question_count) %> · <%= assignment_exercise_names(assignment) %></span>
+          <span class="list-row-sub">
+            <%= assignment_schedule_line(assignment) %>
+            <% if entry %>· <%= entry.done? ? t("parent_assignments.today_done") : (entry.started? ? t("parent_assignments.today_progress", done: entry.answered, total: entry.total) : t("parent_assignments.today_waiting")) %><% end %>
+            <% if @co_parented %>· <%= t("family.credit.goal_from", name: assignment.parent.name_for_children) %><% end %>
+          </span>
+        </span>
+        <%= render "shared/icon", name: :chevron, size: 20, class: "list-row-chevron" %>
+      <% end %>
+    <% end %>
+
+    <% if active_focus %>
+      <%= link_to parents_child_path(@child, tab: "practice", anchor: "focus-current"), class: "list-row is-quiet" do %>
+        <span class="min-w-0 flex-1">
+          <span class="list-row-title"><%= t("practice_focus.family_line", topics: focus_topic_names(active_focus)) %></span>
+          <span class="list-row-sub"><%= t("practice_focus.targets.#{active_focus.target}") %><% if active_focus.reward.present? %> · 🎁 <%= active_focus.reward %><% end %></span>
+        </span>
+        <%= render "shared/icon", name: :chevron, size: 20, class: "list-row-chevron" %>
+      <% end %>
+    <% end %>
+
+    <% @standings.each do |standing| %>
+      <%= link_to parents_child_path(@child, tab: "goals"), class: "list-row is-quiet" do %>
+        <span class="min-w-0 flex-1">
+          <span class="list-row-title">🎁 <%= standing.goal.reward %></span>
+          <span class="list-row-sub"><%= goal_sentence(standing.goal) %> · <%= standing.progress.done %>/<%= standing.progress.target %></span>
+          <span class="mt-1.5 flex"><span class="goal-bar <%= "is-complete" if standing.progress.complete? %>"><span style="width: <%= standing.progress.percent %>%"></span></span></span>
+        </span>
+        <%= render "shared/icon", name: :chevron, size: 20, class: "list-row-chevron" %>
+      <% end %>
+    <% end %>
+
+    <div class="flex flex-wrap gap-x-4 pt-1">
+      <%= link_to t("parents.child_home.all_tasks"), parents_child_path(@child, tab: "practice"), class: "link-cta" %>
+      <%= link_to t("parents.child_home.all_goals"), parents_child_path(@child, tab: "goals"), class: "link-cta" %>
+    </div>
+  </section>
+</section>
+
+<%# For a child with no login of their own, switching in is how they
+    practise at all. %>
+<% if @child.managed? %>
+  <%= button_to t("parents.child_home.switch_in", name: first_name), switch_child_path(@child),
+                class: "button button-primary button-large w-full", form_class: "block" %>
+<% end %>

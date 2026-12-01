@@ -1,0 +1,74 @@
+<%# „Задачи за днес": the short way to give a child problems — which exercise
+    (the weakest ticked first), how many, and today or every day this week.
+    Everything else is the child's usual level and no time of day; the full
+    form („Специална задача") is a link away. Works with no script. %>
+<% first_name = @child.name.split.first %>
+<% chosen = @assignment.exercises %>
+
+<div class="flex w-full max-w-xl flex-col gap-5">
+  <div>
+    <%= link_to parents_child_path(@child), class: "link-cta -ml-1" do %>
+      <%= render "shared/icon", name: :back, size: 20 %><%= first_name %>
+    <% end %>
+    <h1 class="text-page font-black leading-tight tracking-[-.02em]"><%= t("parent_assignments.quick.title") %></h1>
+    <p class="mt-1 text-sm font-bold text-muted"><%= t("parent_assignments.quick.lead", name: first_name) %></p>
+  </div>
+
+  <%= form_with model: @assignment, url: parents_child_parent_assignments_path(@child), method: :post,
+                class: "flex flex-col gap-5", html: { novalidate: true, id: "quick-assignment" } do |f| %>
+    <%= hidden_field_tag :quick, 1 %>
+    <% if @assignment.errors.any? %>
+      <div class="rounded-[12px] bg-red-50 px-4 py-3 text-meta font-bold text-red-700" role="alert"><%= @assignment.errors.full_messages.to_sentence %></div>
+    <% end %>
+
+    <section class="card" aria-labelledby="quick-what">
+      <header class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="quick-what" class="text-ui font-black"><%= t("parent_assignments.quick.what") %></h2>
+        <span class="text-meta font-bold text-muted"><%= t("parent_assignments.what_hint", count: ParentAssignment::MAX_EXERCISES) %></span>
+      </header>
+      <section class="flex flex-col">
+        <% if @shortlist.empty? %>
+          <p class="text-meta font-bold text-muted"><%= t("parent_assignments.no_offer", name: first_name) %></p>
+        <% end %>
+        <% @shortlist.each do |entry| %>
+          <% exercise = entry.exercise %>
+          <label class="focus-topic">
+            <%= check_box_tag "parent_assignment[exercises][]", exercise.slug, chosen.include?(exercise.slug), id: "exercise_#{exercise.slug}" %>
+            <span class="min-w-0 flex-1">
+              <span class="block text-sm font-extrabold"><%= exercise.name %></span>
+              <span class="block truncate text-caption font-bold text-muted"><%= exercise.example %></span>
+            </span>
+            <span class="shrink-0 text-micro font-bold <%= entry.accuracy && entry.accuracy < 70 ? "text-reward-700" : "text-muted" %>">
+              <%= entry.accuracy ? t("parent_assignments.accuracy", percent: entry.accuracy) : t("parent_assignments.not_played") %>
+            </span>
+          </label>
+        <% end %>
+        <%= link_to t("parent_assignments.quick.more"), new_parents_child_parent_assignment_path(@child), class: "link-cta mt-1 self-start" %>
+      </section>
+    </section>
+
+    <section class="card" aria-labelledby="quick-how">
+      <section class="flex flex-col gap-5">
+        <fieldset class="flex flex-col gap-2">
+          <legend id="quick-how" class="mb-1 text-sm font-extrabold text-ink-700"><%= t("parent_assignments.quick.how_many") %></legend>
+          <div class="flex flex-wrap gap-2">
+            <% Parents::ParentAssignmentsController::QUICK_COUNTS.each do |count| %>
+              <label class="goal-option"><%= f.radio_button :question_count, count %><%= count %></label>
+            <% end %>
+          </div>
+        </fieldset>
+        <fieldset class="flex flex-col gap-2">
+          <legend class="mb-1 text-sm font-extrabold text-ink-700"><%= t("parent_assignments.quick.when") %></legend>
+          <div class="flex flex-wrap gap-2">
+            <% Parents::ParentAssignmentsController::QUICK_WHEN.each do |value| %>
+              <label class="goal-option"><%= radio_button_tag :when, value, @when == value, id: "when_#{value}" %><%= t("parent_assignments.quick.when_options.#{value}") %></label>
+            <% end %>
+          </div>
+          <p class="field-hint"><%= t("parent_assignments.quick.replaces") %></p>
+        </fieldset>
+      </section>
+    </section>
+
+    <%= f.submit t("parent_assignments.submit"), class: "button button-primary button-large" %>
+  <% end %>
+</div>

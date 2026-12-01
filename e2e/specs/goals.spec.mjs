@@ -5,14 +5,12 @@ test.describe("Goals and rewards", () => {
   test("a parent sets a goal of several conditions and the child sees it in the parent's own words", async ({ page }) => {
     await signIn(page, "parent@e2e.test")
 
-    await page.getByRole("link", { name: "Виж напредъка" }).first().click()
+    await page.locator(".child-card").first().click()
     await page.waitForURL(/\/parents\/children\/\d+/)
-    // The child page opens on its progress tab; the goals are the other one.
-    await page.locator(".segmented").getByRole("link", { name: /^Награди/ }).click()
-    await page.waitForURL(/tab=goals/)
-    await expect(page.getByText("Сладолед в събота")).toBeVisible()
+    // The child's page opens on the four actions, with the running goal under them.
+    await expect(page.locator("#running").getByText("Сладолед в събота")).toBeVisible()
 
-    await page.getByRole("link", { name: "Нова цел" }).click()
+    await page.locator("#action-goal").click()
 
     // The suggested goal: minutes on four days and seven answers in ten. The
     // card under the form is redrawn by the server in the child's own words.
@@ -36,12 +34,14 @@ test.describe("Goals and rewards", () => {
     await page.locator(".goal-theme", { hasText: "Ракета" }).click()
     await page.getByRole("button", { name: "Обещай" }).click()
 
-    await page.waitForURL(/\/parents\/children\/\d+/)
-    await expect(page.getByText("Разходка до зоопарка")).toBeVisible()
+    await page.waitForURL(/\/parents\/children\/\d+$/)
+    await expect(page.locator("#running").getByText("Разходка до зоопарка")).toBeVisible()
+    await page.getByRole("link", { name: "Всички цели и награди" }).click()
     await expect(page.getByText(/общо 60 решени задачи/)).toBeVisible()
 
     // The child reads it on their own home page, verbatim.
-    await page.getByRole("button", { name: "Влез в профила" }).click()
+    await page.getByRole("link", { name: "Ния", exact: true }).click()
+    await page.getByRole("button", { name: /^Влез в профила на/ }).click()
     await page.waitForURL(/home/)
     await expect(page.getByText("Цели и награди")).toBeVisible()
     await expect(page.getByText("Разходка до зоопарка")).toBeVisible()
@@ -49,9 +49,9 @@ test.describe("Goals and rewards", () => {
 
   test("a won goal is celebrated once, full screen, in its theme", async ({ page }) => {
     await signIn(page, "celebrate-parent@e2e.test")
-    await page.getByRole("link", { name: "Виж напредъка" }).first().click()
+    await page.locator(".child-card").first().click()
     await page.waitForURL(/\/parents\/children\/\d+/)
-    await page.getByRole("button", { name: "Влез в профила" }).click()
+    await page.getByRole("button", { name: /^Влез в профила на/ }).click()
     await page.waitForURL(/home/)
 
     const celebration = page.getByRole("dialog", { name: "Към звездите, Лора!" })

@@ -57,7 +57,7 @@ module Parents
     # Goals are mostly set from the children list now, and a parent who started
     # there should land back there rather than on a page they never opened.
     def return_path
-      params[:return_to] == "children" ? parents_children_path : parents_child_path(@child, tab: "goals")
+      params[:return_to] == "children" ? parents_children_path : parents_child_path(@child)
     end
 
     def find_child

@@ -49,6 +49,6 @@ describe "The parent's new-child form", type: :request do
     post parents_children_path, params: { name: "Мира" }
 
     child = parent.children.last
-    response.should redirect_to(parents_child_path(child, tab: "practice", welcome: 1))
+    response.should redirect_to(parents_child_path(child, welcome: 1))
   end
 end

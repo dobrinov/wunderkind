@@ -92,11 +92,11 @@ RSpec.describe "The handbook", type: :request do
     let(:parent) { create(:user, role: :parent) }
     let(:child) { User.create_managed_child!(parent: parent, name: "Ема", birth_year: born_for(5)) }
 
-    it "is linked from the child's page, on the child's grade" do
+    it "is linked from the child's statistics, on the child's grade" do
       child
       sign_in parent
 
-      get "/parents/children/#{child.id}"
+      get "/parents/children/#{child.id}?tab=stats"
 
       expect(response.body).to include('href="/handbook?grade=5"', I18n.t("handbook.for_grade", grade: 5))
     end
