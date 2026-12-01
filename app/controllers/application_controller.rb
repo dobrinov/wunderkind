@@ -169,7 +169,7 @@ class ApplicationController < ActionController::Base
   end
 
   # An admin can be somebody's parent as well, and the app is two places for
-  # them — „Семейство" and „Администрация" (shared/_workspace_switch). Which
+  # them — „Моето семейство" and „Администрация" (ApplicationHelper#admin_workspace). Which
   # one the logo and signing in open is theirs to choose in the account menu;
   # by default it is whichever they were last in, kept in a cookie rather than
   # a column because it changes on every visit to either side and is a note

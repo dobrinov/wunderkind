@@ -1,10 +1,11 @@
 import { test, expect } from "@playwright/test"
 import { signIn } from "../support/helpers.mjs"
 
-// An admin who is also a parent: one header with a switch between
-// „Семейство" and „Администрация", a dashboard that glances at the family, a
-// choice of which side the app opens on, and the child bar leading back to
-// the very admin page the device was handed over from.
+// An admin who is also a parent: two modes, „Администрация" and „Моето
+// семейство" (a parent like any other), crossed from the account menu; a
+// dashboard that glances at the family, a choice of which mode the app opens
+// in, and the child bar leading back to the very admin page the device was
+// handed over from.
 test.describe("An admin who is also a parent", () => {
   test("moves between the two places and hands the device over from a ticket", async ({ page }) => {
     await signIn(page, "admin-parent@e2e.test")
@@ -15,11 +16,15 @@ test.describe("An admin who is also a parent", () => {
     await expect(page.getByText("от Мая (твоето дете)")).toBeVisible()
     await expect(page.getByRole("link", { name: /Входящи/ }).first()).toBeVisible()
 
-    // Across to the family and back, through the switch.
-    await page.locator(".workspace-switch").first().getByRole("link", { name: /Семейство/ }).click()
+    // Across to the family and back, through the account menu. On the family
+    // side nothing of the admin shows.
+    await page.locator(".account-button").click()
+    await page.locator("#to-family").click()
     await expect(page).toHaveURL(/parents\/children/)
     await expect(page.getByText("Мая").first()).toBeVisible()
-    await page.locator(".workspace-switch").first().getByRole("link", { name: /Администрация/ }).click()
+    await expect(page.locator(".admin-subnav")).toHaveCount(0)
+    await page.locator(".account-button").click()
+    await page.locator("#to-admin").click()
     await expect(page).toHaveURL(/overseer/)
 
     // Open Мая's ticket, hand her the device from it, and come back to it.
@@ -45,6 +50,8 @@ test.describe("An admin who is also a parent", () => {
     await signIn(page, "admin-parent@e2e.test")
     await expect(page).toHaveURL(/parents\/children/)
 
+    // The choice is an admin setting, so it is in admin mode's menu only.
+    await page.goto("/overseer")
     await page.locator(".account-button").click()
     await page.getByRole("button", { name: /Винаги „Администрация“/ }).click()
     await expect(page.getByText("Запазено.")).toBeVisible()
@@ -59,15 +66,14 @@ test.describe("An admin who is also a parent", () => {
     await expect(page.getByText("Запазено.")).toBeVisible()
   })
 
-  test("gives the switch and the admin menu their own rows on a phone", async ({ page }) => {
+  test("gives the admin menu its own row on a phone, and the family in the account menu", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await signIn(page, "admin-parent@e2e.test")
     await page.goto("/overseer")
 
-    const switcher = page.locator(".workspace-switch").last()
-    await expect(switcher).toBeVisible()
-    await expect(switcher.getByRole("link", { name: /Семейство/ })).toBeVisible()
     await expect(page.locator(".admin-subnav")).toBeVisible()
+    await page.locator(".account-button").click()
+    await expect(page.locator("#to-family")).toBeVisible()
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth)
     expect(scrollWidth).toBeLessThanOrEqual(390)
   })

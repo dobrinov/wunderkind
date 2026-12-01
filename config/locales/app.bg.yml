@@ -164,7 +164,7 @@ bg:
     open_menu: "Отвори меню"
     application: "Приложение"
     administration: "Администрация"
-    workspace: "Работно място"
+    my_family: "Моето семейство"
     waiting:
       one: "%{count} чака"
       other: "%{count} чакат"
@@ -194,7 +194,7 @@ bg:
     saved: "Запазено."
     options:
       last: "Последното място, където бях"
-      family: "Винаги „Семейство“"
+      family: "Винаги „Моето семейство“"
       admin: "Винаги „Администрация“"
   child_session:
     pin_title: "PIN на родителя"
@@ -956,10 +956,6 @@ bg:
         one: "Тренировката на %{name} вече е %{count} минута на ден."
         other: "Тренировката на %{name} вече е %{count} минути на ден."
     children:
-      admin_ticket:
-        report: "%{name} подаде сигнал за „%{question}“"
-        suggestion: "%{name} предложи задача: „%{question}“"
-        hint: "Чака екипа — тоест теб. Отвори като администратор"
       title: "Семейство"
       tabs:
         overview: "Преглед"

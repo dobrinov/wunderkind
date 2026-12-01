@@ -1613,22 +1613,7 @@ body {
     .account-menu-radio { @apply ring-[5px] ring-primary-600; }
   }
 
-  /* An admin who is also a parent works in two places — see
-     shared/_workspace_switch. A segmented pair in the header; `is-compact`
-     keeps only the icons until the widest screens, where the admin menu
-     beside it leaves room for the words. */
-  .workspace-switch {
-    @apply inline-flex shrink-0 gap-1 rounded-[14px] bg-ink-100 p-1;
-
-    &.is-compact .workspace-label { @apply max-2xl:sr-only; }
-  }
-
-  .workspace-link {
-    @apply inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[10px] px-3 text-ui font-extrabold whitespace-nowrap text-ink-600 hover:text-ink-900;
-
-    &.is-active { @apply bg-white font-black text-ink-900 shadow-[0_1px_0_var(--color-ink-200),0_1px_3px_rgb(23_22_43/.08)]; }
-  }
-
+  /* What a reward owed adds to „Моето семейство" in an admin's account menu. */
   .nav-count.is-reward { @apply bg-reward-200 text-reward-800; }
 
   /* A section folded to one .list-row that opens in place („Аз": the

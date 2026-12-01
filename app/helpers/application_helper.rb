@@ -20,12 +20,8 @@ module ApplicationHelper
   def nav_items
     return [] unless current_user
 
-    if admin_workspace == :admin
+    if admin_workspace
       admin_nav_items
-    elsif workspace_switch?
-      # The family side of an admin's two places is one page, and the
-      # workspace switch is already the way to it.
-      []
     elsif current_user.student?
       [
         { key: :home, name: t("nav.home"), icon: :home, path: home_path, active: home_active? },
@@ -34,7 +30,7 @@ module ApplicationHelper
         { key: :me, name: t("nav.me"), icon: :me, path: profile_path, active: controller_name.in?(%w[profiles reports]),
           count: unseen_report_replies_count }
       ].compact
-    elsif current_user.parent? || current_user.children.exists?
+    elsif current_user.parent? || family_mode? || current_user.children.exists?
       [ { key: :family, name: t("nav.children"), icon: :family, path: parents_children_path, active: controller_path.start_with?("parents/") } ]
     else
       []
@@ -102,13 +98,17 @@ module ApplicationHelper
     signed_in_user.switchable_children.where.not(id: current_user.id).order(:name)
   end
 
-  # An admin is often somebody's parent as well, and the app is two places for
-  # them: „Семейство" (the parents' pages) and „Администрация" (/overseer).
-  # They share one header, with shared/_workspace_switch between them. Nil for
-  # everybody else — and for an admin inside a child's profile, who is the
-  # child for as long as the profile is open. A page that belongs to neither
-  # (settings, the changelog) is :neither, so the switch shows with nothing
-  # lit.
+  # An admin is often somebody's parent as well, and the app is two separate
+  # modes for them. In admin mode („Администрация", /overseer) the header is
+  # the admin menu. In family mode („Моето семейство", the parents' pages) the
+  # admin sees exactly what any parent sees: no admin menu, no team counts, no
+  # tickets on the children's cards. The account menu is the one way across
+  # (shared/_account_menu); they used to share a header with a switch in it,
+  # and the family side never stopped looking like the admin's. Which mode a
+  # page that belongs to neither (settings, the changelog) is in comes from
+  # the workspace cookie both sides write. :admin on the admin pages,
+  # :neither on a neutral page in admin mode, nil in family mode, for
+  # everybody else, and for an admin inside a child's profile.
   def admin_workspace
     return @admin_workspace if defined?(@admin_workspace)
 
@@ -117,18 +117,17 @@ module ApplicationHelper
         nil
       elsif controller_path.start_with?("overseer/") || controller_name == "design_system"
         :admin
-      elsif controller_path.start_with?("parents/")
-        :family
+      elsif controller_path.start_with?("parents/") || cookies[ApplicationController::WORKSPACE_COOKIE] == "family"
+        nil
       else
         :neither
       end
   end
 
-  # The switch itself only for an admin who is a parent as well (or is on the
-  # family side, adding their first child): for the rest of the team a
-  # „Семейство" they have no use for would be a permanent piece of noise.
-  def workspace_switch?
-    admin_workspace.present? && (admin_workspace == :family || current_user.children.exists?)
+  # An admin looking at the app as a parent: the account menu offers the way
+  # back to „Администрация" and nothing else about the role shows.
+  def family_mode?
+    current_user&.admin? && !acting_as_child? && admin_workspace.nil?
   end
 
   # The admin area's places, in the order the work comes: the dashboard, what
@@ -153,16 +152,14 @@ module ApplicationHelper
     ]
   end
 
-  # Everything waiting on the team — see TeamInbox. Once per request: the
-  # admin menu and the workspace switch both show it.
+  # Everything waiting on the team — see TeamInbox. Once per request.
   def team_waiting_count
     @team_waiting_count ||= TeamInbox.waiting
   end
 
   # Rewards this admin's children have earned and not yet been given — the
   # one thing on the family side that is waiting on them, so it rides on
-  # „Семейство" in the switch the way the team's count rides on
-  # „Администрация".
+  # „Моето семейство" in the admin's account menu.
   def family_owed_count
     @family_owed_count ||= begin
       ids = current_user.children.ids

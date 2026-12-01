@@ -1,9 +1,10 @@
 require "rails_helper"
 
-# An admin is often somebody's parent too. The app is two places for them —
-# „Семейство" and „Администрация" — under one header with a switch between
-# them, a dashboard that glances at both, a choice of which one the app opens
-# on, and a child bar that leads back to either.
+# An admin is often somebody's parent too. The app is two modes for them —
+# „Администрация" and „Моето семейство", where they are a parent like any
+# other — crossed from the account menu, with a dashboard that glances at the
+# family, a choice of which one the app opens in, and a child bar that leads
+# back to either from admin mode.
 describe "The admin's two places", type: :request do
   let(:admin) { create(:user, role: :admin, name: "Деян Добринов") }
   let!(:child) { User.create_managed_child!(parent: admin, name: "Мая") }
@@ -14,27 +15,40 @@ describe "The admin's two places", type: :request do
     QuestionReport.file!(question: create(:question), user: user, reason: reason)
   end
 
-  describe "the header" do
-    it "carries the workspace switch and the admin menu with what is waiting" do
+  describe "the two modes" do
+    it "carries the admin menu with what is waiting, and the way to the family in the account menu" do
       report = file_report
       QuestionReport.file_suggestion!(question: create(:question, status: :in_review), user: create(:user))
 
       get overseer_root_path
 
-      response.body.should include(%(class="workspace-switch))
       response.body.should include(I18n.t("overseer.nav.inbox"))
       response.body.should include(%(<span class="nav-count">2</span>))
       response.body.should_not include(I18n.t("overseer.nav.reviews"))
+      response.body.should include(%(id="to-family"))
       report.should be_present
     end
 
-    it "shows the same switch on the family side, with the team's count on „Администрация“" do
-      file_report
+    it "shows the family as any parent sees it, with only the way back to the admin" do
+      file_report(user: child)
 
       get parents_children_path
 
-      response.body.should include(%(class="workspace-switch))
-      response.body.should include(I18n.t("nav.waiting", count: 1))
+      response.body.should_not include(I18n.t("overseer.nav.inbox"))
+      response.body.should_not include(I18n.t("nav.admin_role"))
+      response.body.should_not include(I18n.t("admin_landing.title"))
+      response.body.should_not include(overseer_question_reports_path)
+      response.body.should include(%(id="to-admin"))
+    end
+
+    it "keeps a neutral page in the mode the admin was in" do
+      get parents_children_path
+      get settings_path
+      response.body.should_not include(I18n.t("overseer.nav.inbox"))
+
+      get overseer_root_path
+      get settings_path
+      response.body.should include(I18n.t("overseer.nav.inbox"))
     end
 
     it "is the ordinary header for a parent who is not an admin" do
@@ -42,7 +56,7 @@ describe "The admin's two places", type: :request do
       sign_in create(:user, role: :parent)
       get parents_children_path
 
-      response.body.should_not include(%(class="workspace-switch))
+      response.body.should_not include(%(id="to-admin"))
     end
   end
 
@@ -62,7 +76,6 @@ describe "The admin's two places", type: :request do
       sign_in create(:user, role: :admin)
       get overseer_root_path
 
-      response.body.should_not include(%(class="workspace-switch))
       response.body.should_not include(I18n.t("overseer.dashboard.family"))
       response.body.should include(I18n.t("overseer.nav.inbox"))
     end
@@ -117,6 +130,16 @@ describe "The admin's two places", type: :request do
   end
 
   describe "handing the device over" do
+    it "offers only the way back to the family when handed over in family mode" do
+      admin.update!(admin_landing: "admin")
+      get parents_children_path
+      post switch_child_path(child)
+
+      get home_path
+      response.body.should_not include(switch_back_path(to: "admin"))
+      response.body.should include(switch_back_path(to: "family"))
+    end
+
     it "leads back to the very admin page it was handed over from" do
       report = file_report
       post switch_child_path(child), headers: { "Referer" => "http://www.example.com#{overseer_question_report_path(report)}" }
@@ -131,7 +154,7 @@ describe "The admin's two places", type: :request do
     it "leads back to the family when that is the way chosen" do
       get parents_children_path
       post switch_child_path(child)
-      delete switch_back_path
+      delete switch_back_path(to: "family")
 
       response.should redirect_to(parents_children_path)
     end

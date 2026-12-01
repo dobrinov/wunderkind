@@ -164,7 +164,7 @@ en:
     open_menu: "Open menu"
     application: "Application"
     administration: "Administration"
-    workspace: "Workspace"
+    my_family: "My family"
     waiting:
       one: "%{count} waiting"
       other: "%{count} waiting"
@@ -194,7 +194,7 @@ en:
     saved: "Saved."
     options:
       last: "Wherever I was last"
-      family: "Always “Family”"
+      family: "Always “My family”"
       admin: "Always “Administration”"
   child_session:
     pin_title: "Parent's PIN"
@@ -956,10 +956,6 @@ en:
         one: "%{name} now practises %{count} minute a day."
         other: "%{name} now practises %{count} minutes a day."
     children:
-      admin_ticket:
-        report: "%{name} reported “%{question}”"
-        suggestion: "%{name} suggested a problem: “%{question}”"
-        hint: "Waiting on the team — that is you. Open it as an admin"
       title: "Family"
       tabs:
         overview: "Overview"

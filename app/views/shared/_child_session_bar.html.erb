@@ -3,6 +3,9 @@
     straight to a sibling's, and is the only way back to the parent's own
     account. %>
 <% siblings = other_child_profiles %>
+<%# Both ways back only for an admin who handed the device over in admin mode;
+    in family mode an admin is a parent like any other (admin_workspace). %>
+<% admin_side = signed_in_user.admin? && cookies[ApplicationController::WORKSPACE_COOKIE] != "family" %>
 <div class="border-b border-primary-100 bg-primary-50" data-trace-mask>
   <%# On a phone one line: whose profile this is, and one menu for every way
       out. Spelled out it took two rows (~220px) above every problem and put a
@@ -23,11 +26,11 @@
           <% end %>
         <% end %>
         <div class="<%= 'mt-1.5 border-t border-ink-100 pt-1.5' if siblings.any? %> px-4 pb-1 text-caption font-extrabold uppercase tracking-[.04em] text-ink-500"><%= t("child_session.back_to") %></div>
-        <% if signed_in_user.admin? %>
+        <% if admin_side %>
           <%= button_to t("nav.children"), switch_back_path(to: "family"), method: :delete, class: "account-menu-item", form_class: "block" %>
           <%= button_to t("nav.administration"), switch_back_path(to: "admin"), method: :delete, class: "account-menu-item", form_class: "block" %>
         <% else %>
-          <%= button_to t("child_session.switch_back"), switch_back_path, method: :delete, class: "account-menu-item", form_class: "block" %>
+          <%= button_to t("child_session.switch_back"), switch_back_path(to: ("family" if signed_in_user.admin?)), method: :delete, class: "account-menu-item", form_class: "block" %>
         <% end %>
       </div>
     </details>
@@ -69,7 +72,7 @@
 
     <%# An admin who is also a parent goes back to either of their two places
         — „Администрация" to the very page they handed the device over from. %>
-    <% if signed_in_user.admin? %>
+    <% if admin_side %>
       <div class="ml-auto flex shrink-0 flex-wrap items-center gap-1.5">
         <span class="text-meta font-bold text-primary-600/70"><%= t("child_session.back_to") %></span>
         <%= button_to t("nav.children"), switch_back_path(to: "family"), method: :delete, form_class: "inline-flex",
@@ -78,7 +81,7 @@
               class: "button button-secondary" %>
       </div>
     <% else %>
-      <%= button_to t("child_session.switch_back"), switch_back_path, method: :delete,
+      <%= button_to t("child_session.switch_back"), switch_back_path(to: ("family" if signed_in_user.admin?)), method: :delete,
             form_class: "ml-auto shrink-0",
             class: "button button-secondary" %>
     <% end %>

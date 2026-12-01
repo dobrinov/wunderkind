@@ -48,17 +48,34 @@
       </div>
     <% end %>
 
-    <%# An admin who is also a parent chooses which of their two places the
-        app opens on (ApplicationController#admin_home_path). Three buttons,
-        not a radio group, so it needs no script and says what it saved. %>
-    <% if workspace_switch? %>
-      <div class="account-menu-label"><%= t("admin_landing.title") %></div>
-      <% User.admin_landings.each_key do |landing| %>
-        <% chosen = current_user.admin_landing == landing %>
-        <%= button_to admin_landing_path, method: :patch, params: { admin_landing: landing },
-                      class: "account-menu-item #{"is-chosen" if chosen}", form_class: "block",
-                      "aria-pressed": chosen do %>
-          <span class="account-menu-radio" aria-hidden="true"></span><%= t("admin_landing.options.#{landing}") %>
+    <%# An admin's two modes (ApplicationHelper#admin_workspace): this is the
+        one way across. In family mode it is the only sign of the role. %>
+    <%# Not for an admin with no children, for whom a „Моето семейство" with
+        nothing in it would be noise. %>
+    <% if current_user.admin? && !acting_as_child? && (family_mode? || current_user.children.exists?) %>
+      <% if admin_workspace %>
+        <%= link_to parents_children_path, class: "account-menu-item", id: "to-family" do %>
+          <%= render "shared/icon", name: :family, size: 20 %><span class="flex-1"><%= t("nav.my_family") %></span>
+          <% if family_owed_count.positive? %><span class="nav-count is-reward" aria-label="<%= t("nav.waiting", count: family_owed_count) %>"><%= family_owed_count %></span><% end %>
+        <% end %>
+      <% else %>
+        <%= link_to overseer_root_path, class: "account-menu-item", id: "to-admin" do %>
+          <%= render "shared/icon", name: :shield, size: 20 %><%= t("nav.administration") %>
+        <% end %>
+      <% end %>
+
+      <%# Which mode the app opens in (ApplicationController#admin_home_path).
+          Three buttons, not a radio group, so it needs no script and says
+          what it saved. An admin setting, so in admin mode only. %>
+      <% if admin_workspace && current_user.children.exists? %>
+        <div class="account-menu-label"><%= t("admin_landing.title") %></div>
+        <% User.admin_landings.each_key do |landing| %>
+          <% chosen = current_user.admin_landing == landing %>
+          <%= button_to admin_landing_path, method: :patch, params: { admin_landing: landing },
+                        class: "account-menu-item #{"is-chosen" if chosen}", form_class: "block",
+                        "aria-pressed": chosen do %>
+            <span class="account-menu-radio" aria-hidden="true"></span><%= t("admin_landing.options.#{landing}") %>
+          <% end %>
         <% end %>
       <% end %>
       <div class="account-menu-divider"></div>
