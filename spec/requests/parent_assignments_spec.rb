@@ -86,6 +86,37 @@ describe "Assignments a parent gives on top of the daily session", type: :reques
       child.assignments.parent.count.should eq(1)
     end
 
+    it "takes the daily session's place on „Днес“ until it is done" do
+      assignment = ParentAssignment.create!(child: child, parent: parent, exercises: %w[add_carry], question_count: 5, schedule: :daily, starts_on: Time.zone.today)
+      sign_in child
+
+      get home_path
+      response.body.should include(start_parent_assignment_path(assignment))
+      response.body.should_not include(daily_assignment_path)
+
+      post start_parent_assignment_path(assignment)
+      session = child.assignments.parent.sole
+      session.assignment_questions.each do |row|
+        UserAnswer.create!(user: child, assignment_question: row, value: "1", correct: true, duration_ms: 5_000, response: { "value" => "1" })
+      end
+      session.update!(completed_at: Time.current)
+
+      get home_path
+      response.body.should include(daily_assignment_path)
+      response.body.should include("Готово за днес")
+    end
+
+    it "leaves the daily session in place before its time of day" do
+      travel_to(Time.zone.today.in_time_zone.change(hour: 9)) do
+        ParentAssignment.create!(child: child, parent: parent, exercises: %w[add_carry], question_count: 5, schedule: :daily,
+                                 starts_on: Time.zone.today, available_from_minute: 14 * 60)
+        sign_in child
+
+        get home_path
+        response.body.should include(daily_assignment_path)
+      end
+    end
+
     it "does not open before its time of day" do
       travel_to(Time.zone.today.in_time_zone.change(hour: 9)) do
         assignment = ParentAssignment.create!(child: child, parent: parent, exercises: %w[add_carry], question_count: 5, schedule: :daily,

@@ -18,8 +18,12 @@ class HomeController < AuthenticatedController
     @rewards = GoalAward.joins(:goal).where(goals: { child_id: current_user.id }).includes(goal: :parent).unused.recent_first.to_a
     load_celebration
     load_focus
-    # What a parent asked for today, on top of the daily session.
+    # What a parent asked for today. The first one due, open and not yet done
+    # *is* today's session: it takes the hero's place and the daily session
+    # waits until it is done. It used to be a card under the daily hero, and a
+    # child did the daily session and walked past what the parent had asked.
     @parent_assignments_today = ParentAssignments.today(current_user)
+    @hero_assignment = @parent_assignments_today.find { |entry| entry.open && !entry.done? }
 
     # Offered to anyone who has not been placed — accounts that predate the
     # session, and children who closed it on the way in.
@@ -65,8 +69,9 @@ class HomeController < AuthenticatedController
     # daily session seen through — not after any one answer. It used to say so
     # after the eight placement problems, or two problems of thirty, and a
     # reluctant child read it as leave to stop.
+    # A parent's assignment seen through counts as today's session too.
     @practised_today = @minutes_progress >= 100 ||
-      current_user.assignments.daily.finished.where(completed_at: Time.zone.today.all_day).exists?
+      current_user.assignments.where(kind: %i[daily parent]).finished.where(completed_at: Time.zone.today.all_day).exists?
   end
 
   private

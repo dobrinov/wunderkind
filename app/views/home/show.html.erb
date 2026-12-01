@@ -25,6 +25,21 @@
   <% else %>
     <div class="hero-band math-fade-ink" data-tour="hero">
       <div class="flex min-w-0 flex-1 flex-col gap-5">
+        <% if (entry = @hero_assignment) %>
+          <%# A parent's assignment due today replaces the daily session: one
+              thing to do, in the parent's name, with its own button. %>
+          <% assignment = entry.assignment %>
+          <div class="flex flex-col gap-5 sm:flex-row sm:items-center" id="parent-assignment-<%= assignment.id %>">
+            <div class="min-w-0 flex-1">
+              <div class="hero-kicker"><%= t("parent_assignments.child.kicker", asker: assignment.parent.name_for_children) %></div>
+              <div class="hero-title"><%= t("parent_assignments.child.title", count: entry.total, exercises: assignment_exercise_names(assignment)) %></div>
+              <div class="hero-sub"><%= t("parent_assignments.child.hero_sub") %></div>
+            </div>
+            <%= button_to start_parent_assignment_path(assignment), class: "button button-white button-large shrink-0 sm:w-auto" do %>
+              <%= entry.started? ? t("parent_assignments.child.continue_count", done: entry.answered, total: entry.total) : t("home.daily_start") %> →
+            <% end %>
+          </div>
+        <% else %>
         <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
           <div class="min-w-0 flex-1">
             <div class="hero-kicker">
@@ -45,6 +60,7 @@
             <% end %>
           <% end %>
         </div>
+        <% end %>
 
         <div class="grid gap-4 border-t border-white/15 pt-4 sm:grid-cols-2">
           <div>
@@ -84,7 +100,8 @@
 
   <%= render "coins/new", awards: @new_coins if @new_coins.present? %>
 
-  <%= render "parent_assignments", entries: @parent_assignments_today if @parent_assignments_today.any? %>
+  <% other_assignments = @parent_assignments_today - [ @hero_assignment ] %>
+  <%= render "parent_assignments", entries: other_assignments if other_assignments.any? %>
   <%= render "focus", focus: @focus, finished: @finished_focus, celebrate: @celebrate %>
 
   <%= render "goals", standings: @standings, rewards: @rewards %>
