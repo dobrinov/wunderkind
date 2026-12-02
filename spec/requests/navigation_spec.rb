@@ -37,7 +37,7 @@ describe "Navigation", type: :request do
   end
 
   describe "a student's menu" do
-    it "starts a new student on three places, without „Двубой“" do
+    it "starts a new student on three places, without „Игри“" do
       sign_in student
       get "/home"
 

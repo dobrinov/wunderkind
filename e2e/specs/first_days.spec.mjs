@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test"
 import { signIn } from "../support/helpers.mjs"
 
 // A student who has just been placed: three steps pointing at the page they
-// are about to use, then a menu with three places — „Двубой" arrives later,
+// are about to use, then a menu with three places — „Игри" arrives later,
 // when they have some practice behind them (FeatureVisibility).
 test.describe("A new student's first days", () => {
   test("gets a three-step tour of „Днес“, once, and a menu without duels", async ({ page }) => {
@@ -27,7 +27,7 @@ test.describe("A new student's first days", () => {
 
     const menu = page.getByRole("navigation", { name: "Главно меню" }).first()
     await expect(menu.getByRole("link", { name: "Упражнения" })).toBeVisible()
-    await expect(menu.getByRole("link", { name: /Двубой/ })).toHaveCount(0)
+    await expect(menu.getByRole("link", { name: /Игри/ })).toHaveCount(0)
 
     await page.reload()
     await expect(page.locator(".tour-bubble")).toHaveCount(0)

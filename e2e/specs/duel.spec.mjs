@@ -1,10 +1,10 @@
 import { test, expect } from "@playwright/test"
 import { signIn, answerQuestion } from "../support/helpers.mjs"
 
-// „Двубой" in the menu, the way a student gets there: the home page only
+// „Игри" in the menu, the way a student gets there: the home page only
 // carries a duel card when a friend's invitation is waiting.
 const openDuels = (page) =>
-  page.getByRole("navigation", { name: "Главно меню" }).first().getByRole("link", { name: /^Двубой/ }).click()
+  page.getByRole("navigation", { name: "Главно меню" }).first().getByRole("link", { name: /^Игри/ }).click()
 
 // The flow that is worth a browser test more than any other in this app: two
 // players, two browsers, one shared clock, and a screen that only moves
