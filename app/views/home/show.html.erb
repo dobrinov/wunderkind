@@ -106,6 +106,9 @@
 
   <%= render "goals", standings: @standings, rewards: @rewards %>
   <%= render "goals/celebration", award: @celebration, result: @celebration_result if @celebration %>
+  <%= render "awards/celebration", award: @award_celebration, golds: @award_golds if @award_celebration %>
+  <%= render "leaderboards/change_card", change: @board_change, standings: @board_standings if @board_change %>
+  <%= render "leaderboards/invite", kind: @board_invitation.first, entries: @board_invitation.last, would_be: @board_would_be if @board_invitation %>
 
   <% if @report_replies.any? %>
     <%= render "report_replies", replies: @report_replies %>

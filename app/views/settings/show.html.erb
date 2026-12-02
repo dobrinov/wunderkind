@@ -47,6 +47,19 @@
         <div><%= f.submit t("profile.save"), class: "button button-primary" %></div>
       </div>
     <% end %>
+    <% if @user.student? %>
+      <%# How the weekly board shows the student, or that it does not — see
+          LeaderboardJoinsController, where it changes. %>
+      <div class="settings-rows border-t border-ink-100">
+        <%= link_to new_leaderboard_join_path, class: "settings-row" do %>
+          <span class="settings-row-label flex-none"><%= t("leaderboard_page.title") %></span>
+          <span class="settings-row-value min-w-0 flex-1 truncate">
+            <%= @user.on_leaderboard? ? t("leaderboard_page.settings_as", name: @user.leaderboard_display_name) : t("leaderboard_page.settings_off") %>
+          </span>
+          <%= render "shared/icon", name: :chevron, size: 18, class: "text-ink-400" %>
+        <% end %>
+      </div>
+    <% end %>
   </section>
 
   <%# Switches, so they save as they are flipped. The minutes are a strip of

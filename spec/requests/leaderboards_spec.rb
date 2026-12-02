@@ -31,3 +31,44 @@ RSpec.describe "Leaderboard", type: :request do
     response.body.should include(I18n.t("leaderboard_page.no_points"))
   end
 end
+
+describe "The weekly board as a race", type: :request do
+  def earn(user, amount) = XpEvent.create!(user: user, amount: amount, reason: "answer")
+
+  it "shows the runner to beat and how far it is" do
+    me = create(:user, nickname: "Аз")
+    rival = create(:user, nickname: "Бързо Зайче")
+    earn(rival, 50)
+    earn(me, 40)
+    sign_in me
+
+    get leaderboard_path
+
+    response.body.should include(I18n.t("leaderboard_page.cta.beat", name: "Бързо Зайче"))
+    # One more than the gap: level is not ahead.
+    response.body.should include(I18n.t("leaderboard_page.gap", xp: 11))
+  end
+
+  it "shows a student by name when that is the choice" do
+    me = create(:user, name: "Мария Петрова", nickname: "Тайна", leaderboard_name: "name")
+    earn(me, 40)
+    sign_in me
+
+    get leaderboard_path
+
+    race = response.body[/<section class="race".*?<\/section>/m]
+    race.should include("Мария П.")
+    race.should_not include("Тайна")
+  end
+
+  it "asks a student who is not on it in, with the place their points would give" do
+    earn(create(:user, nickname: "Бърз"), 50)
+    me = create(:user, nickname: nil)
+    earn(me, 60)
+    sign_in me
+
+    get leaderboard_path
+
+    response.body.should include(I18n.t("leaderboard_page.invite.would_be", rank: 1, count: 2))
+  end
+end

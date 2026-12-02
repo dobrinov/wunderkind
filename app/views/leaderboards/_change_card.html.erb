@@ -1,0 +1,22 @@
+<%# Places gained or lost on the weekly board since the student last looked
+    (Leaderboards.note_change!), on „Днес“. A lost place is an invitation,
+    not a telling-off: orange, never red, and the way back is the button.
+    locals: change, standings %>
+<% me = standings.find { |entry| entry.rank == change.rank } %>
+<%= link_to leaderboard_path, class: "flex items-center gap-3.5 rounded-[18px] p-4 #{change.gained? ? "bg-primary-900 text-white" : "bg-white text-ink-900 ring-2 ring-[#fdba74]"}" do %>
+  <span class="grid size-13 shrink-0 place-items-center rounded-full <%= change.gained? ? "bg-white" : "bg-[#fff7ed]" %>">
+    <%= render "leaderboards/runner", kind: (change.gained? ? :me : :other), tint: (change.ahead ? runner_tint(change.ahead.user) : "#db2777"), size: 42 %>
+  </span>
+  <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+    <span class="text-lg font-black">
+      <%= change.gained? ? t("leaderboard_page.change.up_title", count: change.places) : t("leaderboard_page.change.down_title") %>
+    </span>
+    <span class="text-sm font-bold <%= change.gained? ? "text-primary-100" : "text-ink-600" %>">
+      <%= t("leaderboard_page.change.now", rank: change.rank) %>
+      <% if change.ahead && me %><%= t("leaderboard_page.change.ahead", name: change.ahead.user.leaderboard_display_name, xp: change.ahead.xp - me.xp) %><% end %>
+    </span>
+  </span>
+  <span class="flex items-center gap-1 rounded-full px-2.5 py-1.5 text-ui font-black <%= change.gained? ? "bg-reward-400 text-ink-900" : "bg-[#ffedd5] text-[#9a3412]" %>">
+    <%= render "shared/icon", name: (change.gained? ? :arrow_up : :arrow_down), size: 16, stroke: 3.2 %><%= change.places.abs %>
+  </span>
+<% end %>

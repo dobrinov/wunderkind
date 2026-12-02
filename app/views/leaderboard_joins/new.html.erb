@@ -1,0 +1,63 @@
+<%# „Влез в класацията“ — see LeaderboardJoinsController. Two choices, as
+    radio cards: the student's own short name (offered only where the board
+    may show it) or a nickname, filled in ready-made and swapped for another
+    with one tap, or typed. The nickname field shows only while „С прякор“
+    is chosen, by CSS alone (:has), so the page needs no JavaScript. %>
+<div class="mx-auto w-full max-w-md py-8">
+  <div class="card flex flex-col gap-5 p-6">
+    <div class="flex items-center gap-3.5">
+      <span class="grid size-16 shrink-0 place-items-center rounded-[18px] bg-primary-50">
+        <%= render "leaderboards/runner", kind: :me, tint: nil, size: 52 %>
+      </span>
+      <div class="flex flex-col gap-0.5">
+        <h1 class="text-title font-black leading-tight tracking-[-.02em]"><%= t("leaderboard_join.title") %></h1>
+        <p class="text-ui font-bold text-ink-600"><%= t("leaderboard_join.body") %></p>
+      </div>
+    </div>
+
+    <%= form_with url: leaderboard_join_path, method: :post, class: "group flex flex-col gap-3" do %>
+      <fieldset class="flex flex-col gap-2.5">
+        <legend class="sr-only"><%= t("leaderboard_join.legend") %></legend>
+        <% if current_user.may_show_name_on_leaderboard? %>
+          <label class="join-choice">
+            <%= radio_button_tag :mode, "name", @mode == "name", class: "join-radio" %>
+            <span class="flex min-w-0 flex-col">
+              <span class="text-lead font-black"><%= t("leaderboard_join.by_name", name: current_user.short_name) %></span>
+              <span class="text-meta font-bold text-ink-600"><%= t("leaderboard_join.by_name_hint") %></span>
+            </span>
+          </label>
+        <% end %>
+        <label class="join-choice">
+          <%= radio_button_tag :mode, "nickname", @mode == "nickname", id: "join-nickname", class: "join-radio" %>
+          <span class="flex min-w-0 flex-col">
+            <span class="text-lead font-black"><%= t("leaderboard_join.by_nickname") %></span>
+            <span class="text-meta font-bold text-ink-600"><%= t("leaderboard_join.by_nickname_hint") %></span>
+          </span>
+        </label>
+      </fieldset>
+
+      <div class="<%= "hidden group-has-[#join-nickname:checked]:flex" if current_user.may_show_name_on_leaderboard? %> flex-col gap-1.5 px-1">
+        <%= label_tag :nickname, t("nicknames.label"), class: "field" %>
+        <div class="flex gap-2">
+          <%= text_field_tag :nickname, @nickname, maxlength: NicknameRules::LENGTH.max, autocomplete: "off", class: "min-w-0 flex-1" %>
+          <%= link_to new_leaderboard_join_path(mode: "nickname", suggest: 1), class: "button button-secondary button-icon", title: t("leaderboard_join.another"), "aria-label": t("leaderboard_join.another") do %>
+            <%= render "shared/icon", name: :review, size: 20 %>
+          <% end %>
+        </div>
+        <p class="field-hint"><%= t(@suggested ? "leaderboard_join.nickname_hint" : "leaderboard_join.own_nickname_hint") %></p>
+      </div>
+
+      <%= submit_tag t("leaderboard_join.submit"), class: "button button-primary button-large mt-2" %>
+    <% end %>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-ink-500">
+      <span><%= t("leaderboard_join.change_later") %></span>
+      <% if current_user.on_leaderboard? %>
+        <%= button_to t("leaderboard_join.leave"), leaderboard_join_path, method: :delete, class: "link-cta text-sm",
+              form: { data: { turbo_confirm: t("leaderboard_join.leave_confirm") } } %>
+      <% else %>
+        <%= link_to t("leaderboard_join.not_now"), leaderboard_path, class: "link-cta text-sm" %>
+      <% end %>
+    </div>
+  </div>
+</div>

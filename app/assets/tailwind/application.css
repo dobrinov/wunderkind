@@ -2066,6 +2066,78 @@ body {
     .celebration-confetti, .celebration-balloon, .celebration-coin, .celebration-spark, .celebration-streak { @apply hidden; }
   }
 
+  /* The weekly board as a race (leaderboards/_race). Each lane carries its
+     colours as variables so only the student's own lane changes: gold,
+     silver or bronze on the podium (.is-gold …), indigo elsewhere. */
+  .race {
+    @apply overflow-hidden rounded-[20px] bg-white;
+    box-shadow: 0 0 0 1px var(--color-ink-100), 0 4px 0 var(--color-ink-150);
+  }
+  .race-change {
+    @apply flex items-center gap-2.5 px-4 py-2.5 text-sm font-extrabold;
+    &.is-up { background: var(--color-primary-50); color: var(--color-primary-900); }
+    &.is-down { background: #fff7ed; color: #9a3412; }
+  }
+  .race-lane {
+    --lane-label: var(--color-ink-25);
+    --lane-track: var(--color-ink-100);
+    --lane-ring: transparent;
+    --lane-name: var(--color-ink-900);
+    --disc-bg: #fff;
+    --disc-fg: var(--color-ink-600);
+
+    &.is-me { --lane-label: var(--color-primary-50); --lane-track: var(--color-primary-100); --lane-ring: var(--color-primary-500); --lane-name: var(--color-primary-900); --disc-bg: var(--color-primary-600); --disc-fg: #fff; }
+    &.is-me.is-gold { --lane-label: var(--color-reward-50); --lane-track: var(--color-reward-100); --lane-ring: var(--color-reward-500); --lane-name: #78350f; --disc-bg: var(--color-reward-400); --disc-fg: var(--color-reward-800); }
+    &.is-me.is-silver { --lane-label: #f6f6fa; --lane-track: #e6e6ef; --lane-ring: var(--color-ink-400); --lane-name: var(--color-ink-700); --disc-bg: var(--color-ink-200); --disc-fg: var(--color-ink-700); }
+    &.is-me.is-bronze { --lane-label: #fdf4ea; --lane-track: #f6e1c8; --lane-ring: #c98a4b; --lane-name: #6b3d10; --disc-bg: #e8b77a; --disc-fg: #6b3d10; }
+  }
+  .race-label { background: var(--lane-label); box-shadow: inset 0 0 0 2px var(--lane-ring); }
+  .race-name { color: var(--lane-name); }
+  .race-disc { background: var(--disc-bg); color: var(--disc-fg); box-shadow: 0 0 0 1px var(--color-ink-150); }
+  .race-track { @apply relative overflow-hidden; background: var(--lane-track); box-shadow: inset 0 0 0 2px var(--lane-ring); }
+  .race-future { @apply absolute; background: repeating-linear-gradient(135deg, rgb(255 255 255 / 0) 0 10px, rgb(255 255 255 / .75) 10px 13px); }
+  .race-today { @apply absolute; background: var(--color-primary-300); }
+  .race-finish { background: repeating-conic-gradient(var(--color-ink-900) 0 25%, #fff 0 50%) 0 0 / 7px 7px; }
+  .race-trail { @apply absolute rounded-full; background: linear-gradient(90deg, rgb(251 191 36 / 0), rgb(251 191 36 / .9)); }
+  .race-trail-up { @apply absolute rounded-full; background: linear-gradient(0deg, rgb(251 191 36 / 0), rgb(251 191 36 / .9)); }
+  .race-gap { @apply absolute border-dashed border-primary-500; }
+  .race-gap-label { @apply absolute whitespace-nowrap rounded-full bg-primary-600 px-2 text-caption font-black text-white; }
+  .race-flag {
+    @apply absolute flex items-center gap-1 whitespace-nowrap rounded-full bg-white px-2 text-caption font-black;
+    color: #9a3412;
+    box-shadow: 0 0 0 2px #ea580c;
+  }
+  .race-vertical-name { writing-mode: vertical-rl; transform: translateX(-50%) rotate(180deg); }
+  .race-runner-lead { animation: race-bob .22s ease-in-out infinite alternate; }
+  .race-runner-me { animation: race-bob .32s ease-in-out infinite alternate; }
+  .race-halo { animation: race-glow 1.8s ease-in-out infinite; }
+  .race-spark { transform-box: fill-box; transform-origin: center; animation: race-twinkle 1.4s ease-in-out infinite; }
+  .race-spark-2 { animation-delay: .45s; }
+  .race-spark-3 { animation-delay: .9s; }
+  .race-ghost { animation: race-ghost 1.6s ease-in-out infinite; }
+
+  @keyframes race-bob { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+  @keyframes race-twinkle { 0%, 100% { opacity: .25; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.1); } }
+  @keyframes race-glow { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+  @keyframes race-ghost { 0%, 100% { opacity: .4; } 50% { opacity: .85; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .race-runner-lead, .race-runner-me, .race-halo, .race-spark, .race-ghost { animation: none; }
+  }
+
+  /* „Влез в класацията“: a radio choice drawn as a card (leaderboard_joins/new). */
+  .join-choice {
+    @apply flex min-h-16 cursor-pointer items-center gap-3 rounded-[14px] bg-ink-25 px-3.5 py-3 ring-2 ring-ink-150;
+    &:has(:checked) { @apply bg-primary-50 ring-primary-500; }
+  }
+  .join-radio { @apply size-5.5 shrink-0 accent-primary-600; }
+
+  /* A medal or a cup won on the board, celebrated full screen on „Днес“
+     (awards/_celebration) — the goals' celebration in its trophy theme, with
+     the medal on a swinging ribbon. */
+  .celebration-medal { transform-origin: 50% 0; animation: medal-swing 2.4s ease-in-out infinite; }
+  @keyframes medal-swing { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+
   .goal-option {
     @apply inline-flex min-h-11 cursor-pointer items-center rounded-[10px] px-3.5 text-base font-extrabold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50;
 

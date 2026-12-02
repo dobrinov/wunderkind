@@ -68,6 +68,18 @@
       <% end %>
     </div>
 
+    <%# The weekly board in one line (AssignmentsController#summary). %>
+    <% if @board_rank %>
+      <div class="flex items-center gap-3 rounded-[14px] bg-white px-3.5 py-2.5 ring-1 ring-ink-150">
+        <span class="<%= "race-ghost" unless current_user.on_leaderboard? %>"><%= render "leaderboards/runner", kind: (current_user.on_leaderboard? ? :me : :ghost), tint: nil, size: 36 %></span>
+        <span class="min-w-0 flex-1 text-sm font-bold text-ink-700">
+          <%= current_user.on_leaderboard? ? t("summary.board_rank", rank: @board_rank, count: @board_size) : t("summary.board_would_be", rank: @board_rank, count: @board_size) %>
+        </span>
+        <%= link_to (current_user.on_leaderboard? ? t("summary.board_open") : t("summary.board_join")),
+              (current_user.on_leaderboard? ? leaderboard_path : new_leaderboard_join_path), class: "button button-secondary shrink-0", data: { turbo_frame: "_top" } %>
+      </div>
+    <% end %>
+
     <%# New coins (Coins.unseen), shown once here and stamped by the controller. %>
     <%= render "coins/new", awards: @new_coins if @new_coins.present? %>
     <% if Array(flash[:mastered_topics]).any? %>

@@ -1,0 +1,23 @@
+<%# The gold medals counting towards the next cup — only gold counts
+    (LeaderboardAwards::GOLDS_PER_CUP) — and the way to „Награди“.
+    locals: golds %>
+<% per_cup = LeaderboardAwards::GOLDS_PER_CUP %>
+<div class="flex flex-wrap items-center gap-3.5 rounded-[14px] bg-white px-4 py-3.5 ring-1 ring-ink-100">
+  <div class="flex min-w-0 flex-[1_1_14rem] flex-col">
+    <span class="flex flex-wrap items-baseline gap-x-2">
+      <span class="text-base font-black"><%= t("leaderboard_page.golds.title", count: golds, of: per_cup) %></span>
+      <%= link_to t("leaderboard_page.golds.all"), awards_path, class: "text-sm font-black" %>
+    </span>
+    <span class="text-meta font-bold text-ink-500"><%= t("leaderboard_page.golds.hint", count: per_cup) %></span>
+  </div>
+  <div class="flex flex-wrap items-center gap-1.5" role="img" aria-label="<%= t("leaderboard_page.golds.title", count: golds, of: per_cup) %>">
+    <% per_cup.times do |index| %>
+      <% if index < golds %>
+        <span class="grid size-6.5 place-items-center rounded-full border-2 border-reward-700 bg-reward-400 text-caption font-black text-reward-800">1</span>
+      <% else %>
+        <span class="size-6.5 rounded-full border-2 border-dashed border-ink-300"></span>
+      <% end %>
+    <% end %>
+    <%= render "leaderboards/cup", size: 30, won: false %>
+  </div>
+</div>

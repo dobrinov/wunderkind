@@ -86,6 +86,20 @@
     <div class="mt-3"><%= render "coins", standings: standings, awards: coin_awards %></div>
   </details>
 
+  <%# „Награди": the medals and cups from the weekly board (AwardsController),
+      shown once there is something there or the student is on the board. %>
+  <% awards_won = @user.awards.group(:kind).count %>
+  <% if awards_won.any? || @user.on_leaderboard? %>
+    <%= link_to awards_path, class: "list-row" do %>
+      <span class="list-row-icon"><%= render "leaderboards/cup", size: 26, won: awards_won["cup"].to_i.positive? %></span>
+      <span class="min-w-0 flex-1">
+        <span class="list-row-title"><%= t("awards.title") %></span>
+        <span class="list-row-sub"><%= t("awards.row_sub", cups: awards_won["cup"].to_i, medals: awards_won["medal"].to_i) %></span>
+      </span>
+      <%= render "shared/icon", name: :chevron, size: 20, class: "list-row-chevron" %>
+    <% end %>
+  <% end %>
+
   <%# How they are doing: the difficulty they can get right, then the answers
       by day (each day links to its misses). Folded; open when the page was
       reached by changing its range or by its anchor. %>

@@ -1,0 +1,57 @@
+<%# A medal or a cup from the weekly board, celebrated once on „Днес“ the
+    first time the student comes in after the week is settled
+    (LeaderboardAwards.to_celebrate) — the goals' full-screen celebration in
+    its trophy theme, opened by celebration_controller. A cup is the headline
+    when one was made; the strip under it counts gold medals towards the next
+    cup, since only gold counts.
+    locals: award, golds (gold medals not yet in a cup) %>
+<% per_cup = LeaderboardAwards::GOLDS_PER_CUP %>
+<dialog class="celebration celebration-trophy" aria-labelledby="award-celebration-title" data-controller="celebration">
+  <div class="celebration-sky" aria-hidden="true">
+    <svg class="celebration-rays" viewBox="0 0 200 200"><g fill="#fbbf24" opacity=".3"><% 12.times do |i| %><path d="M100 100L95 0h10z" transform="rotate(<%= i * 30 %> 100 100)"/><% end %></g></svg>
+    <% [ [ 6, 5, -1, "#fbbf24" ], [ 20, 6.5, -3, "#a5aaff" ], [ 38, 4.5, -2, "#f472b6" ], [ 58, 5.8, -4, "#2dd4bf" ], [ 76, 5.2, -0.5, "#fbbf24" ], [ 90, 6, -2.5, "#fff" ] ].each do |left, duration, delay, colour| %>
+      <svg class="celebration-confetti" style="left: <%= left %>%; animation-duration: <%= duration %>s; animation-delay: <%= delay %>s" width="16" height="16" viewBox="0 0 24 24" fill="<%= colour %>"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/></svg>
+    <% end %>
+  </div>
+
+  <div class="celebration-stage">
+    <span class="celebration-sub text-caption uppercase tracking-[.08em]">
+      <%= t("leaderboard_page.week", number: award.period_end.cweek, span: award_span(award.period_start, award.period_end)) if award.medal? %>
+    </span>
+    <div class="celebration-hero">
+      <% if award.cup? %>
+        <%= render "leaderboards/cup", size: 190 %>
+      <% else %>
+        <div class="celebration-medal"><%= render "leaderboards/medal", tier: award.tier, size: 160 %></div>
+      <% end %>
+    </div>
+
+    <h1 id="award-celebration-title" class="celebration-title celebration-step-1"><%= award.cup? ? t("awards.celebration.cup") : t("awards.celebration.medal_#{award.tier}") %></h1>
+    <p class="celebration-sub celebration-step-1"><%= award_description(award) %></p>
+
+    <div class="celebration-step-2 flex w-full flex-col gap-2.5 rounded-[18px] bg-white/10 p-3.5 ring-1 ring-white/15">
+      <div class="flex flex-wrap items-center justify-center gap-1.5" aria-hidden="true">
+        <% per_cup.times do |index| %>
+          <% if award.cup? || index < golds %>
+            <span class="size-6 rounded-full border-2 border-reward-700 bg-reward-400"></span>
+          <% else %>
+            <span class="size-6 rounded-full border-2 border-dashed border-white/35"></span>
+          <% end %>
+        <% end %>
+        <%= render "leaderboards/cup", size: 28, won: award.cup? %>
+      </div>
+      <span class="text-ui font-extrabold">
+        <% if award.cup? %>
+          <%= t("awards.celebration.cup_strip", number: award.number + 1) %>
+        <% elsif award.gold? %>
+          <%= t("awards.celebration.gold_strip", count: golds, of: per_cup, left: per_cup - golds) %>
+        <% else %>
+          <%= t("awards.celebration.other_strip", count: golds, of: per_cup) %>
+        <% end %>
+      </span>
+    </div>
+
+    <button type="button" class="celebration-close celebration-step-3" data-action="celebration#close" autofocus><%= t("awards.celebration.close") %></button>
+    <%= link_to t("awards.celebration.all"), awards_path, class: "celebration-step-3 text-ui font-extrabold text-primary-100 underline" %>
+  </div>
+</dialog>

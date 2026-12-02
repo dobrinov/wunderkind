@@ -46,6 +46,13 @@ class AssignmentsController < AuthenticatedController
 
     @xp_earned = @assignment.xp_earned
     @mistakes_count = MistakePractice.available_count(current_user, from: @assignment)
+    # The weekly board, in one line: where these points put the student, and —
+    # for one not on it — the place they would already have (Leaderboards).
+    if @xp_earned.positive? && current_user.student? && visibility.presented?(:leaderboards)
+      standings = Leaderboards.standings
+      @board_rank = current_user.on_leaderboard? ? standings.find { |entry| entry.user.id == current_user.id }&.rank : Leaderboards.would_be_rank(current_user, standings)
+      @board_size = standings.size + (current_user.on_leaderboard? ? 0 : 1)
+    end
     render layout: "modal"
   end
 

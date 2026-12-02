@@ -1,0 +1,151 @@
+<%# The weekly board as a race — Leaderboards::Race. The track is the week:
+    the start is Monday 00:00, the chequered finish Sunday 23:59, and the
+    hatched stretch after today's line is the week still to run. The leader
+    stands on today's line and the rest sit behind by XP, so a gap on the
+    track is a gap in points.
+
+    One lane per runner, side by side: across the page from 768px, and up the
+    screen as columns on a phone, where seven lanes across would leave each a
+    sliver. Both are drawn and CSS shows one — the positions are the same
+    numbers either way. Only the student's own lane is highlighted (gold,
+    silver or bronze on the podium, indigo elsewhere); the leader's runner is
+    gold with a crown whoever it is.
+
+    locals: race, change (Leaderboards::Change or nil) %>
+<% wide = 52 %>
+<% narrow = 34 %>
+<% days = t("leaderboard_page.days") %>
+<% today_index = (Time.current.in_time_zone(Leaderboards::ZONE).wday - 1) % 7 %>
+<% start = Leaderboards.week_start %>
+<section class="race" aria-labelledby="race-title">
+  <% if change %>
+    <div class="race-change <%= change.gained? ? "is-up" : "is-down" %>" role="status">
+      <%= render "shared/icon", name: (change.gained? ? :arrow_up : :arrow_down), size: 18 %>
+      <span class="min-w-0 flex-1">
+        <% if change.gained? %>
+          <%= t("leaderboard_page.change.up", count: change.places, rank: change.rank) %>
+        <% else %>
+          <%= t("leaderboard_page.change.down", rank: change.rank) %>
+          <% if change.ahead %><%= t("leaderboard_page.change.ahead", name: change.ahead.user.leaderboard_display_name, xp: change.ahead.xp - race.me.xp) %><% end %>
+        <% end %>
+      </span>
+    </div>
+  <% end %>
+
+  <div class="flex flex-wrap items-end justify-between gap-3 px-4 pt-4.5 pb-3.5">
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <span class="text-caption font-black uppercase tracking-[.06em] text-primary-700"><%= t("leaderboard_page.week", number: start.to_date.cweek, span: award_span(start.to_date, start.to_date + 6)) %></span>
+      <h2 id="race-title" class="text-title font-black tracking-[-.02em]"><%= t("leaderboard_page.title") %></h2>
+      <span class="text-sm font-bold text-ink-500"><%= t("leaderboard_page.runners", count: race.standings.size) %> · <%= t("leaderboard_page.medals_hint") %></span>
+    </div>
+    <div class="flex items-center gap-2.5 rounded-[14px] bg-ink-900 px-3 py-2 text-white">
+      <span class="race-finish size-4.5 rounded-[4px] ring-2 ring-white" aria-hidden="true"></span>
+      <span class="flex flex-col leading-tight">
+        <span class="text-micro font-extrabold text-ink-300"><%= t("leaderboard_page.to_finish") %></span>
+        <span class="text-lg font-black tabular-nums"><%= race_countdown %></span>
+      </span>
+    </div>
+  </div>
+
+  <% if race.empty? %>
+    <p class="px-4 pb-6 text-center text-sm font-bold text-ink-600"><%= t("leaderboard_page.empty") %></p>
+  <% else %>
+    <%# Across: a column of names and places beside the track. %>
+    <div class="hidden flex-col gap-1 px-4 pb-4.5 md:flex">
+      <div class="grid grid-cols-[13rem_minmax(0,1fr)] items-end gap-2.5 pb-1">
+        <span class="text-caption font-black uppercase tracking-[.06em] text-ink-500"><%= t("leaderboard_page.place") %></span>
+        <div class="flex pr-3.5" aria-hidden="true">
+          <% days.each_with_index do |day, index| %>
+            <span class="min-w-0 flex-1 border-l-2 pl-1.5 text-caption font-black <%= index == today_index ? "border-primary-300 text-primary-700" : "border-ink-150 text-ink-500" %>">
+              <%= index == today_index ? t("leaderboard_page.today", day: day) : day %>
+            </span>
+          <% end %>
+        </div>
+      </div>
+
+      <% race.lanes.each do |lane| %>
+        <% if lane.nil? %>
+          <div class="grid h-7 grid-cols-[13rem_minmax(0,1fr)] items-center gap-2.5">
+            <span class="pl-5 text-lg font-black text-ink-400" aria-hidden="true">⋮</span>
+            <span class="text-meta font-extrabold text-ink-500"><%= t("leaderboard_page.hidden", count: race.hidden) %></span>
+          </div>
+        <% else %>
+          <% at = race.position(lane.xp) %>
+          <div class="<%= race_lane_class(lane) %> grid grid-cols-[13rem_minmax(0,1fr)] gap-2.5">
+            <div class="race-label flex h-16 items-center gap-2.5 rounded-[12px] px-3">
+              <span class="race-disc grid size-8 shrink-0 place-items-center rounded-full text-sm font-black tabular-nums"><%= lane.rank %></span>
+              <span class="flex min-w-0 flex-1 flex-col">
+                <span class="race-name truncate text-base font-extrabold"><%= lane.user.leaderboard_display_name %></span>
+                <span class="text-meta font-extrabold tabular-nums text-ink-500"><%= lane.xp %> XP<% if lane.me %> · <%= t("leaderboard_page.you") %><% end %></span>
+              </span>
+            </div>
+            <div class="race-track h-16 rounded-[12px]" aria-hidden="true">
+              <span class="race-future inset-y-0 right-0" style="left: <%= race.today %>%"></span>
+              <span class="race-today inset-y-0 w-0.5" style="left: <%= race.today %>%"></span>
+              <span class="race-finish absolute inset-y-0 right-0 w-3.5"></span>
+              <% if lane.leader && lane.me %>
+                <span class="race-trail top-6.5 h-3 w-28" style="left: calc(<%= race_at(at, wide) %> - 6rem)"></span>
+              <% end %>
+              <% if lane.me && !lane.leader && race.gap %>
+                <% ahead = race.position(race.target.xp) %>
+                <span class="race-gap top-[31px] border-t-[3px]" style="left: <%= race_front(at, wide) %>; width: calc(<%= (ahead - at).round(2) %>% - <%= (wide * (ahead - at) / 100.0).round(1) %>px)"></span>
+                <span class="race-gap-label top-1.5 ml-2" style="left: <%= race_front(at, wide) %>"><%= t("leaderboard_page.gap", xp: race.gap + 1) %></span>
+              <% end %>
+              <% if lane.target %>
+                <span class="race-flag top-5 ml-1.5" style="left: <%= race_front(at, wide) %>"><%= render "shared/icon", name: :target, size: 12 %><%= t("leaderboard_page.target") %></span>
+              <% end %>
+              <span class="absolute bottom-1 <%= "race-runner-lead" if lane.leader %> <%= "race-runner-me" if lane.me && !lane.leader %>" style="left: <%= race_at(at, wide) %>; width: <%= wide %>px; height: <%= wide %>px">
+                <%= render "leaderboards/runner", kind: runner_kind(lane), tint: runner_tint(lane.user), size: wide %>
+              </span>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+
+    <%# Up the screen: a column per runner, the finish at the top. %>
+    <div class="flex gap-1 px-2.5 pb-4 md:hidden">
+      <div class="relative h-[440px] w-5.5 shrink-0" aria-hidden="true">
+        <% days.each_with_index do |day, index| %>
+          <span class="absolute left-0 text-micro font-black <%= index == today_index ? "text-primary-700" : "text-ink-500" %>" style="bottom: <%= (index / 7.0 * 100 + 1).round(1) %>%"><%= day %></span>
+        <% end %>
+      </div>
+      <ol class="flex min-w-0 flex-1 gap-1">
+        <% race.lanes.each do |lane| %>
+          <% if lane.nil? %>
+            <li class="flex h-[440px] w-3 shrink-0 items-center justify-center font-black text-ink-400">
+              <span aria-hidden="true">⋯</span><span class="sr-only"><%= t("leaderboard_page.hidden", count: race.hidden) %></span>
+            </li>
+          <% else %>
+            <% at = race.position(lane.xp) %>
+            <li class="<%= race_lane_class(lane) %> flex min-w-0 flex-1 flex-col items-center gap-1.5">
+              <div class="race-track h-[440px] w-full rounded-[12px]">
+                <span class="race-finish absolute inset-x-0 top-0 h-3" aria-hidden="true"></span>
+                <span class="race-future inset-x-0 top-3" style="bottom: <%= race.today %>%" aria-hidden="true"></span>
+                <span class="race-today inset-x-0 h-0.5" style="bottom: <%= race.today %>%" aria-hidden="true"></span>
+                <span class="race-name race-vertical-name absolute top-5.5 left-1/2 text-meta font-black whitespace-nowrap">
+                  <%= lane.user.leaderboard_display_name %> · <%= lane.xp %><% if lane.me %><span class="sr-only"> (<%= t("leaderboard_page.you") %>)</span><% end %>
+                </span>
+                <% if lane.leader && lane.me %>
+                  <span class="race-trail-up left-1/2 -ml-1.25 h-20 w-2.5" style="bottom: calc(<%= race_at(at, narrow) %> - 4.5rem)" aria-hidden="true"></span>
+                <% end %>
+                <% if lane.me && !lane.leader && race.gap %>
+                  <% ahead = race.position(race.target.xp) %>
+                  <span class="race-gap left-1/2 -ml-px border-l-[3px]" style="bottom: <%= race_front(at, narrow) %>; height: calc(<%= (ahead - at).round(2) %>% - <%= (narrow * (ahead - at) / 100.0).round(1) %>px)" aria-hidden="true"></span>
+                  <span class="race-gap-label left-1/2 -translate-x-1/2 px-1.25" style="bottom: <%= race_front(ahead, narrow, 2) %>" aria-hidden="true">+<%= race.gap + 1 %></span>
+                <% end %>
+                <% if lane.target %>
+                  <span class="race-flag left-1/2 -translate-x-1/2 px-1.25" style="bottom: <%= race_front(at, narrow, 2) %>"><%= t("leaderboard_page.target") %></span>
+                <% end %>
+                <span class="absolute left-1/2 -ml-[17px] <%= "race-runner-lead" if lane.leader %> <%= "race-runner-me" if lane.me && !lane.leader %>" style="bottom: <%= race_at(at, narrow) %>; width: <%= narrow %>px; height: <%= narrow %>px" aria-hidden="true">
+                  <%= render "leaderboards/runner", kind: runner_kind(lane), tint: runner_tint(lane.user), size: narrow %>
+                </span>
+              </div>
+              <span class="race-disc grid size-7 place-items-center rounded-full text-meta font-black tabular-nums"><%= lane.rank %></span>
+            </li>
+          <% end %>
+        <% end %>
+      </ol>
+    </div>
+  <% end %>
+</section>

@@ -9,7 +9,7 @@ describe "Asking for a nickname before the social pages", type: :request do
   before { sign_in student }
 
   it "sends a student without one to the question, and back" do
-    [ challenges_path, friends_path, leaderboard_path ].each do |path|
+    [ challenges_path, friends_path ].each do |path|
       get path
       response.should redirect_to(new_nickname_path(return_to: path))
     end
@@ -20,6 +20,15 @@ describe "Asking for a nickname before the social pages", type: :request do
 
     get friends_path
     response.should have_http_status(:ok)
+  end
+
+  # The weekly board asks in its own way: by name or by a ready-made nickname
+  # (LeaderboardJoinsController), and it never blocks the page.
+  it "does not stand between a student and the weekly board" do
+    get leaderboard_path
+
+    response.should have_http_status(:ok)
+    response.body.should include(I18n.t("leaderboard_page.invite.join"))
   end
 
   it "asks again for an empty one" do

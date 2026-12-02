@@ -8,6 +8,7 @@ class User < ApplicationRecord
   has_many :skills, dependent: :destroy
   has_many :xp_events, dependent: :destroy
   has_many :badge_awards, dependent: :destroy
+  has_many :awards, dependent: :destroy
   has_many :push_subscriptions, dependent: :delete_all
   has_many :sign_ins, dependent: :delete_all
   has_many :challenge_participations, class_name: "ChallengeParticipant", dependent: :destroy
@@ -281,6 +282,33 @@ class User < ApplicationRecord
     first, last = name.to_s.split(/\s+/, 2)
     last.present? ? "#{first} #{last.first}." : first.to_s
   end
+
+  LEADERBOARD_NAMES = %w[name nickname].freeze
+
+  validates :leaderboard_name, inclusion: { in: LEADERBOARD_NAMES }, allow_nil: true
+
+  # Who is on the weekly board: students who chose to be, by their name or by
+  # a nickname they still have. A nickname cleared in the settings takes the
+  # student off rather than falling back to the real name, which they did not
+  # choose to show.
+  scope :on_leaderboard, -> {
+    student.where(leaderboard_name: "name").
+      or(student.where(leaderboard_name: "nickname").where.not(nickname: [ nil, "" ]))
+  }
+
+  def on_leaderboard?
+    student? && (leaderboard_name == "name" || (leaderboard_name == "nickname" && nickname.present?))
+  end
+
+  # How the weekly board shows this student to everybody else on it.
+  def leaderboard_display_name
+    leaderboard_name == "name" ? short_name : nickname
+  end
+
+  # Whether the board may show this student's own name to strangers: the same
+  # say a parent has over a managed child's name in friends' leagues
+  # (#may_join_leagues?). A nickname is always open to anyone.
+  def may_show_name_on_leaderboard? = may_join_leagues?
 
   # A child whose account lives inside a parent's joins a league when the
   # parent has said so (Parents::LeaguePermissionsController) — or, until the

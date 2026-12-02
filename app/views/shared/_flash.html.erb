@@ -1,3 +1,21 @@
+<%# A correct answer that carried the student past somebody on the weekly
+    board (Leaderboards.overtaken, set by AnswersController): an indigo toast
+    over the next page for four seconds, the runner and the new place. %>
+<% if (passed = flash[:leaderboard_passed]).present? %>
+  <div aria-live="polite" class="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+4.25rem)] z-50 flex justify-center px-4">
+    <div data-controller="flash" data-flash-timeout-value="4000" data-action="click->flash#dismiss"
+         class="pointer-events-auto flex w-full max-w-sm cursor-pointer items-center gap-3 rounded-[18px] bg-primary-900 px-3.5 py-3 text-white shadow-lg animate-rise">
+      <span class="grid size-12 shrink-0 place-items-center rounded-full bg-white"><%= render "leaderboards/runner", kind: :me, tint: nil, size: 40 %></span>
+      <span class="flex min-w-0 flex-1 flex-col">
+        <span class="truncate text-lg font-black"><%= t("leaderboard_page.passed.title", name: passed["name"], count: passed["count"]) %></span>
+        <span class="text-sm font-bold text-primary-100"><%= t("leaderboard_page.passed.now", rank: passed["rank"]) %></span>
+      </span>
+      <span class="flex items-center gap-0.5 rounded-full bg-reward-400 px-2.5 py-1.5 text-ui font-black text-ink-900">
+        <%= render "shared/icon", name: :arrow_up, size: 15, stroke: 3.2 %><%= passed["count"] %>
+      </span>
+    </div>
+  </div>
+<% end %>
 <% if flash[:notice].present? || flash[:alert].present? %>
   <%# Under the header, centred, on every width. At the foot of a phone it
       covered the tab bar and whatever button the page had just put there

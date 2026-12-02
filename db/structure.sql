@@ -201,6 +201,80 @@ ALTER SEQUENCE public.assignments_id_seq OWNED BY public.assignments.id;
 
 
 --
+-- Name: award_settlements; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.award_settlements (
+    id bigint NOT NULL,
+    game character varying NOT NULL,
+    period_start date NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: award_settlements_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.award_settlements_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: award_settlements_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.award_settlements_id_seq OWNED BY public.award_settlements.id;
+
+
+--
+-- Name: awards; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.awards (
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    game character varying NOT NULL,
+    kind character varying NOT NULL,
+    tier integer,
+    number integer,
+    period_start date NOT NULL,
+    period_end date NOT NULL,
+    place integer,
+    participants integer,
+    xp integer,
+    cup_id bigint,
+    celebrated_at timestamp(6) without time zone,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: awards_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.awards_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: awards_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.awards_id_seq OWNED BY public.awards.id;
+
+
+--
 -- Name: badge_awards; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1522,6 +1596,10 @@ CREATE TABLE public.users (
     climb_base_elo integer,
     pending_link_code character varying,
     child_reminders_sent integer DEFAULT 0 NOT NULL,
+    leaderboard_name character varying,
+    leaderboard_invite_dismissed_at timestamp(6) without time zone,
+    leaderboard_seen_rank integer,
+    leaderboard_seen_week date,
     CONSTRAINT users_grade_offset_range CHECK (((grade_offset >= '-2'::integer) AND (grade_offset <= 2)))
 );
 
@@ -1612,6 +1690,20 @@ ALTER TABLE ONLY public.assignment_questions ALTER COLUMN id SET DEFAULT nextval
 --
 
 ALTER TABLE ONLY public.assignments ALTER COLUMN id SET DEFAULT nextval('public.assignments_id_seq'::regclass);
+
+
+--
+-- Name: award_settlements id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.award_settlements ALTER COLUMN id SET DEFAULT nextval('public.award_settlements_id_seq'::regclass);
+
+
+--
+-- Name: awards id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.awards ALTER COLUMN id SET DEFAULT nextval('public.awards_id_seq'::regclass);
 
 
 --
@@ -1919,6 +2011,22 @@ ALTER TABLE ONLY public.assignment_questions
 
 ALTER TABLE ONLY public.assignments
     ADD CONSTRAINT assignments_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: award_settlements award_settlements_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.award_settlements
+    ADD CONSTRAINT award_settlements_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: awards awards_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.awards
+    ADD CONSTRAINT awards_pkey PRIMARY KEY (id);
 
 
 --
@@ -2300,6 +2408,41 @@ CREATE INDEX index_assignments_on_parent_assignment_id ON public.assignments USI
 --
 
 CREATE INDEX index_assignments_on_user_id ON public.assignments USING btree (user_id);
+
+
+--
+-- Name: index_award_settlements_on_game_and_period_start; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_award_settlements_on_game_and_period_start ON public.award_settlements USING btree (game, period_start);
+
+
+--
+-- Name: index_awards_cup_numbers; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_awards_cup_numbers ON public.awards USING btree (user_id, game, number) WHERE ((kind)::text = 'cup'::text);
+
+
+--
+-- Name: index_awards_on_cup_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_awards_on_cup_id ON public.awards USING btree (cup_id);
+
+
+--
+-- Name: index_awards_on_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_awards_on_user_id ON public.awards USING btree (user_id);
+
+
+--
+-- Name: index_awards_one_medal_per_period; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_awards_one_medal_per_period ON public.awards USING btree (user_id, game, period_start) WHERE ((kind)::text = 'medal'::text);
 
 
 --
@@ -3070,6 +3213,14 @@ ALTER TABLE ONLY public.challenges
 
 
 --
+-- Name: awards fk_rails_37369770d2; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.awards
+    ADD CONSTRAINT fk_rails_37369770d2 FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
 -- Name: question_hints fk_rails_3a1bbd2110; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3286,6 +3437,14 @@ ALTER TABLE ONLY public.challenges
 
 
 --
+-- Name: awards fk_rails_a606780ad2; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.awards
+    ADD CONSTRAINT fk_rails_a606780ad2 FOREIGN KEY (cup_id) REFERENCES public.awards(id) ON DELETE SET NULL;
+
+
+--
 -- Name: friendships fk_rails_a87446a2d6; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3484,6 +3643,7 @@ ALTER TABLE ONLY public.question_report_messages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261202200000'),
 ('20261128150000'),
 ('20261128120000'),
 ('20261113100000'),

@@ -157,6 +157,13 @@ Rails.application.routes.draw do
   resources :suggestions, only: [ :index, :new, :create, :edit, :update ]
 
 get "leaderboard", to: "leaderboards#show", as: :leaderboard
+# Taking part in the weekly board, by name or by nickname (LeaderboardJoinsController).
+scope "leaderboard" do
+  resource :join, only: [ :new, :create, :destroy ], controller: "leaderboard_joins", as: :leaderboard_join
+  post "join/later", to: "leaderboard_joins#later", as: :later_leaderboard_join
+end
+# „Награди“: the medals and cups a student has won (Award).
+resources :awards, only: [ :index ]
 # What other children see a student called — asked before the first social page.
 resource :nickname, only: [ :new, :create ]
 

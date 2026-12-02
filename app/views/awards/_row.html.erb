@@ -1,0 +1,8 @@
+<%# One medal on „Награди“, with what it was for. locals: award, note %>
+<li class="flex items-center gap-3 border-t border-ink-100 px-1 py-2.5 first:border-t-0">
+  <%= render "leaderboards/medal", tier: award.tier, size: 38 %>
+  <span class="flex min-w-0 flex-1 flex-col">
+    <span class="text-ui font-black"><%= award_title(award) %></span>
+    <span class="text-meta font-bold text-ink-600"><%= award_description(award) %><%= " #{note}" if local_assigns[:note] && award.gold? %></span>
+  </span>
+</li>

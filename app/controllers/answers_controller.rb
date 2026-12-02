@@ -114,6 +114,10 @@ class AnswersController < AuthenticatedController
   def record_outcome(outcome)
     flash[:xp_earned] = outcome.xp_earned if outcome.xp_earned.positive?
     flash[:mastered_topics] = outcome.mastered_topics.map(&:name) if outcome.mastered_topics.any?
+    # Past somebody on the weekly board: a toast over the next page.
+    if outcome.xp_earned.positive? && (pass = Leaderboards.overtaken(current_user, gained: outcome.xp_earned))
+      flash[:leaderboard_passed] = { "name" => pass.names.first, "count" => pass.names.size, "rank" => pass.rank }
+    end
   end
 
   # Where the student goes once the answer is in: back to this question to read

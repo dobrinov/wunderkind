@@ -1,0 +1,71 @@
+<%# „Награди“ — see AwardsController. The totals, then one shelf per game:
+    for the weekly board its cups (each with the ten gold medals it was made
+    of), the gold medals towards the next cup, and every other medal, each
+    with the week, the place and the XP it was won with. %>
+<% per_cup = LeaderboardAwards::GOLDS_PER_CUP %>
+<div class="flex w-full max-w-2xl flex-col gap-5">
+  <%= link_to profile_path, class: "link-cta -mb-2 self-start" do %>
+    <%= render "shared/icon", name: :back, size: 18 %><%= t("nav.me") %>
+  <% end %>
+  <h1 class="text-page font-black tracking-[-.02em]"><%= t("awards.title") %></h1>
+
+  <ul class="grid grid-cols-4 gap-2">
+    <li class="flex flex-col items-center gap-1 rounded-[14px] bg-white px-1 py-3 ring-1 ring-ink-100">
+      <%= render "leaderboards/cup", size: 34, won: @cups.any? %>
+      <span class="text-title font-black tabular-nums"><%= @cups.size %></span>
+      <span class="text-caption font-extrabold text-ink-500"><%= t("awards.totals.cups", count: @cups.size) %></span>
+    </li>
+    <% [ 1, 2, 3 ].each do |tier| %>
+      <li class="flex flex-col items-center gap-1 rounded-[14px] bg-white px-1 py-3 ring-1 ring-ink-100">
+        <%= render "leaderboards/medal", tier: tier, size: 30 %>
+        <span class="text-title font-black tabular-nums"><%= @tiers.fetch(tier, 0) %></span>
+        <span class="text-caption font-extrabold text-ink-500"><%= t("awards.totals.tier_#{tier}") %></span>
+      </li>
+    <% end %>
+  </ul>
+
+  <section class="card flex flex-col gap-4 p-5" aria-labelledby="awards-weekly">
+    <div class="flex items-center justify-between gap-2">
+      <h2 id="awards-weekly" class="text-xl font-black"><%= t("leaderboard_page.title") %></h2>
+      <%= link_to t("awards.to_board"), leaderboard_path, class: "link-cta text-sm" %>
+    </div>
+
+    <% if @cups.empty? && @loose.empty? %>
+      <p class="text-ui font-bold text-ink-600"><%= t("awards.empty") %></p>
+    <% end %>
+
+    <% @cups.each do |cup| %>
+      <div class="flex flex-col gap-2 rounded-[14px] bg-reward-50 p-3.5 ring-2 ring-reward-200">
+        <div class="flex items-center gap-3.5">
+          <%= render "leaderboards/cup", size: 60, label: award_title(cup) %>
+          <span class="flex min-w-0 flex-col gap-0.5">
+            <span class="text-lg font-black"><%= award_title(cup) %></span>
+            <span class="text-sm font-bold text-ink-600"><%= award_description(cup) %></span>
+          </span>
+        </div>
+        <details class="fold">
+          <summary class="link-cta text-sm"><%= t("awards.cup_medals", count: per_cup) %></summary>
+          <ol class="mt-1"><%= render partial: "awards/row", collection: @in_cups.fetch(cup.id, []), as: :award %></ol>
+        </details>
+      </div>
+    <% end %>
+
+    <div class="flex flex-col gap-2">
+      <div class="flex justify-between gap-2 text-sm font-extrabold text-ink-700">
+        <span><%= t("awards.next_cup", number: @cups.size + 1) %></span>
+        <span class="tabular-nums"><%= t("awards.golds_of", count: @loose_golds, of: per_cup) %></span>
+      </div>
+      <div class="h-3 overflow-hidden rounded-full bg-ink-100"><div class="h-full rounded-full bg-reward-400" style="width: <%= @loose_golds * 100 / per_cup %>%"></div></div>
+    </div>
+
+    <% if @loose.any? %>
+      <h3 class="text-meta font-black uppercase tracking-[.06em] text-ink-500"><%= @cups.any? ? t("awards.medals_since", number: @cups.size) : t("awards.medals") %></h3>
+      <ol><%= render partial: "awards/row", collection: @loose, as: :award, locals: { note: t("awards.counts_for", number: @cups.size + 1) } %></ol>
+    <% end %>
+  </section>
+
+  <section class="flex flex-col gap-1 rounded-[20px] border-2 border-dashed border-ink-300 p-5">
+    <h2 class="text-lg font-black text-ink-700"><%= t("awards.more_games") %></h2>
+    <p class="text-sm font-bold text-ink-500"><%= t("awards.more_games_sub") %></p>
+  </section>
+</div>

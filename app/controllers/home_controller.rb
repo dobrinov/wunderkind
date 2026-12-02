@@ -61,6 +61,7 @@ class HomeController < AuthenticatedController
     @new_coins = Coins.unseen(current_user).to_a
     Coins.mark_seen!(@new_coins) unless impersonating?
 
+    load_leaderboard
     @introduction = pending_introduction
 
     today = current_user.user_answers.attempted.where(created_at: Time.zone.today.all_day)
@@ -89,13 +90,39 @@ class HomeController < AuthenticatedController
     waiting.each(&:celebrate!) unless impersonating?
   end
 
+  # The weekly board on „Днес“: a medal or cup won last week, celebrated once
+  # (after a goal's celebration, never on top of it); places gained or lost
+  # since the board was last seen; or, for a student not on it, the
+  # invitation in (Leaderboards.invitation).
+  def load_leaderboard
+    LeaderboardAwards.settle!
+    unless @celebration
+      headline, waiting = LeaderboardAwards.to_celebrate(current_user)
+      if headline
+        @award_celebration = headline
+        @award_golds = LeaderboardAwards.loose_golds(current_user)
+        waiting.each(&:celebrate!) unless impersonating?
+      end
+    end
+
+    if current_user.on_leaderboard?
+      @board_standings = Leaderboards.standings
+      @board_change = Leaderboards.note_change!(current_user, @board_standings, stamp: !impersonating?)
+    else
+      @board_invitation = Leaderboards.invitation(current_user, visibility: visibility)
+      if @board_invitation&.first == :race
+        @board_would_be = Leaderboards.would_be_rank(current_user, @board_invitation.last)
+      end
+    end
+  end
+
   # One „Ново за теб" sheet at a time, and only when nothing else is asking
   # for the child: not with the tour, not on the visit that just answered
   # another sheet (answering one used to open the next straight away — three
   # in a row), not beside a coin being shown, and not while today's session is
   # half done, when the one thing to do is finish it.
   def pending_introduction
-    return if @show_tour || flash[:introduction_answered] || @new_coins.present? || @daily_unfinished
+    return if @show_tour || flash[:introduction_answered] || @new_coins.present? || @daily_unfinished || @award_celebration
 
     visibility.pending_introduction
   end

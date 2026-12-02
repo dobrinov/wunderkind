@@ -1,0 +1,29 @@
+<%# One runner on the weekly board's track (leaderboards/_race), the same
+    drawing in every role: an opponent in their own colour (runner_tint), the
+    student in indigo with a cape and a white star, the leader in gold with a
+    crown, a glowing halo and sparkles, and a ghost — the faint dashed runner
+    an invitation shows where a student not on the board would be.
+
+    locals: kind (:other, :me, :leader, :leader_me, :ghost), tint, size,
+            label (for a screen reader; nil hides it as decoration) %>
+<% leader = kind.in?(%i[leader leader_me]) %>
+<% me = kind.in?(%i[me leader_me]) %>
+<% body = leader ? "#d97706" : me ? "#5048e5" : kind == :ghost ? "#a5aaff" : tint %>
+<svg viewBox="0 0 64 64" width="<%= size %>" height="<%= size %>" class="overflow-visible"
+     <% if local_assigns[:label] %>role="img" aria-label="<%= label %>"<% else %>aria-hidden="true"<% end %>>
+  <% if leader %><circle class="race-halo" cx="33" cy="32" r="31" fill="#fde68a" opacity=".85"/><% end %>
+  <ellipse cx="29" cy="60" rx="17" ry="2.6" fill="#17162b" opacity=".14"/>
+  <% if me %><path d="M33 22C23 22 15 29 8 40c9-2 17-5 21-9z" fill="<%= leader ? "#6366f1" : "#a5aaff" %>"/><% end %>
+  <g stroke="<%= body %>" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none"
+     <% if kind == :ghost %>stroke-dasharray="3 4"<% end %>>
+    <path d="M34 22L28 37"/><path d="M32 25l-9 3-5 7"/><path d="M28 37l-8 10-10 2"/><path d="M28 37l10 8-3 12"/><path d="M33 25l9 5 7-5"/>
+  </g>
+  <circle cx="39" cy="14" r="7.5" fill="<%= body %>"/>
+  <% if me %><circle cx="31" cy="29" r="2.6" fill="#fff"/><% end %>
+  <% if leader %>
+    <polygon points="31.5,9 32.5,1 36,5 39,-0.5 42,5 45.5,1 46.5,9" fill="#fbbf24" stroke="#92400e" stroke-width="1.6" stroke-linejoin="round"/>
+    <path class="race-spark" d="M8 10l1.5 4 4 1.5-4 1.5L8 21l-1.5-4-4-1.5 4-1.5z" fill="#f59e0b"/>
+    <path class="race-spark race-spark-2" d="M56 4l1.2 3.3 3.3 1.2-3.3 1.2L56 13l-1.2-3.3-3.3-1.2 3.3-1.2z" fill="#f59e0b"/>
+    <path class="race-spark race-spark-3" d="M57 40l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="#fbbf24"/>
+  <% end %>
+</svg>

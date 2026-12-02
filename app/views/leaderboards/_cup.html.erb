@@ -1,0 +1,21 @@
+<%# A cup — what ten gold medals make (LeaderboardAwards). Drawn grey and
+    outlined while it is still to be won.
+    locals: size (width), won (default true), label (optional) %>
+<% won = local_assigns.fetch(:won, true) %>
+<svg viewBox="0 0 100 110" width="<%= size %>" height="<%= (size * 1.1).round %>" class="shrink-0"
+     <% if local_assigns[:label] %>role="img" aria-label="<%= label %>"<% else %>aria-hidden="true"<% end %>>
+  <% if won %>
+    <path d="M28 14H16a12 12 0 0 0 14 20M72 14h12a12 12 0 0 1-14 20" fill="none" stroke="#b45309" stroke-width="5" stroke-linecap="round"/>
+    <path d="M27 6h46v24a23 23 0 0 1-46 0z" fill="#fbbf24" stroke="#b45309" stroke-width="3"/>
+    <path d="M50 16l3.5 8 8.5.5-6.5 5.5 2 8.5-7.5-4.5-7.5 4.5 2-8.5-6.5-5.5 8.5-.5z" fill="#fffbeb"/>
+    <rect x="44" y="53" width="12" height="18" fill="#d97706"/>
+    <rect x="31" y="71" width="38" height="9" rx="3" fill="#b45309"/>
+    <rect x="23" y="80" width="54" height="16" rx="4" fill="#92400e"/>
+  <% else %>
+    <g fill="none" stroke="#9a9ab0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M28 14H16a12 12 0 0 0 14 20M72 14h12a12 12 0 0 1-14 20"/>
+      <path d="M27 6h46v24a23 23 0 0 1-46 0z"/>
+      <path d="M50 53v18M31 75h38M23 88h54"/>
+    </g>
+  <% end %>
+</svg>

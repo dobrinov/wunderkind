@@ -1,0 +1,52 @@
+<%# „Днес“ asking a student who is not on the weekly board in
+    (Leaderboards.invitation). Most weeks it is the race: the first three and
+    a faint dashed lane for the student, at the place this week's XP would
+    already give them — the points count from the moment they join. On a
+    Monday it is last week's podium instead, which shows even after
+    „Не сега“: the medals are what there is to want.
+    locals: kind (:race or :podium), entries (standings, or last week's medals),
+            would_be (a place, or nil with no XP yet) %>
+<section class="card flex flex-col gap-3.5 p-5" aria-labelledby="board-invite-title">
+  <% if kind == :race %>
+    <% race = Leaderboards::Race.new(entries, viewer: current_user) %>
+    <% my_xp = XpEvent.where(user: current_user, created_at: Leaderboards.week_start..).sum(:amount) %>
+    <div class="flex flex-col gap-0.5">
+      <h2 id="board-invite-title" class="text-xl font-black"><%= t("leaderboard_page.title") %></h2>
+      <p class="text-sm font-bold text-ink-600"><%= t("leaderboard_page.invite.lead", count: entries.size) %></p>
+    </div>
+    <ol class="flex flex-col gap-1" aria-hidden="true">
+      <% entries.first(3).map { |entry| [ entry.user.leaderboard_display_name, entry.xp, entry.rank == 1 ? :leader : :other, runner_tint(entry.user) ] }.
+           push([ t("leaderboard_page.invite.you"), my_xp, :ghost, nil ]).each do |name, xp, kind, tint| %>
+        <li class="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-2">
+          <span class="truncate text-meta font-extrabold <%= kind == :ghost ? "text-primary-700" : "text-ink-900" %>"><%= name %></span>
+          <span class="relative h-10 overflow-hidden rounded-[10px] <%= kind == :ghost ? "border-2 border-dashed border-primary-300 bg-primary-25" : "bg-ink-100" %>">
+            <span class="race-finish absolute inset-y-0 right-0 w-2.5"></span>
+            <span class="absolute bottom-0.5 <%= kind == :leader ? "race-runner-lead" : kind == :ghost ? "race-ghost" : "" %>" style="left: <%= race_at(race.position(xp), 32) %>; width: 32px; height: 32px">
+              <%= render "leaderboards/runner", kind: kind, tint: tint, size: 32 %>
+            </span>
+          </span>
+        </li>
+      <% end %>
+    </ol>
+    <p class="rounded-[12px] bg-primary-50 px-3 py-2.5 text-ui font-extrabold text-primary-900">
+      <%= would_be ? t("leaderboard_page.invite.would_be", rank: would_be, count: entries.size + 1) : t("leaderboard_page.invite.no_xp") %>
+    </p>
+    <%= link_to t("leaderboard_page.invite.join"), new_leaderboard_join_path, class: "button button-primary button-large" %>
+    <%= button_to t("leaderboard_page.invite.later"), later_leaderboard_join_path, class: "link-cta self-center text-sm text-ink-500", form_class: "flex justify-center" %>
+  <% else %>
+    <div class="flex items-end justify-center gap-2.5" aria-hidden="true">
+      <% entries.sort_by { |medal| [ 2, 1, 3 ].index(medal.tier) }.each do |medal| %>
+        <div class="flex w-24 flex-col items-center gap-1">
+          <%= render "leaderboards/medal", tier: medal.tier, size: 40 %>
+          <span class="max-w-full truncate text-meta font-black"><%= medal.user.leaderboard_display_name %></span>
+          <span class="w-full rounded-t-[8px] <%= { 1 => "h-12 bg-reward-400", 2 => "h-8 bg-ink-200", 3 => "h-6 bg-[#e8b77a]" }[medal.tier] %>"></span>
+        </div>
+      <% end %>
+    </div>
+    <div class="flex flex-col gap-0.5">
+      <h2 id="board-invite-title" class="text-lg font-black"><%= t("leaderboard_page.invite.podium_title", number: entries.first.period_start.cweek) %></h2>
+      <p class="text-sm font-bold text-ink-600"><%= t("leaderboard_page.invite.podium_sub") %></p>
+    </div>
+    <%= link_to t("leaderboard_page.invite.join_week"), new_leaderboard_join_path, class: "button button-primary button-large" %>
+  <% end %>
+</section>
