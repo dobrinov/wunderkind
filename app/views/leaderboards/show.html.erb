@@ -5,8 +5,12 @@
     runner to beat and the student; under it the call to catch that runner,
     the gold medals towards a cup and how the student is shown. A student who
     is not on the board sees the race and an invitation in, with the place
-    their XP would already give them. The whole table is one tap away. %>
-<div class="flex w-full max-w-3xl flex-col gap-5" data-trace-mask>
+    their XP would already give them. The whole table is one tap away.
+
+    The race takes the page's full width — a track is read by its length —
+    and on a wide screen the student's own column (the target, the medals,
+    the name) stands beside the friends' leagues instead of above them. %>
+<div class="flex w-full flex-col gap-5" data-trace-mask>
   <% if current_user.student? %>
     <%= render "challenges/tabs", active: :leaderboard %>
   <% else %>
@@ -15,45 +19,53 @@
 
   <%= render "race", race: @race, change: @change %>
 
-  <% if current_user.student? %>
-    <% if current_user.on_leaderboard? %>
-      <% if @race.me && @race.target %>
-        <%= render "target", race: @race, answers_needed: @answers_needed %>
-      <% elsif @race.me.nil? %>
-        <p class="card-quiet text-sm font-bold text-ink-600"><%= t("leaderboard_page.no_points") %></p>
+  <div class="grid items-start gap-5 lg:grid-cols-2">
+    <div class="flex min-w-0 flex-col gap-5">
+      <% if current_user.student? %>
+        <% if current_user.on_leaderboard? %>
+          <% if @race.me && @race.target %>
+            <%= render "target", race: @race, answers_needed: @answers_needed %>
+          <% elsif @race.me.nil? %>
+            <p class="card-quiet text-sm font-bold text-ink-600"><%= t("leaderboard_page.no_points") %></p>
+          <% end %>
+          <%= render "golds", golds: @loose_golds %>
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-[14px] bg-white px-4 py-1 text-sm font-bold text-ink-600 ring-1 ring-ink-100">
+            <span class="py-2"><%= t("leaderboard_page.shown_as_html", name: current_user.leaderboard_display_name) %></span>
+            <%= link_to t("leaderboard_page.change_name"), new_leaderboard_join_path, class: "link-cta" %>
+          </div>
+        <% else %>
+          <div class="flex flex-wrap items-center gap-4 rounded-[20px] bg-primary-50 p-5 ring-1 ring-primary-100">
+            <span class="grid size-14 shrink-0 place-items-center rounded-full border-2 border-dashed border-primary-300 bg-white">
+              <span class="race-ghost"><%= render "leaderboards/runner", kind: :ghost, tint: nil, size: 44 %></span>
+            </span>
+            <div class="flex min-w-0 flex-[999_1_16rem] flex-col gap-0.5">
+              <h3 class="text-lg font-black text-primary-900"><%= t("leaderboard_page.invite.title") %></h3>
+              <p class="text-sm font-bold text-primary-900">
+                <%= @would_be ? t("leaderboard_page.invite.would_be", rank: @would_be, count: @race.standings.size + 1) : t("leaderboard_page.invite.no_xp") %>
+              </p>
+            </div>
+            <%= link_to t("leaderboard_page.invite.join"), new_leaderboard_join_path, class: "button button-primary flex-[1_1_12rem]" %>
+          </div>
+        <% end %>
       <% end %>
-      <%= render "golds", golds: @loose_golds %>
-      <div class="flex flex-wrap items-center justify-between gap-2 rounded-[14px] bg-white px-4 py-1 text-sm font-bold text-ink-600 ring-1 ring-ink-100">
-        <span class="py-2"><%= t("leaderboard_page.shown_as_html", name: current_user.leaderboard_display_name) %></span>
-        <%= link_to t("leaderboard_page.change_name"), new_leaderboard_join_path, class: "link-cta" %>
-      </div>
-    <% else %>
-      <div class="flex flex-wrap items-center gap-4 rounded-[20px] bg-primary-50 p-5 ring-1 ring-primary-100">
-        <span class="grid size-14 shrink-0 place-items-center rounded-full border-2 border-dashed border-primary-300 bg-white">
-          <span class="race-ghost"><%= render "leaderboards/runner", kind: :ghost, tint: nil, size: 44 %></span>
-        </span>
-        <div class="flex min-w-0 flex-[999_1_16rem] flex-col gap-0.5">
-          <h3 class="text-lg font-black text-primary-900"><%= t("leaderboard_page.invite.title") %></h3>
-          <p class="text-sm font-bold text-primary-900">
-            <%= @would_be ? t("leaderboard_page.invite.would_be", rank: @would_be, count: @race.standings.size + 1) : t("leaderboard_page.invite.no_xp") %>
-          </p>
-        </div>
-        <%= link_to t("leaderboard_page.invite.join"), new_leaderboard_join_path, class: "button button-primary flex-[1_1_12rem]" %>
+
+      <% if @list %>
+        <section class="duel-list overflow-hidden">
+          <ol>
+            <% @list.each do |entry| %>
+              <%= render "row", rank: entry.rank, name: entry.user.leaderboard_display_name, xp: entry.xp, me: entry.user == current_user %>
+            <% end %>
+          </ol>
+        </section>
+      <% elsif @standings.size > Leaderboards::Race::TOP %>
+        <%= link_to t("leaderboard_page.see_all"), leaderboard_path(all: 1), class: "link-cta self-center" %>
+      <% end %>
+    </div>
+
+    <% if @leagues %>
+      <div class="min-w-0 lg:[&>section>h2]:mt-0">
+        <%= render "leagues/section", leagues: @leagues, places: @places, standings: @league_standings %>
       </div>
     <% end %>
-  <% end %>
-
-  <% if @list %>
-    <section class="duel-list overflow-hidden">
-      <ol>
-        <% @list.each do |entry| %>
-          <%= render "row", rank: entry.rank, name: entry.user.leaderboard_display_name, xp: entry.xp, me: entry.user == current_user %>
-        <% end %>
-      </ol>
-    </section>
-  <% elsif @standings.size > Leaderboards::Race::TOP %>
-    <%= link_to t("leaderboard_page.see_all"), leaderboard_path(all: 1), class: "link-cta self-center" %>
-  <% end %>
-
-  <%= render "leagues/section", leagues: @leagues, places: @places, standings: @league_standings if @leagues %>
+  </div>
 </div>
