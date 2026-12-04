@@ -18,6 +18,9 @@ export default class extends Controller {
     this.active = null
   }
 
+  // The box a key types into: the one last focused — or last touched, since
+  // a box that raises no keyboard is the box the finger chose even before
+  // the browser has moved the focus to it.
   track(event) {
     if (this.isBox(event.target)) this.active = event.target
   }
@@ -32,6 +35,11 @@ export default class extends Controller {
 
   tap(event) {
     event.preventDefault()
+    // One press per touch: a touch delivered twice (seen under automation in
+    // the iOS Simulator) carries the same identifier, a second tap a new one.
+    const touch = event.changedTouches?.[0]?.identifier
+    if (touch !== undefined && touch === this.lastTouch) return
+    this.lastTouch = touch
     event.currentTarget.click()
   }
 

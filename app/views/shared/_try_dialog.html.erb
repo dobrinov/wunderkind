@@ -1,0 +1,31 @@
+<%# A problem to try, in a modal: a button, and a <dialog> holding a lazy
+    turbo-frame that loads `src` when the dialog first opens. Lazy, so it is
+    fetched only when wanted, and so a widget is laid out once it is visible:
+    one drawn inside a closed dialog measures nothing.
+    Used by a ticket (the admin preview, overseer/tickets/_preview_dialog) and
+    by the reporter's own thread (reports/show).
+    locals: src, frame, title, label, subtitle (optional), button_class (optional) %>
+<% title_id = "#{frame}-title" %>
+<div data-controller="dialog" class="contents">
+  <button type="button" class="button <%= local_assigns[:button_class] || "button-secondary" %>" data-action="dialog#open">
+    <%= render "shared/icon", name: :eye, size: 18 %><%= label %>
+  </button>
+  <dialog class="question-dialog" data-dialog-target="dialog" data-action="click->dialog#backdrop" aria-labelledby="<%= title_id %>">
+    <header class="question-dialog-head">
+      <h2 id="<%= title_id %>" class="min-w-0 flex-1 text-lg font-black">
+        <%= title %>
+        <% if local_assigns[:subtitle] %><span class="text-meta font-bold text-muted"><%= subtitle %></span><% end %>
+      </h2>
+      <button type="button" class="button button-quiet px-2.5" data-action="dialog#close" aria-label="<%= t("preview.close") %>">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="size-5" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </header>
+    <div class="question-dialog-body">
+      <%= turbo_frame_tag frame, src: src, loading: :lazy, target: "_top" do %>
+        <p class="py-10 text-center text-meta font-semibold text-muted">…</p>
+      <% end %>
+    </div>
+  </dialog>
+</div>

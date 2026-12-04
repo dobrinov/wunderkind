@@ -32,12 +32,21 @@ module Overseer
     # A comment. On a new ticket it starts the discussion (in progress); on a
     # suggestion it is „asking the author".
     def comment
-      if params[:body].blank? && corrected_question.nil?
+      files = Array(params[:files]).compact_blank
+      if params[:body].blank? && corrected_question.nil? && files.empty?
         return back_to_report(alert: t("overseer.reports.reply_empty"))
       end
 
-      targets.each { |report| report.team_reply!(by: current_user, body: params[:body], corrected_question: corrected_question) }
+      # The uploads go to the first report; the others on the question get the
+      # same blobs rather than a second copy of each file.
+      blobs = nil
+      targets.each do |report|
+        message = report.team_reply!(by: current_user, body: params[:body], corrected_question: corrected_question, files: blobs || files)
+        blobs ||= message.files.blobs.to_a
+      end
       back_to_report(notice: t("overseer.reports.replied"))
+    rescue ActiveRecord::RecordInvalid => error
+      back_to_report(alert: error.record.errors.full_messages.to_sentence)
     end
 
     # The status choice. Fixed needs the version of the question that is

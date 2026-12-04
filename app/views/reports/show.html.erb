@@ -19,6 +19,16 @@
 
   <%= render "reports/question_section", report: report, editable: true %>
 
+  <%# The problem again, on its controls, to see whether what went wrong
+      still does: what was sent is said back, nothing is checked or kept. %>
+  <% if report.report? %>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <%= render "shared/try_dialog", src: report_try_path(report), frame: "report_try",
+                                      title: t("report_try.title"), label: t("report_try.open") %>
+      <span class="text-meta font-semibold text-muted"><%= t("report_try.hint") %></span>
+    </div>
+  <% end %>
+
   <section class="flex flex-col gap-3" aria-label="<%= t("report_thread.conversation") %>">
     <ul class="flex flex-col gap-2.5">
       <%# What they said when they filed it opens the thread. %>

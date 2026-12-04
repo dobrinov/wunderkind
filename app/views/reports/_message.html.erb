@@ -5,7 +5,7 @@
     the student's and a parent's are not.
     locals: message, viewer (:student, :family or :team) %>
 <li class="flex <%= report_message_mine?(message, viewer) ? "justify-end" : "justify-start" %>">
-  <div class="<%= message.corrected_question_id ? "w-full sm:max-w-[85%]" : "max-w-[85%]" %> rounded-[14px] px-4 py-2.5 <%= message.from_team? ? "bg-primary-50" : (message.from_family? ? "bg-reward-50" : "bg-ink-100") %>">
+  <div class="<%= message.corrected_question_id || message.files.attached? ? "w-full sm:max-w-[85%]" : "max-w-[85%]" %> rounded-[14px] px-4 py-2.5 <%= message.from_team? ? "bg-primary-50" : (message.from_family? ? "bg-reward-50" : "bg-ink-100") %>">
     <div class="text-caption font-extrabold <%= message.from_team? ? "text-primary-700" : "text-ink-600" %>">
       <%= report_message_author(message, viewer) %> · <%= l message.created_at, format: :short %>
     </div>
@@ -14,6 +14,21 @@
     <% end %>
     <% if message.body.present? %>
       <p class="mt-1 text-ui text-ink-800 whitespace-pre-line"><%= message.body %></p>
+    <% end %>
+    <% if message.files.attached? %>
+      <div class="mt-2 flex flex-col gap-2">
+        <% message.files.each do |file| %>
+          <% if file.video? %>
+            <%= video_tag rails_blob_path(file, disposition: "inline"), controls: true, playsinline: true, preload: "metadata",
+                          class: "max-h-[28rem] w-full rounded-[12px] bg-ink-900" %>
+          <% else %>
+            <%= link_to rails_blob_path(file, disposition: "inline"), target: "_blank", rel: "noopener", data: { turbo: false } do %>
+              <%= image_tag rails_blob_path(file, disposition: "inline"), alt: file.filename.to_s, loading: "lazy",
+                            class: "max-h-[28rem] w-auto max-w-full rounded-[12px] ring-1 ring-ink-200" %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
     <% end %>
     <%# The corrected version is drawn here, in the message that names it, so
         nobody has to follow a link to see what the team means. %>

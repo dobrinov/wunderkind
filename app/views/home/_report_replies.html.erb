@@ -27,6 +27,8 @@
             <% end %>
             <% if last.body.present? %>
               <span class="mt-1 block text-ui text-ink-700"><%= last.body.truncate(160) %></span>
+            <% elsif last.files.attached? %>
+              <span class="mt-1 block text-ui text-ink-700"><%= t("report_thread.files_only", count: last.files.size) %></span>
             <% end %>
             <% if report.in_progress? %>
               <span class="mt-1 block text-caption font-extrabold text-primary-700"><%= t(report.suggestion? ? "report_replies.answer_us_suggestion" : "report_replies.answer_us") %></span>

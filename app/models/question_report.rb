@@ -95,7 +95,8 @@ class QuestionReport < ApplicationRecord
   # A new report, or one reopened this way, is emailed to the student's
   # parents — the child's report is something the family can follow and add
   # to. Rewriting a report still in play is not news, and sends nothing.
-  def self.file!(question:, user:, reason:, note: nil)
+  # `device` is DeviceReport.capture's hash: what the reporter was using.
+  def self.file!(question:, user:, reason:, note: nil, device: nil)
     note = note.to_s.strip.presence&.truncate(NOTE_LIMIT)
     report = find_or_initialize_by(question: question, user: user)
     # The suggester reporting their own problem (from a duel, say) already
@@ -109,7 +110,7 @@ class QuestionReport < ApplicationRecord
 
     transaction do
       reopening = report.persisted? && report.closed?
-      report.update!(reason: reason, note: note, snapshot: snapshot_of(question), archived_at: nil,
+      report.update!(reason: reason, note: note, snapshot: snapshot_of(question), archived_at: nil, device: device || report.device,
                      **(reopening ? { status: :open, resolved_at: nil, resolver: nil } : {}))
       report.messages.create!(author: user, side: :reporter, kind: :reopened, body: note) if reopening
     end
@@ -174,10 +175,14 @@ class QuestionReport < ApplicationRecord
 
   # A word to the student. Starts or continues the discussion; on a closed
   # report it stays closed — the team reopening it would be a different act.
-  def team_reply!(by:, body:, corrected_question: nil)
+  # `files` are uploads or blobs (the same blobs go to every report a reply is
+  # applied to). Returns the message.
+  def team_reply!(by:, body:, corrected_question: nil, files: [])
     transaction do
-      messages.create!(author: by, kind: :comment, body: self.class.clean(body), corrected_question: corrected_question)
+      message = messages.create!(author: by, kind: :comment, body: self.class.clean(body), corrected_question: corrected_question,
+                                 files: Array(files).compact_blank)
       update!(status: open? ? :in_progress : status, archived_at: nil)
+      message
     end
   end
 

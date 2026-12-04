@@ -12,7 +12,7 @@
     <header class="flex flex-wrap items-center gap-3">
       <%= render "overseer/tickets/tag", report: report %>
       <h2 class="min-w-0 flex-[1_1_16rem] text-xl font-black"><%= question.body_text.truncate(90) %></h2>
-      <%= render "overseer/tickets/preview_dialog", question: report.current_question %>
+      <%= render "overseer/tickets/preview_dialog", question: report.current_question, return_to: return_to %>
       <%= link_to t("overseer.inbox.open_ticket", id: report.id), overseer_question_report_path(report),
                   class: "button button-quiet", data: { turbo_frame: "_top" } %>
     </header>

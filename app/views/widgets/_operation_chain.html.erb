@@ -1,6 +1,6 @@
 <div
   data-controller="widget-operation-chain cell-pad"
-  data-action="focusin->cell-pad#track"
+  data-action="focusin->cell-pad#track pointerdown->cell-pad#track"
   data-widget-operation-chain-example-value="<%= (widget_params['example'] || {}).to_json %>"
   data-widget-operation-chain-chains-value="<%= Array(widget_params['chains']).to_json %>"
   data-widget-operation-chain-labels-value="<%= { example: t("widgets.operation_chain_example"), label: t("widgets.operation_chain_cell"),

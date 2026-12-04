@@ -9,7 +9,7 @@
     locals: report, active_related (the other active reports on the
             question), return_to, own_child %>
 <% decidable = report.decidable? %>
-<%= form_with url: comment_overseer_question_report_path(report), method: :post,
+<%= form_with url: comment_overseer_question_report_path(report), method: :post, multipart: true,
               class: "flex flex-col gap-3", data: { turbo_frame: "_top" } do %>
   <%= hidden_field_tag :return_to, return_to, id: nil if return_to %>
   <div class="flex flex-wrap items-center gap-2">
@@ -24,6 +24,15 @@
   <%= text_area_tag :body, nil, id: "composer_body_#{report.id}", rows: 3, maxlength: QuestionReport::MESSAGE_LIMIT,
                     placeholder: t(report.suggestion? ? "overseer.inbox.placeholder_suggestion" : "overseer.reports.comment_placeholder"),
                     data: { review_keys_target: "ask" } %>
+
+  <%# A GIF or a short recording says „I tried it and it works" better than
+      words; drawn inside the message for the child and their parent. %>
+  <div class="field">
+    <%= label_tag "composer_files_#{report.id}", t("overseer.reports.attach_files"), class: "text-sm font-bold text-ink-700" %>
+    <%= file_field_tag "files[]", id: "composer_files_#{report.id}", multiple: true,
+                       accept: QuestionReportMessage::FILE_TYPES.join(","), class: "text-sm" %>
+    <p class="field-hint"><%= t("overseer.reports.attach_files_hint", count: QuestionReportMessage::FILE_LIMIT) %></p>
+  </div>
 
   <% if report.report? %>
     <details>

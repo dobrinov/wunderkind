@@ -34,6 +34,24 @@ describe "Question preview", type: :request do
     response.body.should_not include("<html")
   end
 
+  it "plays the problem on the real practice screen, answerable only as a try" do
+    question = create(:question, :interactive)
+
+    sign_in admin
+    get "/overseer/questions/#{question.id}/play"
+
+    response.should have_http_status(:ok)
+    response.body.should include("practice-shell")
+    response.body.should include('<turbo-frame id="question_play"')
+    response.body.scan(/<form[^>]*action="([^"]+)"/).flatten.should eq([ "/overseer/questions/#{question.id}/try" ])
+
+    post "/overseer/questions/#{question.id}/try", params: { view: "play", state: { value: 7 }.to_json },
+                                                    headers: { "Accept" => "text/vnd.turbo-stream.html" }
+    response.body.should include('target="question_play"')
+    response.body.should include("practice-feedback")
+    response.body.should include(I18n.t("preview.try_correct"))
+  end
+
   describe "trying an answer" do
     let(:stream) { { "Accept" => "text/vnd.turbo-stream.html" } }
 

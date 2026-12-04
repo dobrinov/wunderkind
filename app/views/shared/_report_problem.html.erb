@@ -34,6 +34,8 @@
 
       <%= form_with url: url, method: :post, data: { turbo: false }, class: "report-panel" do %>
         <%= hidden_field_tag :return_to, request.fullpath %>
+        <%# What the device is, for the team: filled in by the page. %>
+        <%= hidden_field_tag :device, nil, id: nil, data: { controller: "device-info" } %>
         <% local_assigns.fetch(:hidden, {}).each do |name, value| %>
           <%= hidden_field_tag name, value %>
         <% end %>

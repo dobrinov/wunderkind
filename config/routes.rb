@@ -47,6 +47,9 @@ Rails.application.routes.draw do
       post :archive
       delete :archive, action: :unarchive
     end
+    # „Опитай задачата“: the reported problem to play with; nothing is
+    # graded for the child or stored.
+    resource :try, only: [ :show, :create ], controller: "report_tries"
   end
 
   resource :profile, only: [ :show, :update ] do
@@ -244,6 +247,8 @@ end
     resources :questions, except: [ :show, :destroy ] do
       member do
         get :preview
+        # The same problem on the real practice screen, full page.
+        get :play
         # An answer tried in the preview: graded, shown, never stored.
         post :try
         post :hide

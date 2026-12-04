@@ -1184,7 +1184,8 @@ CREATE TABLE public.question_reports (
     seen_at timestamp(6) without time zone,
     archived_at timestamp(6) without time zone,
     snapshot jsonb,
-    kind integer DEFAULT 0 NOT NULL
+    kind integer DEFAULT 0 NOT NULL,
+    device jsonb
 );
 
 
@@ -3643,6 +3644,7 @@ ALTER TABLE ONLY public.question_report_messages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261204100000'),
 ('20261202200000'),
 ('20261128150000'),
 ('20261128120000'),

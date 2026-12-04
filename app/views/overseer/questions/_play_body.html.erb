@@ -1,0 +1,44 @@
+<%# The card and, once tried, the verdict beside it, laid out as the
+    practice screen lays out a problem and its feedback (.practice-layout).
+    locals: question, result (a Grading::Result, :blank or nil) %>
+<% layout = result.is_a?(Grading::Result) ? "is-answered" : ("is-split" if split_prompt?(question)) %>
+<div class="practice-column <%= "is-wide" if layout %>">
+  <div class="practice-layout <%= layout %>">
+    <div class="practice-card">
+      <div class="practice-prompt" data-controller="read-aloud">
+        <div class="practice-meta">
+          <% if (topic = question.topics.first) %>
+            <span class="topic-pill"><%= topic.name %></span>
+          <% end %>
+          <%= render "shared/read_aloud_button" %>
+        </div>
+        <% if question.image %>
+          <div class="mb-6 flex justify-center overflow-hidden rounded-xl">
+            <%= image_tag question.image.file, alt: "" %>
+          </div>
+        <% end %>
+        <div data-read-aloud-target="text">
+          <%= question_body(question, large: question.image.nil? && question.body_text.size < 60) %>
+        </div>
+      </div>
+
+      <div class="practice-respond">
+        <% if result == :blank %>
+          <%= render "overseer/questions/try_result", question: question, result: result %>
+        <% end %>
+        <%= form_with url: try_overseer_question_path(question), method: :post,
+                      data: { controller: "answer-form", action: "keydown->answer-form#keydown:capture" } do %>
+          <%= hidden_field_tag :view, "play", id: nil %>
+          <%= render "answers/inputs", question: question, numeric_answer: question.numeric_answer? %>
+        <% end %>
+        <%= render "shared/scratchpad_button" %>
+      </div>
+    </div>
+
+    <% if result.is_a?(Grading::Result) %>
+      <div class="practice-feedback">
+        <%= render "overseer/questions/try_result", question: question, result: result %>
+      </div>
+    <% end %>
+  </div>
+</div>

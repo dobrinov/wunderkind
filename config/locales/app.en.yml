@@ -1,6 +1,8 @@
 en:
   activerecord:
     attributes:
+      question_report_message:
+        files: "The files"
       user:
         name: "Name"
         email: "Email"
@@ -31,6 +33,12 @@ en:
         prerequisite: "The prerequisite"
     errors:
       models:
+        question_report_message:
+          attributes:
+            files:
+              too_many: "can be at most %{count}"
+              file_type: "%{name} is not a picture, GIF or video"
+              file_size: "%{name} is larger than 20 MB"
         user:
           attributes:
             nickname:
@@ -344,7 +352,18 @@ en:
       comment: "Sent."
       confirmed: "Thank you! We closed the report."
       not_fixed: "Thank you! We'll take another look."
+  device_report:
+    installed: "installed app"
+  report_try:
+    open: "Try the problem again"
+    title: "Try the problem"
+    hint: "Check whether it all works now. Nothing is saved."
+    sent: "This is what you sent"
+    note: "Just a try: the answer is not checked and not saved anywhere."
   report_thread:
+    files_only:
+      one: "📎 We attached a file; see it in the conversation."
+      other: "📎 We attached %{count} files; see them in the conversation."
     statuses:
       open: "New"
       in_progress: "In progress"
@@ -1489,6 +1508,8 @@ en:
     clear: "Clear"
     no_results: "No questions match this filter."
   preview:
+    play: "Full screen"
+    play_badge: "Trial · №%{id} · nothing is saved"
     title: "Student's view"
     open: "👁 Preview"
     reviewer_only: "Reviewer only"
@@ -2425,6 +2446,8 @@ en:
       comment_placeholder: "What we fixed, what we're asking, what to try"
       comment_hint: "The student sees it on Today and in My reports and can answer. A new report moves to In progress."
       comment_submit: "Comment"
+      attach_files: "Attach files"
+      attach_files_hint: "A GIF, a picture or a short video, up to %{count} files of 20 MB. The child sees them in the message."
       attach_version: "Point to a corrected version"
       change_status: "Change status"
       resolved_version: "Corrected version of the question"
@@ -2499,6 +2522,7 @@ en:
       nothing_open: "Pick a ticket from the list."
       ticket: "Ticket"
       open_ticket: "Open #%{id}"
+      device: "Device"
       the_question: "The question"
       suggested_problem: "The suggested problem"
       writing_as: "You write as “The Wunderkind team”"

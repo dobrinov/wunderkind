@@ -1,0 +1,35 @@
+<%# A problem on the real practice screen — the same bare layout, card,
+    scratchpad, read-aloud and side-by-side layout a child gets — so it can
+    be opened on a phone, an iPad or in another browser and checked as it
+    really is, rather than inside the admin's dialog. Answering it goes to
+    #try: graded, shown, stored nowhere. %>
+<% content_for :bare, true %>
+<% close_path = internal_path(params[:close_path], edit_overseer_question_path(@question)) %>
+
+<div class="practice-shell" data-controller="scratchpad" data-scratchpad-key-value="scratchpad-play-<%= @question.id %>"
+     data-scratchpad-suggested-value="<%= scratchpad_suggested?(@question) %>">
+  <div class="practice-header">
+    <div class="header-row">
+      <%= link_to close_path, class: "grid size-11 shrink-0 place-items-center rounded-[10px] text-ink-500 hover:bg-ink-100", title: t("practice.close") do %>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="size-4" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+        <span class="sr-only"><%= t("practice.close") %></span>
+      <% end %>
+      <button type="button" class="scratchpad-toggle" data-scratchpad-target="toggle" data-action="scratchpad#toggle"
+              aria-expanded="false" aria-label="<%= t("scratchpad.title") %>">
+        <%= render "shared/icon", name: :practice, size: 20 %>
+        <span class="max-sm:sr-only"><%= t("scratchpad.title") %></span>
+      </button>
+      <%= render "shared/sound_toggle" %>
+      <span class="ml-auto rounded-full bg-amber-100 px-3 py-1 text-caption font-extrabold text-amber-900">
+        <%= t("preview.play_badge", id: @question.id) %>
+      </span>
+    </div>
+  </div>
+  <%= render "shared/scratchpad" %>
+
+  <%= turbo_frame_tag "question_play", target: "_top" do %>
+    <%= render "overseer/questions/play_body", question: @question, result: nil %>
+  <% end %>
+</div>

@@ -12,6 +12,9 @@
 <% if @message.body.present? %>
   <p style="margin:0 0 16px;white-space:pre-line;"><%= @message.body %></p>
 <% end %>
+<% if @message.files.attached? %>
+  <p style="margin:0 0 16px;<%= grey %>"><%= t("report_thread.files_only", count: @message.files.size) %></p>
+<% end %>
 
 <%= email_button t("mailers.report_activity.button"), @thread_url %>
 

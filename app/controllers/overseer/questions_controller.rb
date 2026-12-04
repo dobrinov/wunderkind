@@ -37,6 +37,13 @@ module Overseer
       render layout: turbo_frame_request? ? false : "modal"
     end
 
+    # The problem on the real practice screen (play.html.erb), to open on a
+    # device and check as a child meets it.
+    def play
+      @question = Question.includes(:possible_answers, :topics).find(params[:id])
+      render layout: "modal"
+    end
+
     # An answer tried in the preview, graded by the real Grading and answered
     # with the verdict in place of the preview's frame. Nothing is written:
     # Grading is a pure function of the question and the response, and
@@ -46,8 +53,13 @@ module Overseer
       raw = params.permit(:value, :state, selected_ids: [])
       result = Grading.blank_response?(question: question, raw: raw) ? :blank : Grading.grade(question: question, raw: raw)
 
-      render turbo_stream: turbo_stream.update("question_preview", partial: "overseer/questions/student_preview",
-                                                                   locals: { question: question, hint: question.hint, result: result })
+      if params[:view] == "play"
+        render turbo_stream: turbo_stream.update("question_play", partial: "overseer/questions/play_body",
+                                                                  locals: { question: question, result: result })
+      else
+        render turbo_stream: turbo_stream.update("question_preview", partial: "overseer/questions/student_preview",
+                                                                     locals: { question: question, hint: question.hint, result: result })
+      end
     end
 
     def new

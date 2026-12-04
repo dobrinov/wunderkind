@@ -1,6 +1,8 @@
 bg:
   activerecord:
     attributes:
+      question_report_message:
+        files: "Файловете"
       user:
         name: "Име"
         email: "Имейл"
@@ -31,6 +33,12 @@ bg:
         prerequisite: "Предпоставката"
     errors:
       models:
+        question_report_message:
+          attributes:
+            files:
+              too_many: "могат да са най-много %{count}"
+              file_type: "%{name} не е картинка, GIF или видео"
+              file_size: "%{name} е по-голям от 20 MB"
         user:
           attributes:
             nickname:
@@ -344,7 +352,18 @@ bg:
       comment: "Изпратено."
       confirmed: "Благодарим! Затворихме сигнала."
       not_fixed: "Благодарим! Ще погледнем пак."
+  device_report:
+    installed: "приложение"
+  report_try:
+    open: "Опитай задачата отново"
+    title: "Опитай задачата"
+    hint: "Провери дали сега всичко работи. Нищо не се записва."
+    sent: "Ето какво изпрати"
+    note: "Това е само проба: отговорът не се проверява и не се записва никъде."
   report_thread:
+    files_only:
+      one: "📎 Прикачихме файл, виж го в разговора."
+      other: "📎 Прикачихме %{count} файла, виж ги в разговора."
     statuses:
       open: "Нов"
       in_progress: "В процес"
@@ -1489,6 +1508,8 @@ bg:
     clear: "Изчисти"
     no_results: "Няма задачи по този филтър."
   preview:
+    play: "На цял екран"
+    play_badge: "Проба · №%{id} · нищо не се записва"
     title: "Преглед както го вижда ученик"
     open: "👁 Преглед"
     reviewer_only: "Само за преглед"
@@ -2425,6 +2446,8 @@ bg:
       comment_placeholder: "Какво поправихме, какво питаме, какво да опита"
       comment_hint: "Ученикът го вижда на „Днес“ и в „Моите сигнали“ и може да отговори. Нов сигнал минава в „В процес“."
       comment_submit: "Коментирай"
+      attach_files: "Прикачи файлове"
+      attach_files_hint: "GIF, картинка или кратко видео, до %{count} файла по 20 MB. Детето ги вижда в съобщението."
       attach_version: "Посочи поправена версия"
       change_status: "Промени статуса"
       resolved_version: "Поправена версия на задачата"
@@ -2499,6 +2522,7 @@ bg:
       nothing_open: "Избери тикет от списъка."
       ticket: "Тикет"
       open_ticket: "Отвори #%{id}"
+      device: "Устройство"
       the_question: "Задачата"
       suggested_problem: "Предложената задача"
       writing_as: "Пишеш като „Екипът на Wunderkind“"

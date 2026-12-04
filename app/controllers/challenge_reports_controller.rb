@@ -18,7 +18,8 @@ class ChallengeReportsController < AuthenticatedController
         question: challenge_question.question,
         user: current_user,
         reason: reason,
-        note: params[:note]
+        note: params[:note],
+        device: DeviceReport.capture(request, params[:device])
       )
       track :problem_reported, reason: reason, from: "duel"
       redirect_back_to_match challenge, notice: t("reports.thanks")

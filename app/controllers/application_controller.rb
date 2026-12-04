@@ -98,11 +98,14 @@ class ApplicationController < ActionController::Base
   # impersonation along with everything else), switching child profile (which
   # is part of the parent's view being looked at), and the stop button itself.
   SESSION_ONLY_CONTROLLERS = %w[impersonations sessions child_sessions].freeze
+  # A POST that writes nowhere at all: trying a reported problem's controls
+  # (ReportTriesController), which an admin viewing the child wants to do.
+  WRITES_NOTHING_CONTROLLERS = %w[report_tries].freeze
 
   def refuse_writes_while_impersonating
     return unless impersonating?
     return if request.get? || request.head?
-    return if controller_name.in?(SESSION_ONLY_CONTROLLERS)
+    return if controller_name.in?(SESSION_ONLY_CONTROLLERS) || controller_name.in?(WRITES_NOTHING_CONTROLLERS)
 
     # Not flash.now: the answer form posts by fetch and reloads when the post
     # is refused, so the message has to survive to the request after this one.

@@ -10,6 +10,9 @@
 <% if @message.body.present? %>
 <%= @message.body %>
 
+<% end %><% if @message.files.attached? %>
+<%= t("report_thread.files_only", count: @message.files.size) %>
+
 <% end %>
 <%= t("mailers.report_activity.button") %>: <%= @thread_url %>
 <% content_for :footer do %>

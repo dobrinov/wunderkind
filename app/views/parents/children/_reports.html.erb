@@ -17,7 +17,7 @@
         <% if last %>
           <span class="list-row-sub">
             <%= report_message_author(last, :family) %>:
-            <%= last.body.presence&.truncate(80) || report_event_label(last) %>
+            <%= last.body.presence&.truncate(80) || (t("report_thread.files_only", count: last.files.size) if last.kind_comment? && last.files.attached?) || report_event_label(last) %>
           </span>
         <% end %>
       </span>

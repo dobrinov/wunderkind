@@ -12,7 +12,8 @@ class QuestionReportsController < AuthenticatedController
         question: assignment_question.question,
         user: current_user,
         reason: reason,
-        note: params[:note]
+        note: params[:note],
+        device: DeviceReport.capture(request, params[:device])
       )
       track :problem_reported, reason: reason, from: "practice"
       redirect_back_to_question assignment_question, notice: t("reports.thanks")

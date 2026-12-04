@@ -1,30 +1,9 @@
 <%# The reported question in a modal, as a student meets it, with controls
-    that can be tried: the preview page loaded into a lazy frame. Lazy, so it
-    is fetched only when the dialog first opens — and so the widgets are
-    drawn once they are visible, since a widget laid out inside a closed
-    dialog measures nothing. Answering it stores nothing
-    (Overseer::QuestionsController#try).
-    locals: question %>
-<div data-controller="dialog" class="contents">
-  <button type="button" class="button button-secondary" data-action="dialog#open">
-    <%= render "shared/icon", name: :eye, size: 18 %><%= t("preview.open_dialog") %>
-  </button>
-  <dialog class="question-dialog" data-dialog-target="dialog" data-action="click->dialog#backdrop"
-          aria-labelledby="question-dialog-title-<%= question.id %>">
-    <header class="question-dialog-head">
-      <h2 id="question-dialog-title-<%= question.id %>" class="min-w-0 flex-1 text-lg font-black">
-        <%= t("preview.dialog_title") %> <span class="text-meta font-bold text-muted">№<%= question.id %></span>
-      </h2>
-      <button type="button" class="button button-quiet px-2.5" data-action="dialog#close" aria-label="<%= t("preview.close") %>">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="size-5" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-      </button>
-    </header>
-    <div class="question-dialog-body">
-      <%= turbo_frame_tag "question_preview", src: preview_overseer_question_path(question), loading: :lazy, target: "_top" do %>
-        <p class="py-10 text-center text-meta font-semibold text-muted">…</p>
-      <% end %>
-    </div>
-  </dialog>
-</div>
+    that can be tried and are graded without storing anything
+    (Overseer::QuestionsController#try) — and the same problem on the real
+    practice screen, full page, to open on a device.
+    locals: question, return_to (optional, where the full page's ✕ goes) %>
+<%= render "shared/try_dialog", src: preview_overseer_question_path(question), frame: "question_preview",
+                                title: t("preview.dialog_title"), subtitle: "№#{question.id}", label: t("preview.open_dialog") %>
+<%= link_to t("preview.play"), play_overseer_question_path(question, close_path: local_assigns[:return_to]),
+            class: "button button-quiet", data: { turbo_frame: "_top" } %>

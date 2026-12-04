@@ -14,6 +14,15 @@ class QuestionReportMessage < ApplicationRecord
   # this one (QuestionReport#current_question).
   belongs_to :corrected_question, class_name: "Question", optional: true
 
+  # What the team can show instead of describing it: a GIF or a short screen
+  # recording of the problem working, a picture. Drawn inside the message on
+  # every side of the thread.
+  has_many_attached :files
+
+  FILE_TYPES = %w[image/png image/jpeg image/gif image/webp video/mp4 video/webm video/quicktime].freeze
+  FILE_LIMIT = 4
+  FILE_SIZE = 20.megabytes
+
   # resolved and dismissed share their numbers with the report statuses, which
   # the migration that introduced threads relies on.
   enum :kind, {
@@ -22,7 +31,8 @@ class QuestionReportMessage < ApplicationRecord
   enum :side, { reporter: 0, team: 1, family: 2 }, prefix: :from, default: :team
 
   validates :body, length: { maximum: QuestionReport::MESSAGE_LIMIT }
-  validates :body, presence: true, if: -> { kind_comment? && corrected_question_id.nil? }
+  validates :body, presence: true, if: -> { kind_comment? && corrected_question_id.nil? && !files.attached? }
+  validate :acceptable_files
 
   after_create_commit :email_the_family, if: :from_team?
 
@@ -33,6 +43,16 @@ class QuestionReportMessage < ApplicationRecord
   end
 
   private
+
+  def acceptable_files
+    return unless files.attached?
+
+    errors.add(:files, :too_many, count: FILE_LIMIT) if files.size > FILE_LIMIT
+    files.each do |file|
+      errors.add(:files, :file_type, name: file.filename.to_s) unless FILE_TYPES.include?(file.content_type)
+      errors.add(:files, :file_size, name: file.filename.to_s) if file.byte_size > FILE_SIZE
+    end
+  end
 
   def email_the_family
     return unless Mailing.enabled?

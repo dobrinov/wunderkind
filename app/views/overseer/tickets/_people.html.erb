@@ -20,6 +20,11 @@
     <div class="text-meta font-semibold text-muted">
       <%= t("overseer.inbox.history", accepted: accepted, reports: history["report"].to_i) %>
     </div>
+    <% if (device = DeviceReport.new(report.device)).present? %>
+      <div class="text-meta font-semibold text-ink-700" title="<%= device.user_agent %>">
+        <%= t("overseer.inbox.device") %>: <%= device.summary %>
+      </div>
+    <% end %>
   </li>
   <% user.parents.each do |parent| %>
     <li>

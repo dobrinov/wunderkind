@@ -1,6 +1,6 @@
 <div
   data-controller="widget-grid-fill cell-pad"
-  data-action="focusin->cell-pad#track"
+  data-action="focusin->cell-pad#track pointerdown->cell-pad#track"
   data-widget-grid-fill-rows-value="<%= Array(widget_params['rows']).to_json %>"
   data-widget-grid-fill-column-headers-value="<%= Array(widget_params['column_headers']).to_json %>"
   data-widget-grid-fill-row-headers-value="<%= Array(widget_params['row_headers']).to_json %>"

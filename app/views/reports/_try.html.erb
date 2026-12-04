@@ -1,0 +1,35 @@
+<%# The reported problem on its real controls, inside „Опитай задачата“'s
+    dialog (ReportTriesController). After a submit, only what was sent is
+    said back — no verdict and no accepted answer, since this is a try of the
+    controls and not a problem being solved — and the controls are drawn
+    again for another go.
+    locals: report, question, sent (nil, :blank or the answer as worded) %>
+<div class="mx-auto flex w-full max-w-[660px] flex-col gap-4">
+  <div class="practice-card">
+    <% if question.image %>
+      <div class="mb-6 flex justify-center overflow-hidden rounded-xl">
+        <%= image_tag question.image.file, alt: "" %>
+      </div>
+    <% end %>
+
+    <%= question_body(question, large: question.image.nil? && question.body_text.size < 60) %>
+
+    <div class="mt-7">
+      <% if sent == :blank %>
+        <p class="mb-4 rounded-[14px] bg-amber-50 px-4 py-3 text-meta font-bold text-amber-900" role="alert">
+          <%= t(question.interactive? ? "answers.widget_unset" : "answers.blank") %>
+        </p>
+      <% elsif sent %>
+        <div class="mb-4 rounded-[14px] bg-primary-50 px-4 py-3 ring-1 ring-primary-100" role="status">
+          <div class="text-caption font-extrabold uppercase tracking-[.05em] text-primary-700"><%= t("report_try.sent") %></div>
+          <div class="mt-1 text-xl font-black text-ink-900"><%= math_value(sent.presence || "—") %></div>
+        </div>
+      <% end %>
+      <%= form_with url: report_try_path(report), method: :post,
+                    data: { controller: "answer-form", action: "keydown->answer-form#keydown:capture" } do %>
+        <%= render "answers/inputs", question: question, numeric_answer: question.numeric_answer? %>
+      <% end %>
+      <p class="mt-3 text-meta font-semibold text-muted"><%= t("report_try.note") %></p>
+    </div>
+  </div>
+</div>
