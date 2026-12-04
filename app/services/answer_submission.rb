@@ -6,7 +6,8 @@ module AnswerSubmission
   AlreadyAnswered = Class.new(StandardError)
   BlankResponse = Class.new(StandardError)
 
-  Outcome = Struct.new(:answer, :result, :xp_earned, :new_coins, :assignment_completed, :mastered_topics, keyword_init: true)
+  # steps_earned: what the answer and any bonus paid towards the Sprint (Steps).
+  Outcome = Struct.new(:answer, :result, :xp_earned, :steps_earned, :new_coins, :assignment_completed, :mastered_topics, keyword_init: true)
 
   RECENT_GAMES_WINDOW = 6.months
 
@@ -97,6 +98,7 @@ module AnswerSubmission
     new_coins = []
     mastered_topics = []
     assignment_completed = false
+    steps_earned = 0
 
     # The AlreadyAnswered check above reads before this writes, so two racing
     # requests (a double-click, a replayed form) can both get past it. The
@@ -122,7 +124,10 @@ module AnswerSubmission
         user.elo = new_user_elo
       end
 
-      Xp.award!(user, amount: xp_earned, reason: "answer", source: answer) if xp_earned.positive?
+      if xp_earned.positive?
+        Xp.award!(user, amount: xp_earned, reason: "answer", source: answer)
+        steps_earned += Steps.earn!(user, reason: "answer", xp: xp_earned, source: answer)
+      end
       mastered_topics.each do |topic|
         xp_earned += Xp.award!(user, amount: MASTERY_XP_BONUS, reason: "topic_mastered", source: topic)
       end
@@ -132,6 +137,7 @@ module AnswerSubmission
         assignment_completed = true
         if session_bonus_due?(user, assignment)
           xp_earned += Xp.award!(user, amount: Xp::SESSION_BONUS, reason: "session_completed", source: assignment)
+          steps_earned += Steps.earn!(user, reason: "session_completed", xp: Xp::SESSION_BONUS, source: assignment)
         end
       end
 
@@ -144,6 +150,7 @@ module AnswerSubmission
       answer: answer,
       result: result,
       xp_earned: xp_earned,
+      steps_earned: steps_earned,
       new_coins: new_coins,
       assignment_completed: assignment_completed,
       mastered_topics: mastered_topics
@@ -174,6 +181,7 @@ module AnswerSubmission
     )
 
     xp_earned = 0
+    steps_earned = 0
     new_coins = []
     assignment_completed = false
 
@@ -199,6 +207,7 @@ module AnswerSubmission
         # until at least one question was really attempted.
         if assignment.user_answers.attempted.exists?
           xp_earned += Xp.award!(user, amount: Xp::SESSION_BONUS, reason: "session_completed", source: assignment)
+          steps_earned += Steps.earn!(user, reason: "session_completed", xp: Xp::SESSION_BONUS, source: assignment)
           user.save!
           new_coins = Coins.refresh_after_answer!(user)
         end
@@ -209,6 +218,7 @@ module AnswerSubmission
       answer: answer,
       result: nil,
       xp_earned: xp_earned,
+      steps_earned: steps_earned,
       new_coins: new_coins,
       assignment_completed: assignment_completed,
       mastered_topics: []

@@ -1,6 +1,6 @@
 <%# „Днес“ asking a student who is not on the weekly board in
     (Leaderboards.invitation). Most weeks it is the race: the first three and
-    a faint dashed lane for the student, at the place this week's XP would
+    a faint dashed lane for the student, at the place this week's points would
     already give them — the points count from the moment they join. On a
     Monday it is last week's podium instead, which shows even after
     „Не сега“: the medals are what there is to want.
@@ -9,19 +9,19 @@
 <section class="card flex flex-col gap-3.5 p-5" aria-labelledby="board-invite-title">
   <% if kind == :race %>
     <% race = Leaderboards::Race.new(entries, viewer: current_user) %>
-    <% my_xp = XpEvent.where(user: current_user, created_at: Leaderboards.week_start..).sum(:amount) %>
+    <% my_points = Leaderboards.points_for(current_user) %>
     <div class="flex flex-col gap-0.5">
       <h2 id="board-invite-title" class="text-xl font-black"><%= t("leaderboard_page.title") %></h2>
       <p class="text-sm font-bold text-ink-600"><%= t("leaderboard_page.invite.lead", count: entries.size) %></p>
     </div>
     <ol class="flex flex-col gap-1" aria-hidden="true">
-      <% entries.first(3).map { |entry| [ entry.user.leaderboard_display_name, entry.xp, entry.rank == 1 ? :leader : :other, runner_tint(entry.user) ] }.
-           push([ t("leaderboard_page.invite.you"), my_xp, :ghost, nil ]).each do |name, xp, kind, tint| %>
+      <% entries.first(3).map { |entry| [ entry.user.leaderboard_display_name, entry.points, entry.rank == 1 ? :leader : :other, runner_tint(entry.user) ] }.
+           push([ t("leaderboard_page.invite.you"), my_points, :ghost, nil ]).each do |name, points, kind, tint| %>
         <li class="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-2">
           <span class="truncate text-meta font-extrabold <%= kind == :ghost ? "text-primary-700" : "text-ink-900" %>"><%= name %></span>
           <span class="relative h-10 overflow-hidden rounded-[10px] <%= kind == :ghost ? "border-2 border-dashed border-primary-300 bg-primary-25" : "bg-ink-100" %>">
             <span class="race-finish absolute inset-y-0 right-0 w-2.5"></span>
-            <span class="absolute bottom-0.5 <%= kind == :leader ? "race-runner-lead" : kind == :ghost ? "race-ghost" : "" %>" style="left: <%= race_at(race.position(xp), 32) %>; width: 32px; height: 32px">
+            <span class="absolute bottom-0.5 <%= kind == :leader ? "race-runner-lead" : kind == :ghost ? "race-ghost" : "" %>" style="left: <%= race_at(race.position(points), 32) %>; width: 32px; height: 32px">
               <%= render "leaderboards/runner", kind: kind, tint: tint, size: 32 %>
             </span>
           </span>

@@ -1,14 +1,19 @@
-# The weekly board — „Класация на седмицата“. A query over the append-only
-# xp_events, never separate state, drawn as a race (Leaderboards::Race): the
-# track runs from Monday 00:00 to Sunday 23:59 in Sofia, the leader stands on
-# today's line and everybody else sits behind in proportion to their XP.
+# The weekly board — „Спринт“. A query over an append-only ledger, never
+# separate state, drawn as a race (Leaderboards::Race): the track runs from
+# Monday 00:00 to Sunday 23:59 in Sofia, the leader stands on today's line and
+# everybody else sits behind in proportion to their points.
+#
+# The points are steps (Steps, step_events) from Steps::START, and XP
+# (xp_events) in the weeks before it (#ledger): steps are paid out of a daily
+# allowance of energy, so the week cannot be won by grinding. A week is one or
+# the other, never a mix, because the switch falls on a Monday.
 #
 # Who is on it is the student's choice (User#leaderboard_name, the join page —
 # LeaderboardJoinsController); only those with points this week are ranked,
 # among themselves. The top three of a finished week get medals
 # (LeaderboardAwards).
 module Leaderboards
-  Entry = Struct.new(:user, :xp, :rank, keyword_init: true)
+  Entry = Struct.new(:user, :points, :rank, keyword_init: true)
   # A place gained or lost since the student last looked (#note_change!).
   Change = Struct.new(:places, :rank, :ahead, keyword_init: true) do
     def gained? = places.positive?
@@ -38,35 +43,48 @@ module Leaderboards
     ((at - week_start(at)) / WEEK).clamp(0.0, 1.0)
   end
 
-  # Everybody on the board, ranked by the week's XP (points or none).
+  # What the week starting at `from` is raced on: steps from Steps::START,
+  # XP before it.
+  def ledger(from = week_start) = steps?(from) ? StepEvent : XpEvent
+  def steps?(from = week_start) = Steps.live?(from)
+
+  # Everybody on the board, ranked by the week's points (some or none).
   def global(from: week_start, to: nil)
-    weekly_xp(User.on_leaderboard.to_a, from: from, to: to)
+    weekly_points(User.on_leaderboard.to_a, ledger: ledger(from), from: from, to: to)
   end
 
   # The board as shown: only those with points, ranked among themselves.
   def standings(from: week_start, to: nil)
-    global(from: from, to: to).select { |entry| entry.xp.positive? }
+    global(from: from, to: to).select { |entry| entry.points.positive? }
   end
 
-  def weekly_xp(users, from: Time.current.beginning_of_week, to: nil)
-    totals = XpEvent.where(user: users, created_at: from...to).group(:user_id).sum(:amount)
+  # The week's XP, whatever the board is raced on — the friends' leagues
+  # break their ties on it.
+  def weekly_xp(users, from: week_start, to: nil) = weekly_points(users, ledger: XpEvent, from: from, to: to)
 
-    entries = users.map { |user| Entry.new(user: user, xp: totals.fetch(user.id, 0)) }
-    entries.sort_by! { |entry| [ -entry.xp, entry.user.name.to_s ] }
+  def weekly_points(users, ledger:, from:, to: nil)
+    totals = ledger.where(user: users, created_at: from...to).group(:user_id).sum(:amount)
+
+    entries = users.map { |user| Entry.new(user: user, points: totals.fetch(user.id, 0)) }
+    entries.sort_by! { |entry| [ -entry.points, entry.user.name.to_s ] }
     entries.each_with_index { |entry, index| entry.rank = index + 1 }
     entries
   end
 
-  # Where a student who is not on the board would be with this week's XP —
+  # The student's points this week, on or off the board.
+  def points_for(user) = ledger.where(user: user, created_at: week_start..).sum(:amount)
+
+  # Where a student who is not on the board would be with this week's points —
   # what the invitation shows („щеше да си 12.“). Nil with no points yet.
   def would_be_rank(user, standings)
-    xp = XpEvent.where(user: user, created_at: week_start..).sum(:amount)
-    return if xp.zero?
+    points = points_for(user)
+    return if points.zero?
 
-    standings.count { |entry| entry.xp > xp } + 1
+    standings.count { |entry| entry.points > points } + 1
   end
 
-  # The students a correct answer just carried this one past: on the board,
+  # The students an answer just carried this one past (`gained` in the week's
+  # points — steps, or XP before Steps::START): on the board,
   # with at least a point, and now behind where they used to be ahead or
   # level. Best first, so the toast names the one just passed. Stamps the new
   # place as seen, so „Днес“ does not announce it a second time.
@@ -74,9 +92,9 @@ module Leaderboards
     return unless gained.positive? && user.on_leaderboard?
 
     from = week_start
-    after = XpEvent.where(user: user, created_at: from..).sum(:amount)
+    after = points_for(user)
     before = after - gained
-    others = XpEvent.where(created_at: from.., user_id: User.on_leaderboard.where.not(id: user.id).select(:id)).group(:user_id)
+    others = ledger(from).where(created_at: from.., user_id: User.on_leaderboard.where.not(id: user.id).select(:id)).group(:user_id)
     passed = others.having("SUM(amount) >= ? AND SUM(amount) < ?", [ before, 1 ].max, after).sum(:amount)
     return if passed.empty?
 
@@ -87,7 +105,7 @@ module Leaderboards
   end
 
   # Places gained or lost since the student last saw the board this week —
-  # on „Днес“ or „Класация“, whichever comes first. A new week starts from
+  # on „Днес“ or „Спринт“, whichever comes first. A new week starts from
   # nothing; `stamp: false` (an admin looking) leaves the note for the child.
   def note_change!(user, standings, stamp: true)
     week = week_start.to_date
@@ -121,12 +139,17 @@ module Leaderboards
     standings.any? ? [ :race, standings ] : nil
   end
 
-  # About how many correct answers a number of XP is for this student: their
-  # own average XP per answer over two weeks, so the call to action speaks in
-  # problems rather than points.
-  def answers_for(user, xp)
-    average = user.xp_events.where(reason: "answer", created_at: 14.days.ago..).average(:amount).to_f
+  # About how many correct answers a number of points is for this student:
+  # their own average per answer over two weeks, so the call to action speaks
+  # in problems rather than points. An answer pays its XP in steps, so the XP
+  # average stands in until there are steps to average.
+  def answers_for(user, points)
+    recent = { reason: "answer", created_at: 14.days.ago.. }
+    average = (steps? && user.step_events.where(recent).exists? ? user.step_events : user.xp_events).where(recent).average(:amount).to_f
     average = 10.0 if average < 1
-    [ (xp / average).ceil, 1 ].max
+    [ (points / average).ceil, 1 ].max
   end
+
+  # The week's points as words: „120 крачки“, or „120 XP“ before steps.
+  def unit_key(from = week_start) = steps?(from) ? "steps.count" : "steps.xp_count"
 end

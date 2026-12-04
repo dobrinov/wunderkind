@@ -2,7 +2,7 @@
 # first TOP lanes always, and — for a student further down — a gap, the one
 # runner directly ahead (the target) and the student. Positions are a share of
 # the track: the leader stands on today's line (Leaderboards.elapsed), and
-# everybody else is placed by their XP against the leader's, so the empty
+# everybody else is placed by their points against the leader's, so the empty
 # track after today is the week still to run.
 module Leaderboards
   class Race
@@ -13,7 +13,7 @@ module Leaderboards
 
     Lane = Struct.new(:entry, :me, :target, :leader, keyword_init: true) do
       def rank = entry.rank
-      def xp = entry.xp
+      def points = entry.points
       def user = entry.user
     end
 
@@ -48,17 +48,17 @@ module Leaderboards
       lanes + @tail.map(&build)
     end
 
-    # How far along the track an XP total is, in percent.
-    def position(xp)
-      leader = standings.first&.xp.to_i
+    # How far along the track a points total is, in percent.
+    def position(points)
+      leader = standings.first&.points.to_i
       return 0.0 if leader.zero?
 
-      (xp.to_f / leader * [ elapsed, MIN_ELAPSED ].max * 100).round(2)
+      (points.to_f / leader * [ elapsed, MIN_ELAPSED ].max * 100).round(2)
     end
 
     def today = ([ elapsed, MIN_ELAPSED ].max * 100).round(2)
 
-    # XP between the student and the target, either way round.
-    def gap = me && target ? (target.xp - me.xp).abs : nil
+    # Points between the student and the target, either way round.
+    def gap = me && target ? (target.points - me.points).abs : nil
   end
 end

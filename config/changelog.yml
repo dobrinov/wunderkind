@@ -742,3 +742,19 @@
     en:
       - "„Past papers“ now also has the autumn and winter rounds of „Mathematics Without Borders“ of 2024 and 2025 for grades 1–8 — each round is its own paper."
       - "A problem from a past paper now names its round too, for example „Mathematics Without Borders 2025 · Autumn · grade 3“."
+- version: "1.45.0"
+  date: 2026-12-04
+  title:
+    bg: "Спринтът се бяга с крачки и енергия"
+    en: "The Sprint is run in steps and energy"
+  items:
+    bg:
+      - "От понеделник, 7 декември, Спринтът на седмицата се брои в крачки, а не в XP. Всяка задача носи крачки: повече за по-трудна задача, решена вярно."
+      - "Всеки ден имаш 30 ⚡ енергия за Спринта. Всяка задача харчи 1 ⚡, а енергията се пълни отново в полунощ. Така Спринтът се печели, като идваш всеки ден, а не с много часове наведнъж."
+      - "Енергията е само за Спринта. Когато свърши, можеш да се упражняваш колкото искаш: XP, серията и монетите се трупат както досега."
+      - "В края на всяка тренировка има „Какво спечели“: XP, крачки, серията, ново ниво, монети и колко енергия ти остава за днес."
+    en:
+      - "From Monday, 7 December, the weekly Sprint is counted in steps, not XP. Every problem earns steps: more for a harder problem solved right."
+      - "Every day you have 30 ⚡ energy for the Sprint. Every problem spends 1 ⚡, and the energy refills at midnight. So the Sprint is won by coming every day, not by long hours in one go."
+      - "Energy is only for the Sprint. When it runs out you can practise as much as you like: XP, the streak and coins add up as before."
+      - "Every practice now ends with „What you earned“: XP, steps, the streak, a new level, coins and how much energy you have left today."

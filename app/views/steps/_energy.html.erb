@@ -1,0 +1,19 @@
+<%# Today's Sprint energy (Steps) as a meter: how much is left of the day's
+    allowance and that it refills at midnight, or that it is used up and
+    practice goes on without steps. On the summary and the Sprint tab.
+    locals: left (energy left today), explain (true adds the rules in a line) %>
+<% total = Steps::ENERGY_PER_DAY %>
+<% fill = (left.to_f / total * 100).round %>
+<div class="flex flex-col gap-2 rounded-[14px] bg-white px-4 py-3 ring-1 ring-ink-150">
+  <div class="flex items-center justify-between gap-3">
+    <span class="text-ui font-black text-ink-900">⚡ <%= t("steps.energy_card_title") %></span>
+    <span class="text-sm font-black tabular-nums <%= left.zero? ? "text-ink-500" : "text-primary-700" %>"><%= t("steps.energy_of", left: left, total: total) %></span>
+  </div>
+  <div class="h-2.5 overflow-hidden rounded-full bg-ink-100" role="meter" aria-valuemin="0" aria-valuemax="<%= total %>" aria-valuenow="<%= left %>" aria-label="<%= t("steps.energy") %>">
+    <div class="h-full rounded-full bg-primary-500" style="width: <%= fill %>%"></div>
+  </div>
+  <p class="text-meta font-bold text-ink-600">
+    <% if left.zero? %><%= t("steps.energy_out") %><% elsif !local_assigns[:explain] %><%= t("steps.energy_refill") %><% end %>
+    <% if local_assigns[:explain] %><%= t("steps.how", count: total) %><% end %>
+  </p>
+</div>

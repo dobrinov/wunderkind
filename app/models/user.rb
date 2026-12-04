@@ -7,6 +7,7 @@ class User < ApplicationRecord
   has_many :user_answers, dependent: :destroy
   has_many :skills, dependent: :destroy
   has_many :xp_events, dependent: :destroy
+  has_many :step_events, dependent: :destroy
   has_many :badge_awards, dependent: :destroy
   has_many :awards, dependent: :destroy
   has_many :push_subscriptions, dependent: :delete_all

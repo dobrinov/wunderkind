@@ -7,8 +7,9 @@ RSpec.describe "Leaderboard", type: :request do
   let(:ahead) { create(:user, role: :student, nickname: "Бърз") }
   let(:idle) { create(:user, role: :student, nickname: "Спящ") }
 
-  def earn(user, amount) = XpEvent.create!(user: user, amount: amount, reason: "answer")
+  def earn(user, amount) = StepEvent.create!(user: user, amount: amount, reason: "answer")
 
+  around { |example| travel_to(Time.zone.local(2026, 12, 9, 12)) { example.run } }
   before { idle }
 
   it "leaves out students with no points this week" do
@@ -33,7 +34,9 @@ RSpec.describe "Leaderboard", type: :request do
 end
 
 describe "The weekly board as a race", type: :request do
-  def earn(user, amount) = XpEvent.create!(user: user, amount: amount, reason: "answer")
+  def earn(user, amount) = StepEvent.create!(user: user, amount: amount, reason: "answer")
+
+  around { |example| travel_to(Time.zone.local(2026, 12, 9, 12)) { example.run } }
 
   it "shows the runner to beat and how far it is" do
     me = create(:user, nickname: "Аз")
@@ -46,7 +49,7 @@ describe "The weekly board as a race", type: :request do
 
     response.body.should include(I18n.t("leaderboard_page.cta.beat", name: "Бързо Зайче"))
     # One more than the gap: level is not ahead.
-    response.body.should include(I18n.t("leaderboard_page.gap", xp: 11))
+    response.body.should include(I18n.t("leaderboard_page.gap", points: "11 крачки"))
   end
 
   it "shows a student by name when that is the choice" do

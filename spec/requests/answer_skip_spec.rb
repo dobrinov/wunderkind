@@ -66,7 +66,7 @@ describe "Skipping a question", type: :request do
 
     # The score counts the one answered; the skip is reported beside it and
     # not folded into it.
-    response.body.should include("1/1</span>")
+    response.body.should include("1/1 #{I18n.t("summary.correct_label")}")
     response.body.should include(I18n.t("summary.messages.perfect"))
     response.body.should include(I18n.t("summary.skipped", count: 1))
   end

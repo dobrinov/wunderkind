@@ -60,6 +60,8 @@
 
         <div class="mt-5 flex flex-wrap justify-center gap-2">
           <span class="xp-pill">+<%= @participant.xp_earned %> XP</span>
+          <% steps = Steps.for_participant(@participant) %>
+          <% if steps.positive? %><span class="steps-pill">👟 <%= t("steps.earned", count: steps) %></span><% end %>
           <span class="inline-flex items-center rounded-full bg-white px-3 py-1 text-sm font-bold text-ink-700 ring-1 ring-ink-200">
             <%= t("challenges.correct_of", correct: @participant.correct_count, total: @challenge.question_count) %>
           </span>

@@ -69,6 +69,7 @@ module ChallengeSubmission
       )
 
       Xp.award!(user, amount: xp_earned, reason: "challenge_answer", source: answer)
+      Steps.earn!(user, reason: "challenge_answer", xp: xp_earned, source: answer)
       Streaks.record(user)
       user.save!
     end
@@ -143,6 +144,7 @@ module ChallengeSubmission
 
     ActiveRecord::Base.transaction do
       Xp.award!(user, amount: amount, reason: reason, source: challenge)
+      Steps.earn!(user, reason: reason, xp: amount, source: challenge)
       user.save!
       participant.update!(xp_earned: participant.xp_earned + amount)
     end

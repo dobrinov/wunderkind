@@ -72,7 +72,7 @@ describe Leaderboards do
 
     entries = Leaderboards.weekly_xp([ fast, slow, idle ])
 
-    entries.map { |entry| [ entry.rank, entry.user, entry.xp ] }.should eq([
+    entries.map { |entry| [ entry.rank, entry.user, entry.points ] }.should eq([
       [ 1, fast, 30 ],
       [ 2, slow, 10 ],
       [ 3, idle, 0 ]

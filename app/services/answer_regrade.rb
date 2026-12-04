@@ -66,6 +66,8 @@ module AnswerRegrade
       owed = owed_xp(answer, question, user)
       if owed.positive?
         Xp.award!(user, amount: owed, reason: REASON, source: answer)
+        # Steps too, when the answer spent energy (Steps.charged?).
+        Steps.earn!(user, reason: REASON, xp: owed, source: answer)
         user.save!
       end
     end

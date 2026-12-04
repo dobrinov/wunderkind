@@ -5,7 +5,7 @@ class ApplicationController < ActionController::Base
   before_action :close_broken_impersonation
   before_action :refuse_writes_while_impersonating
 
-  helper_method :current_user, :signed_in_user, :acting_as_child?, :impersonator, :impersonating?, :unseen_changelog, :home_path_for, :visibility, :signup_competition
+  helper_method :current_user, :signed_in_user, :acting_as_child?, :impersonator, :impersonating?, :unseen_changelog, :home_path_for, :visibility, :sprint_energy?, :signup_competition
 
   private
 
@@ -140,6 +140,14 @@ class ApplicationController < ActionController::Base
   # all ask it.
   def visibility
     @visibility ||= FeatureVisibility.for(current_user)
+  end
+
+  # Whether this student is shown steps and energy (Steps): from the first
+  # week raced on them, and only once the Sprint itself is presented.
+  def sprint_energy?
+    return @sprint_energy if defined?(@sprint_energy)
+
+    @sprint_energy = current_user&.student? && Steps.live? && visibility.presented?(:leaderboards)
   end
 
   # Answers the dialog for the login and for every profile reached through it,

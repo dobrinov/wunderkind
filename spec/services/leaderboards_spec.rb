@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe Leaderboards do
   let(:monday) { Time.zone.local(2026, 12, 7, 9) }
 
-  def earn(user, amount) = XpEvent.create!(user: user, amount: amount, reason: "answer")
+  def earn(user, amount) = StepEvent.create!(user: user, amount: amount, reason: "answer")
 
   around { |example| travel_to(monday + 2.days) { example.run } }
 
@@ -80,7 +80,7 @@ RSpec.describe Leaderboards do
       race.lanes.last.me.should be(true)
     end
 
-    it "puts the leader on today's line and the rest behind by XP" do
+    it "puts the leader on today's line and the rest behind by points" do
       leader = create(:user)
       half = create(:user)
       earn(leader, 100)
@@ -91,6 +91,20 @@ RSpec.describe Leaderboards do
       race.position(100).should eq(race.today)
       race.position(50).should be_within(0.02).of(race.today / 2)
       race.target.user.should eq(leader)
+    end
+  end
+
+  describe "what a week is raced on" do
+    it "is XP before Steps::START and steps from it, never a mix" do
+      me = create(:user, nickname: "Аз")
+      XpEvent.create!(user: me, amount: 70, reason: "answer", created_at: monday - 3.days)
+      StepEvent.create!(user: me, amount: 20, reason: "answer", created_at: monday + 1.hour)
+      XpEvent.create!(user: me, amount: 500, reason: "answer", created_at: monday + 1.hour)
+
+      described_class.standings(from: described_class.week_start(monday - 3.days), to: monday).map(&:points).should eq([ 70 ])
+      described_class.standings.map(&:points).should eq([ 20 ])
+      described_class.unit_key.should eq("steps.count")
+      described_class.unit_key(monday - 3.days).should eq("steps.xp_count")
     end
   end
 end

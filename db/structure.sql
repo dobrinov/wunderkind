@@ -251,7 +251,8 @@ CREATE TABLE public.awards (
     cup_id bigint,
     celebrated_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
-    updated_at timestamp(6) without time zone NOT NULL
+    updated_at timestamp(6) without time zone NOT NULL,
+    steps integer
 );
 
 
@@ -1445,6 +1446,41 @@ ALTER SEQUENCE public.skills_id_seq OWNED BY public.skills.id;
 
 
 --
+-- Name: step_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.step_events (
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    amount integer NOT NULL,
+    energy integer DEFAULT 0 NOT NULL,
+    reason character varying NOT NULL,
+    source_type character varying,
+    source_id bigint,
+    created_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: step_events_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.step_events_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: step_events_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.step_events_id_seq OWNED BY public.step_events.id;
+
+
+--
 -- Name: topic_prerequisites; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1932,6 +1968,13 @@ ALTER TABLE ONLY public.skills ALTER COLUMN id SET DEFAULT nextval('public.skill
 
 
 --
+-- Name: step_events id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.step_events ALTER COLUMN id SET DEFAULT nextval('public.step_events_id_seq'::regclass);
+
+
+--
 -- Name: topic_prerequisites id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -2292,6 +2335,14 @@ ALTER TABLE ONLY public.sitemap_pages
 
 ALTER TABLE ONLY public.skills
     ADD CONSTRAINT skills_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: step_events step_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.step_events
+    ADD CONSTRAINT step_events_pkey PRIMARY KEY (id);
 
 
 --
@@ -3007,6 +3058,27 @@ CREATE UNIQUE INDEX index_skills_on_user_id_and_topic_id ON public.skills USING 
 
 
 --
+-- Name: index_step_events_on_created_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_step_events_on_created_at ON public.step_events USING btree (created_at);
+
+
+--
+-- Name: index_step_events_on_source; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_step_events_on_source ON public.step_events USING btree (source_type, source_id);
+
+
+--
+-- Name: index_step_events_on_user_id_and_created_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_step_events_on_user_id_and_created_at ON public.step_events USING btree (user_id, created_at);
+
+
+--
 -- Name: index_topic_prerequisites_on_prerequisite_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -3315,6 +3387,14 @@ ALTER TABLE ONLY public.leagues
 
 ALTER TABLE ONLY public.parent_links
     ADD CONSTRAINT fk_rails_72f451c9b8 FOREIGN KEY (child_id) REFERENCES public.users(id);
+
+
+--
+-- Name: step_events fk_rails_73508fe5c6; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.step_events
+    ADD CONSTRAINT fk_rails_73508fe5c6 FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
 
 
 --
@@ -3644,6 +3724,7 @@ ALTER TABLE ONLY public.question_report_messages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261204120000'),
 ('20261204100000'),
 ('20261202200000'),
 ('20261128150000'),

@@ -13,7 +13,7 @@
     </span>
     <span class="text-sm font-bold <%= change.gained? ? "text-primary-100" : "text-ink-600" %>">
       <%= t("leaderboard_page.change.now", rank: change.rank) %>
-      <% if change.ahead && me %><%= t("leaderboard_page.change.ahead", name: change.ahead.user.leaderboard_display_name, xp: change.ahead.xp - me.xp) %><% end %>
+      <% if change.ahead && me %><%= t("leaderboard_page.change.ahead", name: change.ahead.user.leaderboard_display_name, points: board_points(change.ahead.points - me.points)) %><% end %>
     </span>
   </span>
   <span class="flex items-center gap-1 rounded-full px-2.5 py-1.5 text-ui font-black <%= change.gained? ? "bg-reward-400 text-ink-900" : "bg-[#ffedd5] text-[#9a3412]" %>">

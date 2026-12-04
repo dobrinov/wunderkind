@@ -1,5 +1,5 @@
 <%# The call to action under the race: the one runner to beat — the one
-    directly ahead, or for the leader the one chasing — how far it is in XP
+    directly ahead, or for the leader the one chasing — how far it is in points
     and in problems (Leaderboards.answers_for), and the button that starts
     the session to close it.
     locals: race, answers_needed %>
@@ -7,7 +7,10 @@
 <% other = race.target %>
 <% leading = me.rank == 1 %>
 <% left, right = leading ? [ other, me ] : [ me, other ] %>
-<% fill = (left.xp.to_f / [ right.xp, 1 ].max * 100).clamp(0, 100).round %>
+<%# With the day's energy spent, answers no longer move the student on the
+    board, so the card says when they can again instead of asking for a run. %>
+<% resting = sprint_energy? && Steps.energy_left(current_user).zero? %>
+<% fill = (left.points.to_f / [ right.points, 1 ].max * 100).clamp(0, 100).round %>
 <div class="flex flex-wrap items-center gap-4.5 rounded-[20px] bg-primary-900 p-5 text-white shadow-[0_4px_0_var(--color-primary-950)]">
   <div class="flex min-w-0 flex-[999_1_18rem] flex-col gap-3">
     <div class="flex flex-col gap-0.5">
@@ -25,8 +28,8 @@
       <div class="flex min-w-0 flex-1 flex-col gap-1.5">
         <div class="h-3.5 overflow-hidden rounded-full bg-white/20"><div class="h-full rounded-full bg-reward-400" style="width: <%= fill %>%"></div></div>
         <div class="flex justify-between gap-2 text-meta font-extrabold text-primary-100">
-          <span class="truncate"><%= left == me ? t("leaderboard_page.you_cap") : left.user.leaderboard_display_name %> · <%= left.xp %> XP</span>
-          <span class="truncate"><%= right == me ? t("leaderboard_page.you_cap") : right.user.leaderboard_display_name %> · <%= right.xp %> XP</span>
+          <span class="truncate"><%= left == me ? t("leaderboard_page.you_cap") : left.user.leaderboard_display_name %> · <%= board_points(left.points) %></span>
+          <span class="truncate"><%= right == me ? t("leaderboard_page.you_cap") : right.user.leaderboard_display_name %> · <%= board_points(right.points) %></span>
         </div>
       </div>
       <span class="grid size-12 shrink-0 place-items-center rounded-full bg-white <%= "ring-3 ring-[#ea580c]" unless leading %>">
@@ -35,14 +38,18 @@
     </div>
     <p class="text-base font-bold text-primary-100">
       <% if leading %>
-        <%= t("leaderboard_page.cta.lead_line", name: other.user.leaderboard_display_name, xp: race.gap, left: race_countdown) %>
+        <%= t("leaderboard_page.cta.lead_line", name: other.user.leaderboard_display_name, points: board_points(race.gap), left: race_countdown) %>
+      <% elsif resting %>
+        <%= t("leaderboard_page.cta.rest_line", points: board_points(race.gap + 1), count: Steps::ENERGY_PER_DAY) %>
       <% else %>
-        <%= t("leaderboard_page.cta.behind_line", xp: race.gap + 1, count: answers_needed) %>
+        <%= t("leaderboard_page.cta.behind_line", points: board_points(race.gap + 1), count: answers_needed) %>
       <% end %>
     </p>
   </div>
-  <%= button_to daily_assignment_path, class: "button button-white button-large flex-[1_1_13rem]" do %>
-    <%= t("leaderboard_page.cta.run", count: answers_needed) %>
-    <%= render "shared/icon", name: :arrow_right, size: 20 %>
+  <% unless resting %>
+    <%= button_to daily_assignment_path, class: "button button-white button-large flex-[1_1_13rem]" do %>
+      <%= t("leaderboard_page.cta.run", count: answers_needed) %>
+      <%= render "shared/icon", name: :arrow_right, size: 20 %>
+    <% end %>
   <% end %>
 </div>

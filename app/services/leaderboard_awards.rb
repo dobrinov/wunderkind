@@ -3,7 +3,7 @@
 # was for; every GOLDS_PER_CUP gold medals not yet in a cup make one. Only gold
 # counts towards a cup — ten weeks in first place, not ten weeks on a podium.
 #
-# Paid out on read, not by a scheduler: `settle!` runs on „Днес“, „Класация“
+# Paid out on read, not by a scheduler: `settle!` runs on „Днес“, „Спринт“
 # and „Награди“, costs one query once a week is done, and is made idempotent by
 # AwardSettlement's unique row, so two requests racing on Monday morning pay
 # once. It settles every finished week since FIRST_WEEK that nobody has, so a
@@ -36,7 +36,8 @@ module LeaderboardAwards
       standings.first(MEDALS).each do |entry|
         medal = entry.user.awards.create!(
           game: GAME, kind: "medal", tier: entry.rank, place: entry.rank,
-          period_start: week, period_end: week + 6, participants: standings.size, xp: entry.xp
+          period_start: week, period_end: week + 6, participants: standings.size,
+          **(Leaderboards.steps?(start) ? { steps: entry.points } : { xp: entry.points })
         )
         make_cup!(entry.user) if medal.gold?
       end

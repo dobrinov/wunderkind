@@ -10,6 +10,16 @@ module LeaderboardsHelper
     3 => %w[#e8b77a #9a5a1c #6b3d10]
   }.freeze
 
+  # A number of the week's points in their unit: „120 крачки“, or „120 XP“
+  # for a week raced before steps (Leaderboards.unit_key).
+  def board_points(count, from: Leaderboards.week_start) = points_text(Leaderboards.unit_key(from), count)
+
+  # „1 105 крачки“: the count for the plural, the number spaced in thousands.
+  def points_text(key, count) = t(key, count: count, n: number_with_delimiter(count, delimiter: " "))
+
+  # The unit alone, for a table whose numbers stand in their own column.
+  def board_unit(count) = Leaderboards.steps? ? t("steps.unit", count: count) : "XP"
+
   def runner_tint(user) = RUNNER_TINTS[user.id % RUNNER_TINTS.size]
 
   def runner_kind(lane)
@@ -58,7 +68,8 @@ module LeaderboardsHelper
         year: award.period_end.year, given: l(award.period_end + 1, format: :short))
     else
       t("awards.medal_description", span: award_span(award.period_start, award.period_end), year: award.period_end.year,
-        place: award.place, of: award.participants, xp: number_with_delimiter(award.xp, delimiter: " "))
+        place: award.place, of: award.participants,
+        points: award.steps ? points_text("steps.count", award.steps) : points_text("steps.xp_count", award.xp.to_i))
     end
   end
 

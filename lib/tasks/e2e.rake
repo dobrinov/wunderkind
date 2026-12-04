@@ -39,7 +39,7 @@ namespace :e2e do
     ActiveRecord::Base.transaction do
       # Order matters: anything with a foreign key to a table comes before it.
       [ FamilyInvitation, QuestionRevision, QuestionReportMessage, QuestionReport, LeagueMembership, League, PracticeFocusTopic, PracticeFocus, GoalAward, Goal, Friendship, ChallengeAnswer, ChallengeQuestion, ChallengeTopic, ChallengeParticipant, Challenge,
-        UserAnswer, AssignmentQuestion, Assignment, ParentAssignment, XpEvent, BadgeAward, Skill, ParentLink,
+        UserAnswer, AssignmentQuestion, Assignment, ParentAssignment, XpEvent, StepEvent, BadgeAward, Skill, ParentLink,
         PossibleAnswer, Question, Topic, User ].each(&:delete_all)
     end
 

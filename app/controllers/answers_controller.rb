@@ -114,8 +114,16 @@ class AnswersController < AuthenticatedController
   def record_outcome(outcome)
     flash[:xp_earned] = outcome.xp_earned if outcome.xp_earned.positive?
     flash[:mastered_topics] = outcome.mastered_topics.map(&:name) if outcome.mastered_topics.any?
+    # The Sprint's share: the steps this answer paid, and the energy left —
+    # the card says when it has run out, so an answer with no steps is not a
+    # mystery (Steps).
+    if sprint_energy? && outcome.result
+      flash[:steps_earned] = outcome.steps_earned if outcome.steps_earned.positive?
+      flash[:energy_left] = Steps.energy_left(current_user)
+    end
     # Past somebody on the weekly board: a toast over the next page.
-    if outcome.xp_earned.positive? && (pass = Leaderboards.overtaken(current_user, gained: outcome.xp_earned))
+    gained = Leaderboards.steps? ? outcome.steps_earned : outcome.xp_earned
+    if gained.positive? && (pass = Leaderboards.overtaken(current_user, gained: gained))
       flash[:leaderboard_passed] = { "name" => pass.names.first, "count" => pass.names.size, "rank" => pass.rank }
     end
   end

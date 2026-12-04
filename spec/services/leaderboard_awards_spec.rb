@@ -9,7 +9,8 @@ RSpec.describe LeaderboardAwards do
   let(:bronze) { create(:user, nickname: "Пи-Ракета") }
   let(:fourth) { create(:user, nickname: "Мълния") }
 
-  def earn(user, amount, at) = XpEvent.create!(user: user, amount: amount, reason: "answer", created_at: at)
+  # Steps from Steps::START, XP in the weeks before it.
+  def earn(user, amount, at) = Leaderboards.ledger(at).create!(user: user, amount: amount, reason: "answer", created_at: at)
 
   def week_of(start, scores)
     scores.each { |user, xp| earn(user, xp, start + 1.day) }
@@ -22,7 +23,8 @@ RSpec.describe LeaderboardAwards do
 
     medals = Award.medals.order(:tier).to_a
     medals.map { |medal| [ medal.user, medal.tier ] }.should eq([ [ gold, 1 ], [ silver, 2 ], [ bronze, 3 ] ])
-    medals.first.attributes.slice("place", "participants", "xp").should eq("place" => 1, "participants" => 4, "xp" => 300)
+    # A week raced on steps keeps its steps; one before Steps::START kept XP.
+    medals.first.attributes.slice("place", "participants", "steps", "xp").should eq("place" => 1, "participants" => 4, "steps" => 300, "xp" => nil)
     medals.first.period_start.should eq(first_week.to_date)
     medals.first.period_end.should eq(first_week.to_date + 6)
   end

@@ -55,12 +55,25 @@
       </div>
     </div>
 
-    <% if flash[:xp_earned].present? %>
-      <span class="xp-pill animate-xpfly shrink-0 whitespace-nowrap px-3.5 py-2 text-ui font-black ring-1 ring-reward-400">
-        ⭐ <%= t("summary.xp_earned", count: flash[:xp_earned]) %>
+    <% if flash[:xp_earned].present? || flash[:steps_earned].present? %>
+      <%# XP, and the steps the answer paid towards the Sprint (Steps). %>
+      <span class="flex shrink-0 flex-col items-end gap-1.5">
+        <% if flash[:xp_earned].present? %>
+          <span class="xp-pill animate-xpfly whitespace-nowrap px-3.5 py-2 text-ui font-black ring-1 ring-reward-400">
+            ⭐ <%= t("summary.xp_earned", count: flash[:xp_earned]) %>
+          </span>
+        <% end %>
+        <% if flash[:steps_earned].present? %>
+          <span class="steps-pill animate-xpfly whitespace-nowrap px-3.5 py-2 text-ui">👟 <%= t("steps.earned", count: flash[:steps_earned]) %></span>
+        <% end %>
       </span>
     <% end %>
   </div>
+  <%# Energy gone: said on every card from the one that spent the last of it,
+      so an answer that pays no steps is never a mystery. %>
+  <% if flash[:energy_left] == 0 %>
+    <p class="border-b border-primary-100 bg-primary-50 px-6 py-2.5 text-sm font-bold text-primary-900 max-sm:px-5">⚡ <%= t("steps.energy_out") %></p>
+  <% end %>
 
   <div class="fb-body">
     <% if answer.pending_review? %>

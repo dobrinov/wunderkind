@@ -143,10 +143,12 @@ class Assignment < ApplicationRecord
   # still says the same. A topic mastered along the way is left out: its bonus
   # is booked against the topic, not the session, and the summary names it on
   # a line of its own.
-  def xp_earned
+  def xp_earned = xp_events.sum(:amount)
+
+  # The XP events that make up #xp_earned.
+  def xp_events
     XpEvent.where(user_id: user_id).
       where(source_type: "UserAnswer", source_id: user_answers.select(:id)).
-      or(XpEvent.where(user_id: user_id, source_type: "Assignment", source_id: id)).
-      sum(:amount)
+      or(XpEvent.where(user_id: user_id, source_type: "Assignment", source_id: id))
   end
 end

@@ -5,7 +5,7 @@
     runner to beat and the student; under it the call to catch that runner,
     the gold medals towards a cup and how the student is shown. A student who
     is not on the board sees the race and an invitation in, with the place
-    their XP would already give them. The whole table is one tap away.
+    their points would already give them. The whole table is one tap away.
 
     The race takes the page's full width — a track is read by its length —
     and on a wide screen the student's own column (the target, the medals,
@@ -18,6 +18,19 @@
   <% end %>
 
   <%= render "race", race: @race, change: @change %>
+
+  <%# Steps and energy (Steps): today's energy and the rules once the board is
+      raced on steps, and in the week before, what is coming on Monday. %>
+  <% if current_user.student? %>
+    <% if sprint_energy? %>
+      <%= render "steps/energy", left: Steps.energy_left(current_user), explain: true %>
+    <% elsif (1..7).cover?(Steps::START - Time.zone.today) && visibility.presented?(:leaderboards) %>
+      <div class="flex flex-col gap-1 rounded-[14px] bg-primary-50 px-4 py-3 ring-1 ring-primary-100">
+        <span class="text-ui font-black text-primary-900">👟 <%= t("steps.coming_title") %></span>
+        <span class="text-sm font-bold text-primary-900"><%= t("steps.coming", count: Steps::ENERGY_PER_DAY) %></span>
+      </div>
+    <% end %>
+  <% end %>
 
   <div class="grid items-start gap-5 lg:grid-cols-2">
     <div class="flex min-w-0 flex-col gap-5">
@@ -53,7 +66,7 @@
         <section class="duel-list overflow-hidden">
           <ol>
             <% @list.each do |entry| %>
-              <%= render "row", rank: entry.rank, name: entry.user.leaderboard_display_name, xp: entry.xp, me: entry.user == current_user %>
+              <%= render "row", rank: entry.rank, name: entry.user.leaderboard_display_name, xp: entry.points, unit: board_unit(entry.points), me: entry.user == current_user %>
             <% end %>
           </ol>
         </section>

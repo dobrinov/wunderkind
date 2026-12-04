@@ -121,4 +121,35 @@ describe "The end of a session", type: :request do
     get assignment_summary_path(assignment)
     response.body.should_not include("new-coin-title")
   end
+
+  describe "on a day the Sprint is raced in steps" do
+    let(:student) { create(:user, elo: 1200, feedback_after_answer: false, show_all_features: true) }
+
+    before { travel_to(Time.zone.local(2026, 12, 9, 15)) }
+    after { travel_back }
+
+    it "reports everything the session paid: XP, steps and today's energy" do
+      assignment = session_of(2)
+      sign_in student
+      answer_all(assignment, %w[5 5])
+      follow_redirect!
+
+      steps = Steps.for_assignment(assignment)
+      steps.should eq(assignment.reload.xp_earned)
+      response.body.should include(I18n.t("summary.gains_title"), "👟 +#{steps}", I18n.t("steps.label", count: steps))
+      response.body.should include(I18n.t("steps.energy_of", left: Steps::ENERGY_PER_DAY - 2, total: Steps::ENERGY_PER_DAY))
+    end
+
+    it "says on the feedback card when the energy has run out, and still pays XP" do
+      student.update!(feedback_after_answer: true)
+      StepEvent.create!(user: student, amount: 300, energy: Steps::ENERGY_PER_DAY, reason: "answer")
+      assignment = session_of(2)
+      sign_in student
+      post "/questions/#{assignment.assignment_questions.first.id}/answer", params: { value: "5" }
+      follow_redirect!
+
+      response.body.should include(I18n.t("steps.energy_out"), "xp-pill")
+      response.body.should_not include("👟")
+    end
+  end
 end

@@ -90,7 +90,7 @@ module Leagues
 
   def standings(league, from: Leaderboards.week_start)
     members = league.members.to_a
-    xp = Leaderboards.weekly_xp(members, from: from).to_h { |entry| [ entry.user.id, entry.xp ] }
+    xp = Leaderboards.weekly_xp(members, from: from).to_h { |entry| [ entry.user.id, entry.points ] }
     effort = effort(members, from: from)
 
     rows = members.map do |user|

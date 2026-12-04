@@ -244,7 +244,34 @@ en:
     view_result: "Result"
     empty_hint: "No finished practice sessions yet. Start one from the calendar."
     not_enough_questions: "Not enough questions for this practice. Try again later."
+  steps:
+    unit:
+      one: "step"
+      other: "steps"
+    count:
+      one: "%{n} step"
+      other: "%{n} steps"
+    xp_count:
+      one: "%{n} XP"
+      other: "%{n} XP"
+    earned:
+      one: "+%{count} step"
+      other: "+%{count} steps"
+    label:
+      one: "step"
+      other: "steps"
+    energy: "Energy"
+    energy_of: "%{left} of %{total}"
+    energy_refill: "Refills at midnight."
+    energy_out: "Your Sprint energy is used up for today. Practise as much as you like: XP keeps adding up, and steps are back tomorrow."
+    energy_card_title: "Energy for today"
+    how: "Every problem spends 1 ⚡ and earns steps in the Sprint: more for a harder problem solved right. There are %{count} ⚡ a day and they refill at midnight, so the Sprint is won by coming every day, not by long hours in one go. Practice and XP have no limit."
+    coming_title: "From Monday the Sprint is run in steps"
+    coming: "Every problem will earn steps, and every day there will be %{count} ⚡ energy for them. So every day counts, and sitting for hours gives no head start."
   summary:
+    gains_title: "What you earned"
+    level_up: "Level %{level}"
+    level_label: "new level"
     board_rank: "You are %{rank} of %{count} in this week's sprint now."
     board_would_be: "With these points you would be %{rank} of %{count} in the sprint."
     board_open: "See it"
@@ -1385,7 +1412,7 @@ en:
     empty: "No runners yet this week. Solve a problem and be the first!"
     you: "you"
     you_cap: "You"
-    no_points: "No XP yet this week. Solve one problem and you are off."
+    no_points: "No points yet this week. Solve one problem and you are off."
     days: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
     today: "%{day} · today"
     week: "Week %{number} · %{span}"
@@ -1400,14 +1427,14 @@ en:
     hidden:
       one: "1 more runner between them and you"
       other: "%{count} more runners between them and you"
-    gap: "%{xp} XP to go"
+    gap: "%{points} to go"
     target: "Target"
     change:
       up:
         one: "You moved up 1 place. You are %{rank} now."
         other: "You moved up %{count} places. You are %{rank} now."
       down: "You were overtaken. You are %{rank} now."
-      ahead: " Right ahead of you is %{name}, %{xp} XP away."
+      ahead: " Right ahead of you is %{name}, %{points} away."
       up_title:
         one: "Up 1 place in the sprint!"
         other: "Up %{count} places in the sprint!"
@@ -1418,10 +1445,11 @@ en:
       keep_first: "Keep first place"
       next_place: "Next target: place %{place}"
       beat: "Overtake %{name}"
-      lead_line: "%{name} is %{xp} XP behind you. To the finish: %{left}."
+      lead_line: "%{name} is %{points} behind you. To the finish: %{left}."
+      rest_line: "%{points} to the next place. Your energy for today is used up: tomorrow you get %{count} ⚡ again and run on."
       behind_line:
-        one: "%{xp} XP more, about 1 problem, and you are ahead."
-        other: "%{xp} XP more, about %{count} problems, and you are ahead."
+        one: "%{points} more, about 1 problem, and you are ahead."
+        other: "%{points} more, about %{count} problems, and you are ahead."
       run: "Run ahead"
     golds:
       title: "Gold medals: %{count} of %{of}"
@@ -1485,7 +1513,7 @@ en:
       "1": "Gold medal · week %{week}"
       "2": "Silver medal · week %{week}"
       "3": "Bronze medal · week %{week}"
-    medal_description: "This week's sprint, %{span} %{year}. Place %{place} of %{of} with %{xp} XP."
+    medal_description: "This week's sprint, %{span} %{year}. Place %{place} of %{of} with %{points}."
     cup_medals: "The gold medals in this cup"
     next_cup: "Towards cup no. %{number}: only gold medals count"
     golds_of: "%{count} of %{of}"
