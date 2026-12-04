@@ -1,5 +1,6 @@
 <div
-  data-controller="widget-blanks"
+  data-controller="widget-blanks cell-pad"
+  data-action="focusin->cell-pad#track"
   data-widget-blanks-fields-value="<%= Array(widget_params['fields']).to_json %>"
   class="mx-auto flex w-full max-w-md flex-col items-center gap-3"
 >
@@ -9,4 +10,5 @@
   <% end %>
   <div data-widget-blanks-target="list" class="flex w-full flex-col gap-2.5"></div>
   <input type="hidden" name="state" data-widget-blanks-target="hidden" required>
+  <%= render "widgets/cell_pad" %>
 </div>

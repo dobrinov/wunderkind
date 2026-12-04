@@ -45,10 +45,9 @@ export default class extends Controller {
 
         const input = document.createElement("input")
         input.type = "text"
-        // The ordinary keyboard, not the decimal keypad: an iPhone's has digits
-        // and a comma and nothing else, and several hundred of these blanks are
-        // a negative number or a fraction, which could only be skipped there.
-        input.inputMode = "text"
+        // No system keyboard: the widget's own keys (cell_pad_controller) type
+        // here. The letters keyboard is what children could not find digits on.
+        input.inputMode = "none"
         input.autocomplete = "off"
         input.autofocus = index === 0
         input.className = "w-full min-w-0 rounded-[14px] border-2 border-ink-300 px-3 py-2.5 text-center text-2xl font-black outline-0 focus:border-primary-600"

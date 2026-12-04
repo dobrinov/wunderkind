@@ -1,5 +1,6 @@
 <div
-  data-controller="widget-grid-fill"
+  data-controller="widget-grid-fill cell-pad"
+  data-action="focusin->cell-pad#track"
   data-widget-grid-fill-rows-value="<%= Array(widget_params['rows']).to_json %>"
   data-widget-grid-fill-column-headers-value="<%= Array(widget_params['column_headers']).to_json %>"
   data-widget-grid-fill-row-headers-value="<%= Array(widget_params['row_headers']).to_json %>"
@@ -12,4 +13,5 @@
       takes the width of the widest table and spills out of the card instead. %>
   <div data-widget-grid-fill-target="table" class="w-full overflow-x-auto"></div>
   <input type="hidden" name="state" data-widget-grid-fill-target="hidden" required>
+  <%= render "widgets/cell_pad" %>
 </div>

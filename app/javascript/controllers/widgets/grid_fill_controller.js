@@ -66,16 +66,18 @@ export default class extends Controller {
         if (value === null) {
           const input = document.createElement("input")
           input.type = "text"
-          // The ordinary keyboard, not the decimal keypad: an iPhone's has digits
-          // and a comma and nothing else, and several hundred of these blanks are
-          // a negative number or a fraction, which could only be skipped there.
-          input.inputMode = "text"
+          // No system keyboard: the widget's own keys (cell_pad_controller) type
+          // here. The letters keyboard is what children could not find digits on.
+          input.inputMode = "none"
           input.autocomplete = "off"
           input.setAttribute("aria-label", this.cellName(r, c))
           // min-w-0 to beat the `min-w-32` every text input carries: without it
           // a cell is 128px wide however small size-* asks for, so the columns
           // with a blank in them come out twice the width of the given ones.
-          input.className = `${this.cellSize} min-w-0 bg-primary-50/60 text-center font-black outline-0 focus:bg-white focus:ring-2 focus:ring-primary-500`
+          // px-0 likewise beats its px-3.5, which left a 40px cell 12px of
+          // room: „110“ went in but only its first digit showed, and a child
+          // reported it could not type a number of more than one digit.
+          input.className = `${this.cellSize} min-w-0 px-0 bg-primary-50/60 text-center font-black outline-0 focus:bg-white focus:ring-2 focus:ring-primary-500`
           input.addEventListener("input", (event) => this.update(`${r},${c}`, event.target.value))
           td.append(input)
         } else {
@@ -143,10 +145,10 @@ export default class extends Controller {
   input(r, c, label) {
     const input = document.createElement("input")
     input.type = "text"
-    input.inputMode = "text"
+    input.inputMode = "none"
     input.autocomplete = "off"
     input.setAttribute("aria-label", label)
-    input.className = `block ${this.cellSize} min-w-0 bg-primary-50/60 text-center font-black outline-0 focus:bg-white focus:ring-2 focus:ring-inset focus:ring-primary-500`
+    input.className = `block ${this.cellSize} min-w-0 px-0 bg-primary-50/60 text-center font-black outline-0 focus:bg-white focus:ring-2 focus:ring-inset focus:ring-primary-500`
     input.addEventListener("input", (event) => this.update(`${r},${c}`, event.target.value))
     return input
   }

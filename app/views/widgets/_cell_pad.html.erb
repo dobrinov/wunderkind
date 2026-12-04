@@ -1,0 +1,21 @@
+<%# The keypad for a widget of boxes to type in (cell_pad_controller): the
+    boxes raise no system keyboard, these keys type into the one with the
+    focus. Rendered inside the widget's element, which carries the
+    cell-pad controller. %>
+<% key_action = "pointerdown->cell-pad#keepFocus touchend->cell-pad#tap click->cell-pad#press" %>
+<div class="@container w-full">
+  <div class="cell-pad" role="group" aria-label="<%= t("number_pad.keys") %>">
+  <% %w[1 2 3 4 5 6 7 8 9 0].each do |digit| %>
+    <button type="button" class="number-pad-key" data-action="<%= key_action %>" data-cell-pad-key-param="<%= digit %>"><%= digit %></button>
+  <% end %>
+  <button type="button" class="number-pad-key number-pad-key-quiet" data-action="<%= key_action %>" data-cell-pad-key-param="-"
+          aria-label="<%= t("number_pad.sign") %>">−</button>
+  <button type="button" class="number-pad-key number-pad-key-quiet" data-action="<%= key_action %>" data-cell-pad-key-param=","
+          aria-label="<%= t("number_pad.comma") %>">,</button>
+  <button type="button" class="number-pad-key number-pad-key-quiet" data-action="<%= key_action %>" data-cell-pad-key-param="/"
+          aria-label="<%= t("number_pad.fraction") %>">/</button>
+  <button type="button" class="number-pad-key number-pad-key-quiet" data-action="<%= key_action %>" data-cell-pad-key-param="backspace"
+          aria-label="<%= t("number_pad.backspace") %>">⌫</button>
+  <button type="button" class="number-pad-key number-pad-key-quiet whitespace-nowrap px-1 !text-sm" data-action="<%= key_action %>" data-cell-pad-key-param="next"><%= t("cell_pad.next") %> →</button>
+</div>
+</div>

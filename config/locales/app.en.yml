@@ -3170,6 +3170,8 @@ en:
       rematch:
         name: "Rematch"
         does: "A win against a friend who beat you in your last duel."
+  cell_pad:
+    next: "Next"
   number_pad:
     label: "Your answer"
     placeholder: "Your answer"

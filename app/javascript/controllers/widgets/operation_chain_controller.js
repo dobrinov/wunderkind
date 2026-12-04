@@ -89,11 +89,11 @@ export default class extends Controller {
         const key = `${index}.${place}`
         const input = document.createElement("input")
         input.type = "text"
-        input.inputMode = "numeric"
+        input.inputMode = "none"
         input.autocomplete = "off"
         input.setAttribute("aria-label", this.labelsValue.label
           .replace("%{chain}", index + 1).replace("%{place}", this.labelsValue.places?.[place] ?? place))
-        input.className = "size-full min-w-0 bg-transparent text-center text-xl font-black text-ink-800 outline-0 focus:bg-white focus:ring-2 focus:ring-inset focus:ring-primary-500"
+        input.className = "size-full min-w-0 px-0 bg-transparent text-center text-xl font-black text-ink-800 outline-0 focus:bg-white focus:ring-2 focus:ring-inset focus:ring-primary-500"
         input.value = this.values[key] ?? ""
         input.addEventListener("input", (event) => this.update(key, event.target.value))
         box.append(input)

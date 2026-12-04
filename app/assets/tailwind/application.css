@@ -901,6 +901,18 @@ body {
     &[data-number-pad-key-param="root"] { grid-area: kr; }
   }
 
+  /* The keys under a widget of boxes (widgets/_cell_pad): the digits in a row
+     of ten as on a ruler, the signs, delete and „next box“ under them, where
+     the widget is wide enough for ten 48px keys; two rows of five where it is
+     not (a phone, or the blanks widget's narrow column). A container query,
+     since the widget's width rather than the screen's decides. */
+  .cell-pad {
+    @apply mx-auto grid w-full max-w-xl grid-cols-5 gap-1.5 @min-[34rem]:grid-cols-10;
+
+    .number-pad-key { @apply min-h-12 text-xl; }
+    .number-pad-key-quiet { @apply @min-[34rem]:col-span-2; }
+  }
+
   /* A phone held upright: a word problem, the field, four rows of keys and
      „Отговори" did not fit an iPhone's 660px, and the answer button went
      below the fold. There the digits go in two rows of five, as on a ruler,
