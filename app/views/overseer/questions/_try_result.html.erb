@@ -1,0 +1,32 @@
+<%# What a try in the preview would have been graded: the practice feedback
+    card's band and chips, for an answer that was never stored.
+    locals: question, result (a Grading::Result, or :blank) %>
+<% if result == :blank %>
+  <p class="rounded-[14px] bg-amber-50 px-4 py-3 text-meta font-bold text-amber-900" role="alert">
+    <%= t(question.interactive? ? "answers.widget_unset" : "answers.blank") %>
+  </p>
+<% else %>
+  <% correct = result.correct %>
+  <div class="fb-card <%= correct ? "fb-correct" : "fb-wrong" %>" role="status">
+    <div class="fb-band">
+      <div class="min-w-0 flex-1">
+        <div class="fb-title"><%= t(correct ? "preview.try_correct" : "preview.try_wrong") %></div>
+        <div class="fb-sub"><%= t("preview.try_not_saved") %></div>
+      </div>
+    </div>
+    <% unless correct %>
+    <div class="fb-body">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div class="fb-chip fb-chip-yours">
+          <div class="fb-chip-label"><%= t("preview.try_given") %></div>
+          <div class="fb-chip-value"><%= math_value(result.display_value.presence || "—") %></div>
+        </div>
+        <div class="fb-chip fb-chip-correct">
+          <div class="fb-chip-label"><%= t("answers.correct_answer") %></div>
+          <div class="fb-chip-value"><%= math_value(Grading.correct_answer_display(question)) %></div>
+        </div>
+      </div>
+    </div>
+    <% end %>
+  </div>
+<% end %>

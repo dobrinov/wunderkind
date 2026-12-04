@@ -1492,7 +1492,15 @@ en:
     title: "Student's view"
     open: "👁 Preview"
     reviewer_only: "Reviewer only"
-    reviewer_hint: "Students never see this part. Nothing here can be answered."
+    reviewer_hint: "Students never see this part."
+    try_note: "Answer it to see how it is graded. Nothing is saved."
+    try_correct: "Would be marked right"
+    try_wrong: "Would be marked wrong"
+    try_not_saved: "A trial answer, saved nowhere."
+    try_given: "Answer given"
+    open_dialog: "Try the problem"
+    dialog_title: "The problem as a student sees it"
+    close: "Close"
   overseer:
     competitions:
       title: "Competitions"

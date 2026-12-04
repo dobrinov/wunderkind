@@ -33,7 +33,21 @@ module Overseer
       @question = Question.find(params[:id])
       @hint = @question.hint
 
-      render layout: "modal"
+      # A ticket's dialog asks for it as a frame and wants no page around it.
+      render layout: turbo_frame_request? ? false : "modal"
+    end
+
+    # An answer tried in the preview, graded by the real Grading and answered
+    # with the verdict in place of the preview's frame. Nothing is written:
+    # Grading is a pure function of the question and the response, and
+    # nothing else runs — no user_answer, no Elo, no XP, no streak.
+    def try
+      question = Question.includes(:possible_answers, :topics).find(params[:id])
+      raw = params.permit(:value, :state, selected_ids: [])
+      result = Grading.blank_response?(question: question, raw: raw) ? :blank : Grading.grade(question: question, raw: raw)
+
+      render turbo_stream: turbo_stream.update("question_preview", partial: "overseer/questions/student_preview",
+                                                                   locals: { question: question, hint: question.hint, result: result })
     end
 
     def new

@@ -78,6 +78,7 @@
         <%= t("overseer.inbox.unchanged") %>
       <% end %>
     </span>
+    <%= render "overseer/tickets/preview_dialog", question: question %>
     <%= link_to t("overseer.reports.edit"), edit_path, class: "button button-quiet" %>
   </footer>
 </section>

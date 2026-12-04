@@ -244,6 +244,8 @@ end
     resources :questions, except: [ :show, :destroy ] do
       member do
         get :preview
+        # An answer tried in the preview: graded, shown, never stored.
+        post :try
         post :hide
         post :retire
         post :restore

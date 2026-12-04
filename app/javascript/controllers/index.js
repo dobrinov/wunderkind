@@ -54,9 +54,11 @@ import CelebrationController from "./celebration_controller"
 import GoalFormController from "./goal_form_controller"
 import SampleChoiceController from "./sample_choice_controller"
 import PastPapersController from "./past_papers_controller"
+import DialogController from "./dialog_controller"
 
 const application = Application.start()
 application.register("flash", FlashController)
+application.register("dialog", DialogController)
 application.register("file-picker", FilePickerController)
 application.register("menu", MenuController)
 application.register("answer-form", AnswerFormController)

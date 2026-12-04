@@ -1,0 +1,96 @@
+<%# The question exactly as a student meets it, widget live, with the
+    reviewer's panel under it: the preview page, and the dialog a ticket opens
+    it in (overseer/tickets/_preview_dialog). locals: question, hint, result (a Grading::Result, :blank or nil) %>
+<div class="mx-auto flex w-full max-w-[660px] flex-col gap-4">
+  <%# --- Exactly what the student sees ------------------------------------ %>
+  <div class="practice-card">
+    <div class="practice-meta">
+      <% if (topic = question.topics.first) %>
+        <span class="topic-pill"><%= topic.name %></span>
+      <% end %>
+      <span class="level-label"><%= t("practice.level_label", name: RatingBand.new(question.elo).name) %></span>
+    </div>
+
+    <% if question.image %>
+      <div class="mb-6 flex justify-center overflow-hidden rounded-xl">
+        <%= image_tag question.image.file, alt: "" %>
+      </div>
+    <% end %>
+
+    <%= question_body(question, large: question.image.nil? && question.body_text.size < 60) %>
+
+    <%# The real controls, posting to #try: graded by the real Grading and
+        answered with the verdict here, with nothing written anywhere — no
+        answer, no Elo, no XP. Turbo replaces the frame from the stream, so
+        another go starts from the controls again. %>
+    <div class="mt-7">
+      <% if result %>
+        <%= render "overseer/questions/try_result", question: question, result: result %>
+      <% end %>
+      <%= form_with url: try_overseer_question_path(question), method: :post, class: ("mt-4" if result),
+                    data: { controller: "answer-form", action: "keydown->answer-form#keydown:capture" } do %>
+        <%= render "answers/inputs", question: question, numeric_answer: question.numeric_answer? %>
+      <% end %>
+      <p class="mt-3 text-meta font-semibold text-muted"><%= t("preview.try_note") %></p>
+    </div>
+  </div>
+
+  <% if hint&.reviewed? %>
+    <div class="flex flex-col gap-2" data-controller="hints" data-hints-ladder-value="<%= hint.ladder.to_json %>">
+      <div data-hints-target="list" class="flex flex-col gap-2"></div>
+      <div class="flex items-center gap-3">
+        <button type="button" data-hints-target="button" data-action="hints#reveal" class="button button-secondary"><%= t("hints.show") %></button>
+        <span class="text-xs text-muted"><%= t("hints.xp_note") %></span>
+      </div>
+    </div>
+  <% end %>
+
+  <%# --- Reviewer-only panel, never shown to a student -------------------- %>
+  <div class="rounded-xl border border-dashed border-primary-300 bg-primary-50/40 p-4 text-sm">
+    <div class="flex items-center gap-2 mb-3">
+      <span class="font-semibold text-primary-700">👁 <%= t("preview.reviewer_only") %></span>
+      <span class="text-xs text-ink-500"><%= t("preview.reviewer_hint") %></span>
+    </div>
+
+    <dl class="grid grid-cols-2 gap-x-4 gap-y-1.5">
+      <dt class="text-ink-500"><%= t("answers.correct_answer") %></dt>
+      <dd class="font-semibold"><%= Grading.correct_answer_display(question).presence || "—" %></dd>
+
+      <dt class="text-ink-500"><%= t("overseer.questions.elo") %></dt>
+      <dd class="font-mono"><%= question.elo %></dd>
+
+      <dt class="text-ink-500"><%= t("overseer.questions.answer_type") %></dt>
+      <dd><%= t("overseer.questions.answer_types.#{question.answer_type}") %></dd>
+
+      <dt class="text-ink-500"><%= t("overseer.questions.status") %></dt>
+      <dd><%= t("overseer.questions.statuses.#{question.status}") %></dd>
+
+      <dt class="text-ink-500"><%= t("overseer.questions.topics") %></dt>
+      <dd><%= question.topics.map(&:name).join(", ").presence || "—" %></dd>
+    </dl>
+
+    <% if question.explanation.present? %>
+      <div class="mt-3 pt-3 border-t border-primary-200">
+        <div class="text-ink-500 mb-1"><%= t("answers.explanation") %></div>
+        <div class="whitespace-pre-line"><%= math_text(question.explanation) %></div>
+      </div>
+    <% end %>
+
+    <% if hint.present? && hint.ladder.any? %>
+      <div class="mt-3 pt-3 border-t border-primary-200">
+        <div class="text-ink-500 mb-1">
+          <%= t("hints.title") %>
+          <span class="text-xs"><%= hint.reviewed? ? "(#{t('hints.approved')})" : "(#{t('hints.not_approved')})" %></span>
+        </div>
+        <ol class="list-decimal list-inside space-y-0.5">
+          <% hint.ladder.each { |rung| %><li><%= rung %></li><% } %>
+        </ol>
+      </div>
+    <% end %>
+
+    <div class="mt-3 pt-3 border-t border-primary-200 flex gap-2">
+      <%= link_to t("overseer.questions.edit"), edit_overseer_question_path(question), class: "button button-secondary", data: { turbo_frame: "_top" } %>
+      <%= link_to t("hints.title"), overseer_question_hint_path(question), class: "button button-secondary", data: { turbo_frame: "_top" } %>
+    </div>
+  </div>
+</div>

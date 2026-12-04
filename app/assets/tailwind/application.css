@@ -1813,7 +1813,7 @@ body {
      held still while a modal dialog is open, the list keeps its own scroll to
      itself, and on a narrow screen the dialog takes nearly the whole of it,
      with the notes at a size a child reads without squinting. */
-  html:has(dialog.changelog-dialog[open], dialog.intro-dialog[open], dialog.coin-dialog[open], dialog.install-dialog[open]) { overflow: hidden; }
+  html:has(dialog.changelog-dialog[open], dialog.intro-dialog[open], dialog.coin-dialog[open], dialog.install-dialog[open], dialog.question-dialog[open]) { overflow: hidden; }
 
   .changelog-body { overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
 
@@ -2219,6 +2219,25 @@ body {
     @apply flex w-full cursor-pointer flex-col gap-2 border-0 border-t border-ink-100 bg-transparent px-5 py-3.5 text-left hover:bg-ink-25;
 
     &:first-child { @apply border-t-0; }
+  }
+
+  /* A reported question opened from its ticket (overseer/tickets/_preview_dialog):
+     the changelog's shape, wide enough for the practice card and its widget,
+     the header fixed and the problem scrolling under it. */
+  .question-dialog {
+    @apply m-auto w-[min(760px,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] flex-col overflow-hidden rounded-[20px] border-0 bg-ink-50 p-0 text-ink-900 shadow-2xl;
+
+    &[open] { @apply flex; }
+    &::backdrop { background: rgb(17 16 46 / 0.55); }
+  }
+
+  .question-dialog-head {
+    @apply flex shrink-0 items-center gap-3 border-b border-ink-100 bg-white px-5 py-3;
+  }
+
+  .question-dialog-body {
+    @apply min-h-0 flex-auto overflow-y-auto p-4 sm:p-5;
+    overscroll-behavior: contain;
   }
 
   .coin-dialog, .install-dialog {
