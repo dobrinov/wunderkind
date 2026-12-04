@@ -16,6 +16,11 @@
           aria-label="<%= t("number_pad.fraction") %>">/</button>
   <button type="button" class="number-pad-key number-pad-key-quiet" data-action="<%= key_action %>" data-cell-pad-key-param="backspace"
           aria-label="<%= t("number_pad.backspace") %>">⌫</button>
-  <button type="button" class="number-pad-key number-pad-key-quiet whitespace-nowrap px-1 !text-sm" data-action="<%= key_action %>" data-cell-pad-key-param="next"><%= t("cell_pad.next") %> →</button>
+  <%# The word only where the key is two columns wide; a fifth of a narrow
+      widget holds the arrow and no more. %>
+  <button type="button" class="number-pad-key number-pad-key-quiet gap-1.5 whitespace-nowrap" data-action="<%= key_action %>" data-cell-pad-key-param="next"
+          aria-label="<%= t("cell_pad.next") %>">
+    <span class="hidden text-ui @min-[34rem]:inline" aria-hidden="true"><%= t("cell_pad.next") %></span><span aria-hidden="true">→</span>
+  </button>
 </div>
 </div>
