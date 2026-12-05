@@ -883,6 +883,16 @@ en:
       student: "Student"
       parent: "Parent"
   parents:
+    sprint_pitch:
+      title: "A new Sprint starts today"
+      lead: "The Sprint is a weekly race between the children on Wunderkind, Monday to Sunday. The top three on Sunday win a medal."
+      lead_steps: "The Sprint is a weekly race between the children on Wunderkind, Monday to Sunday. Every day a child has %{energy} ⚡ energy for problems, so the winner is not who stays longest but who comes back every day. The top three on Sunday win a medal."
+      why: "It gives children their own reason to come back and solve problems every day, without you reminding them."
+      privacy: "Other children see only a nickname. The name shows only if you allow it."
+      join: "Sign %{name} up"
+      join_hint: "You switch into the child's profile and they choose how to appear in the Sprint."
+      own_login: "%{name} will see the invitation on signing in today."
+      later: "Not now"
     shell:
       nav_label: "The family"
       children: "Children"
@@ -1469,8 +1479,11 @@ en:
       join: "Join the sprint"
       you: "You?"
       later: "Not now"
-      podium_title: "The medals for week %{number} are in"
-      podium_sub: "The new week started from zero for everyone. The next medals could be yours."
+      podium_title: "The medals for week %{number}"
+      monday_title: "A new Sprint starts today!"
+      monday_lead: "Everybody starts from zero. Race other children: solve problems, collect points and overtake the runners ahead of you. The top three on Sunday win a medal."
+      monday_lead_steps: "Everybody starts from zero. Race other children: solve problems, collect steps and overtake the runners ahead of you. The top three on Sunday win a medal."
+      monday_energy: "Every day you get %{energy} ⚡ energy. The winner is not who stays longest but who comes back every day."
       join_week: "Join from this week"
     passed:
       title:

@@ -23,9 +23,12 @@ module Leaderboards
 
   ZONE = "Europe/Sofia"
   WEEK = 7.days
-  # „Не сега“ on the invitation keeps it away this long (the Monday podium
-  # card still shows).
+  # „Не сега“ on the invitation keeps it away this long (the Monday card
+  # still shows).
   INVITE_PAUSE = 14.days
+  # A parent's „Не сега“ on the Monday card (sprint_pitch_for_parent) keeps
+  # it away for the rest of that Monday only: the next week is a new race.
+  PARENT_PITCH_PAUSE = 6.days
 
   module_function
 
@@ -119,24 +122,43 @@ module Leaderboards
     Change.new(places: previous - entry.rank, rank: entry.rank, ahead: entry.rank > 1 ? standings[entry.rank - 2] : nil)
   end
 
-  # What „Днес“ invites a student who is not on the board with: the race
-  # with a ghost lane for them, or — on a Monday, and even after „Не сега“ —
-  # last week's podium. Nil when the student is on the board, may not see it
-  # yet (FeatureVisibility) or there is nothing to show.
+  # What „Днес“ invites a student who is not on the board with: on a Monday,
+  # the new week's pitch (with last week's podium when there is one), shown
+  # whatever FeatureVisibility says and even after „Не сега“; any other day
+  # the race with a ghost lane for them. Nil when the student is on the
+  # board, may not see it yet, said „Не сега“ or there is nothing to show.
   def invitation(user, visibility:, at: nil)
-    return unless user.student? && !user.on_leaderboard? && visibility.presented?(:leaderboards)
+    return unless user.student? && !user.on_leaderboard?
 
     at ||= Time.current
-    paused = user.leaderboard_invite_dismissed_at && user.leaderboard_invite_dismissed_at > INVITE_PAUSE.ago
-    if Time.use_zone(ZONE) { at.in_time_zone.monday? }
+    # Monday is when everybody starts from zero, so every student hears
+    # about it then — a child who has not met the Sprint yet and one who
+    # said „Не сега“ alike (asked for by the owner, 2026-12-05) — with last
+    # week's podium when there is one.
+    if monday?(at)
       podium = Award.medals.where(game: LeaderboardAwards::GAME, period_start: (week_start(at) - WEEK).to_date).
         includes(:user).order(:tier).select { |medal| medal.user.on_leaderboard? }
-      return [ :podium, podium ] if podium.any?
+      return [ :monday, podium ]
     end
-    return if paused
+    return unless visibility.presented?(:leaderboards)
+    return if user.leaderboard_invite_dismissed_at && user.leaderboard_invite_dismissed_at > INVITE_PAUSE.ago
 
     standings = self.standings
     standings.any? ? [ :race, standings ] : nil
+  end
+
+  def monday?(at = nil) = Time.use_zone(ZONE) { (at || Time.current).in_time_zone.monday? }
+
+  # The parent's Monday card on „Семейство“: the children who are not in the
+  # Sprint, or nil when there is nothing to say (not a Monday, every child in,
+  # or the parent said „Не сега“ today).
+  def pitch_children_for(parent, at: nil)
+    at ||= Time.current
+    return unless monday?(at)
+    return if parent.leaderboard_invite_dismissed_at && parent.leaderboard_invite_dismissed_at > PARENT_PITCH_PAUSE.ago(at)
+
+    children = parent.children.where(role: :student).order(:name).reject(&:on_leaderboard?)
+    children.presence
   end
 
   # About how many correct answers a number of points is for this student:

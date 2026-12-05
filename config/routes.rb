@@ -221,6 +221,8 @@ end
     end
     resources :goals, only: [ :destroy ]
     resources :parent_assignments, only: [ :destroy ]
+    # „Не сега“ on Monday's Sprint card on „Семейство“.
+    post "sprint/later", to: "sprint_pitches#later", as: :later_sprint_pitch
     # Inviting another parent (by email or by a code read out loud), and the
     # code box for the parent on the other end.
     resources :family_invitations, only: [ :create, :destroy ], param: :token do

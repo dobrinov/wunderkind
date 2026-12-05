@@ -37,14 +37,21 @@ module ApplicationHelper
     end
   end
 
-  # „Двубой" is in the menu once the child plays — or whenever somebody is
-  # waiting on them there: a friend request or an invitation from another
-  # child must not sit behind a tab the child has not been shown yet.
+  # „Игри" is in the menu once the child plays, or races in the Sprint — or
+  # whenever somebody is waiting on them there: a friend request or an
+  # invitation from another child must not sit behind a tab the child has not
+  # been shown yet. It opens on „Спринт" (the owner's call, 2026-12-05), except
+  # while somebody is waiting, when it opens where they are waiting.
   def duel_nav_item
     waiting = duel_waiting_count
-    return unless visibility.prominent?(:duel) || waiting.positive?
+    return unless visibility.prominent?(:duel) || current_user.on_leaderboard? || waiting.positive?
 
-    { key: :duel, name: t("nav.duel"), icon: :duel, path: challenges_path, active: duel_active?, count: waiting }
+    path =
+      if waiting.zero? then leaderboard_path
+      elsif Friendship.awaiting(current_user).count == waiting then friends_path
+      else challenges_path
+      end
+    { key: :duel, name: t("nav.duel"), icon: :duel, path: path, active: duel_active?, count: waiting }
   end
 
   # Reports with something from the team this student has not read yet. On

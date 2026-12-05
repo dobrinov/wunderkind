@@ -6,14 +6,15 @@
     The heading is the same on all three, with no line under it: each tab used
     to carry its own subtitle (or none), so the tabs jumped up and down the
     page as you switched between them. The count is friend requests waiting
-    for an answer. %>
+    for an answer. „Спринт" comes first because it is where „Игри" opens
+    (ApplicationHelper#duel_nav_item). %>
 <% waiting = Friendship.awaiting(current_user).count %>
 <h1 class="text-page font-black tracking-[-.02em]"><%= t("challenges.title") %></h1>
 <nav class="segmented segmented-fill" aria-label="<%= t("nav.duel") %>">
+  <%= link_to t("nav.leaderboard"), leaderboard_path, class: ("is-active" if active == :leaderboard), "aria-current": ("page" if active == :leaderboard) %>
   <%= link_to t("duel.tabs.rooms"), challenges_path, class: ("is-active" if active == :rooms), "aria-current": ("page" if active == :rooms) %>
   <%= link_to friends_path, class: ("is-active" if active == :friends), "aria-current": ("page" if active == :friends) do %>
     <%= t("nav.friends") %>
     <% if waiting.positive? %><span class="nav-count"><%= waiting %></span><% end %>
   <% end %>
-  <%= link_to t("nav.leaderboard"), leaderboard_path, class: ("is-active" if active == :leaderboard), "aria-current": ("page" if active == :leaderboard) %>
 </nav>

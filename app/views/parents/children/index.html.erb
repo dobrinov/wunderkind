@@ -61,6 +61,7 @@
       <%= render "parents", family_parents: @family_parents, shared_children: @shared_children, invitations: @invitations,
                             child_count: @overviews.size, children_names: @overviews.map { |overview| overview.child.name }.to_sentence %>
     <% else %>
+      <%= render "sprint_pitch", children: @sprint_children if @sprint_children %>
       <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" id="children">
         <% @overviews.each do |overview| %>
           <%= render "child_card", overview: overview %>

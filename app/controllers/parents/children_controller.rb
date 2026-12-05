@@ -17,6 +17,8 @@ module Parents
       @overviews = current_user.children.order(:name).map { |child| ChildOverview.new(child) }
       load_family if @overviews.any?
       load_shell
+      # Monday's Sprint card: the children not racing yet (Leaderboards).
+      @sprint_children = Leaderboards.pitch_children_for(current_user) if @family_tab == "children"
     end
 
     # A child's page is what a parent comes to do: give problems for today, an

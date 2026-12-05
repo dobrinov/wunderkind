@@ -22,7 +22,10 @@ class ChildSessionsController < AuthenticatedController
       child.logged_in!(via: "switch") unless impersonating?
       # The managed child's sign-in, as far as analytics is concerned.
       track :login, role: child.role, via: "switch"
-      redirect_to home_path, notice: t("child_session.switched", name: child.name)
+      # The Monday card on „Семейство“ hands the device over straight to the
+      # Sprint's join page, where the child picks how to be shown.
+      destination = params[:to] == "sprint" ? new_leaderboard_join_path : home_path
+      redirect_to destination, notice: t("child_session.switched", name: child.name)
     end
   end
 

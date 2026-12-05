@@ -1,0 +1,36 @@
+<%# Monday on „Семейство“: a new Sprint starts and some children are not in
+    it (Leaderboards.pitch_children_for). The child hears „race other
+    children“ on „Днес“; a parent hears why it helps: the energy caps each
+    day, so the week is won by coming back daily, not by long sittings. A
+    child without a login of their own is one tap away — the button switches
+    in and lands on the join page, where the child picks how to be shown; a
+    child with their own login gets the invitation on their own „Днес“.
+    locals: children (students not on the board) %>
+<% switchable = signed_in_user.switchable_children.where(id: children.map(&:id)).pluck(:id) %>
+<section class="card mb-4 flex flex-col gap-3.5 p-5" id="sprint-pitch" aria-labelledby="sprint-pitch-title">
+  <div class="flex flex-col gap-1.5">
+    <h2 id="sprint-pitch-title" class="text-xl font-black">🏁 <%= t("parents.sprint_pitch.title") %></h2>
+    <p class="text-ui font-bold leading-snug text-ink-700">
+      <%= Leaderboards.steps? ? t("parents.sprint_pitch.lead_steps", energy: Steps::ENERGY_PER_DAY) : t("parents.sprint_pitch.lead") %>
+    </p>
+    <p class="rounded-[12px] bg-primary-50 px-3 py-2.5 text-ui font-extrabold text-primary-900"><%= t("parents.sprint_pitch.why") %></p>
+    <p class="text-meta font-bold text-muted"><%= t("parents.sprint_pitch.privacy") %></p>
+  </div>
+  <ul class="flex flex-col gap-2">
+    <% children.each do |child| %>
+      <li class="flex flex-wrap items-center gap-3">
+        <%= person_avatar(child, size: "size-9 text-base") %>
+        <% if switchable.include?(child.id) %>
+          <%= button_to t("parents.sprint_pitch.join", name: child.name), switch_child_path(child, to: "sprint"),
+                        class: "button button-primary", form_class: "flex-1" %>
+        <% else %>
+          <span class="flex-1 text-ui font-bold text-ink-700"><%= t("parents.sprint_pitch.own_login", name: child.name) %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+  <% if switchable.any? %>
+    <p class="text-meta font-bold text-muted"><%= t("parents.sprint_pitch.join_hint") %></p>
+  <% end %>
+  <%= button_to t("parents.sprint_pitch.later"), parents_later_sprint_pitch_path, class: "link-cta text-sm text-ink-500", form_class: "flex justify-center" %>
+</section>

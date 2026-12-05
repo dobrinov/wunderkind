@@ -38,6 +38,7 @@ describe "Navigation", type: :request do
 
   describe "a student's menu" do
     it "starts a new student on three places, without „Игри“" do
+      student.update!(leaderboard_name: nil)
       sign_in student
       get "/home"
 
@@ -45,6 +46,14 @@ describe "Navigation", type: :request do
         response.body.scan("<span>#{I18n.t(key)}</span>").length.should eq(2)
       end
       response.body.should_not include("<span>#{I18n.t("nav.duel")}</span>")
+    end
+
+    it "gives „Игри“ to a student who races in the Sprint, opening on it" do
+      sign_in student
+      get "/home"
+
+      response.body.scan("<span>#{I18n.t("nav.duel")}</span>").length.should eq(2)
+      response.body.should include(%(href="#{leaderboard_path}"))
     end
 
     it "lists the same four places in the header and the tab bar, in the same words" do
