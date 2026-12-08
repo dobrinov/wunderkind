@@ -151,5 +151,26 @@ describe "The end of a session", type: :request do
       response.body.should include(I18n.t("steps.energy_out"), "xp-pill")
       response.body.should_not include("👟")
     end
+
+    it "shows the energy to a newcomer who joined the board before the Sprint was presented" do
+      student.update!(show_all_features: false, nickname: "Смел Делфин", leaderboard_name: "nickname")
+      FeatureVisibility.for(student).presented?(:leaderboards).should be(false)
+      assignment = session_of(2)
+      sign_in student
+      answer_all(assignment, %w[5 5])
+      follow_redirect!
+
+      response.body.should include(I18n.t("steps.energy_of", left: Steps::ENERGY_PER_DAY - 2, total: Steps::ENERGY_PER_DAY))
+    end
+
+    it "keeps the energy from a newcomer who is neither racing nor shown the Sprint" do
+      student.update!(show_all_features: false, leaderboard_name: nil)
+      assignment = session_of(2)
+      sign_in student
+      answer_all(assignment, %w[5 5])
+      follow_redirect!
+
+      response.body.should_not include(I18n.t("steps.energy_of", left: Steps::ENERGY_PER_DAY - 2, total: Steps::ENERGY_PER_DAY))
+    end
   end
 end

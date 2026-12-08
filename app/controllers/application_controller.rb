@@ -143,11 +143,15 @@ class ApplicationController < ActionController::Base
   end
 
   # Whether this student is shown steps and energy (Steps): from the first
-  # week raced on them, and only once the Sprint itself is presented.
+  # week raced on them, once the Sprint is presented or the student is racing
+  # in it. A student can join before FeatureVisibility presents the Sprint
+  # (Monday's invitation asks everybody), and one who races without seeing the
+  # energy just watches the XP climb while the place on the board stands still.
   def sprint_energy?
     return @sprint_energy if defined?(@sprint_energy)
 
-    @sprint_energy = current_user&.student? && Steps.live? && visibility.presented?(:leaderboards)
+    @sprint_energy = current_user&.student? && Steps.live? &&
+      (current_user.on_leaderboard? || visibility.presented?(:leaderboards))
   end
 
   # Answers the dialog for the login and for every profile reached through it,
