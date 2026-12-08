@@ -7,8 +7,9 @@
 <% other = race.target %>
 <% leading = me.rank == 1 %>
 <% left, right = leading ? [ other, me ] : [ me, other ] %>
-<%# With the day's energy spent, answers no longer move the student on the
-    board, so the card says when they can again instead of asking for a run. %>
+<%# With the day's energy spent, answers move the student only a quarter as
+    far (Steps::TIRED_RATE), so the card says so and when the energy is back
+    instead of asking for a run. %>
 <% resting = sprint_energy? && Steps.energy_left(current_user).zero? %>
 <% fill = (left.points.to_f / [ right.points, 1 ].max * 100).clamp(0, 100).round %>
 <div class="flex flex-wrap items-center gap-4.5 rounded-[20px] bg-primary-900 p-5 text-white shadow-[0_4px_0_var(--color-primary-950)]">

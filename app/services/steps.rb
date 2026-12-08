@@ -10,8 +10,13 @@
 # day's problems well, not sitting longest.
 #
 # Energy limits the Sprint and nothing else. Once it has run out practice goes
-# on exactly as before, XP, streaks, coins and goals included; the answers just
-# stop moving the student on the board until tomorrow.
+# on exactly as before, XP, streaks, coins and goals included, and an answer
+# still moves the student on the board, but tired: it pays TIRED_RATE of its
+# steps and spends nothing. A hard stop at the last energy told the students
+# who practise most that the rest of their evening did not count (in the first
+# week one gave 64 answers after it with nothing to show on the board); a
+# quarter still counts, and is too little for a long sitting to run away with
+# the week.
 #
 # Every activity that pays steps has a rule in RULES. An answer (`energy`
 # positive) spends energy and pays its XP at the rule's rate, which already
@@ -30,6 +35,8 @@ module Steps
   # earned or shown, and the board stays on XP (Leaderboards.ledger).
   START = Date.new(2026, 12, 7)
   ENERGY_PER_DAY = 30
+  # What an answer pays, as a share of its steps, once the day's energy is spent.
+  TIRED_RATE = 0.25
 
   Rule = Struct.new(:energy, :rate, keyword_init: true)
   RULES = {
@@ -66,20 +73,22 @@ module Steps
     rule = RULES[reason]
     return 0 unless rule && xp.positive? && live?
 
-    if rule.energy.positive?
-      return 0 if energy_left(user) < rule.energy
+    rate, energy = rule.rate, rule.energy
+    if energy.positive?
+      rate, energy = rate * TIRED_RATE, 0 if energy_left(user) < energy
     else
       return 0 unless charged?(user, source)
     end
 
-    amount = (xp * rule.rate).round
+    amount = (xp * rate).round
     return 0 unless amount.positive?
 
-    user.step_events.create!(amount: amount, energy: rule.energy, reason: reason, source: source)
+    user.step_events.create!(amount: amount, energy: energy, reason: reason, source: source)
     amount
   end
 
-  # Whether the answers a bonus is for spent energy.
+  # Whether the answers a bonus is for spent energy. Tired answers spent none,
+  # so a session or duel played wholly on them pays no bonus.
   def charged?(user, source)
     scope = user.step_events.charged
     case source

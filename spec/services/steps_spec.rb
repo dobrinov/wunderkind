@@ -40,16 +40,31 @@ RSpec.describe Steps do
     outcome.steps_earned.should eq(outcome.xp_earned)
   end
 
-  it "stops paying steps when the day's energy is spent, and leaves XP alone" do
+  it "pays a quarter of the steps once the day's energy is spent, spends nothing, and leaves XP alone" do
     StepEvent.create!(user:, amount: 300, energy: Steps::ENERGY_PER_DAY, reason: "answer")
     assignment = session_of(1)
 
     outcome = answer(assignment)
 
     outcome.xp_earned.should be > Xp::SESSION_BONUS
-    outcome.steps_earned.should eq(0)
-    # Nor the bonus: the session it is for spent no energy.
-    user.step_events.count.should eq(1)
+    answer_xp = outcome.xp_earned - Xp::SESSION_BONUS
+    outcome.steps_earned.should eq((answer_xp * Steps::TIRED_RATE).round)
+    tired = user.step_events.order(:id).last
+    tired.should have_attributes(reason: "answer", energy: 0, amount: outcome.steps_earned)
+    # No bonus: the session it is for spent no energy.
+    user.step_events.where(reason: "session_completed").should be_empty
+    described_class.energy_left(user).should eq(0)
+  end
+
+  it "spends the last energy at the full rate and only the answer after it tired" do
+    StepEvent.create!(user:, amount: 300, energy: Steps::ENERGY_PER_DAY - 1, reason: "answer")
+    assignment = session_of(3)
+
+    first = answer(assignment)
+    second = answer(assignment)
+
+    first.steps_earned.should eq(first.xp_earned)
+    second.steps_earned.should eq((second.xp_earned * Steps::TIRED_RATE).round)
     described_class.energy_left(user).should eq(0)
   end
 
@@ -99,7 +114,9 @@ RSpec.describe Steps do
       mine = challenge.participant_for(user).reload
       described_class.for_participant(mine).should eq(mine.xp_earned)
       user.step_events.where(reason: "challenge_won").count.should eq(1)
-      guest.step_events.where.not(reason: "answer").should be_empty
+      # The tired guest's answers pay a quarter and spend nothing, so the result pays no bonus.
+      guest.step_events.where(reason: "challenge_answer").pluck(:energy).uniq.should eq([ 0 ])
+      guest.step_events.where(reason: %w[challenge_won challenge_drawn challenge_played]).should be_empty
     end
   end
 end

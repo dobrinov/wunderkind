@@ -140,7 +140,7 @@ describe "The end of a session", type: :request do
       response.body.should include(I18n.t("steps.energy_of", left: Steps::ENERGY_PER_DAY - 2, total: Steps::ENERGY_PER_DAY))
     end
 
-    it "says on the feedback card when the energy has run out, and still pays XP" do
+    it "says on the feedback card when the energy has run out, and pays XP and tired steps" do
       student.update!(feedback_after_answer: true)
       StepEvent.create!(user: student, amount: 300, energy: Steps::ENERGY_PER_DAY, reason: "answer")
       assignment = session_of(2)
@@ -148,8 +148,8 @@ describe "The end of a session", type: :request do
       post "/questions/#{assignment.assignment_questions.first.id}/answer", params: { value: "5" }
       follow_redirect!
 
-      response.body.should include(I18n.t("steps.energy_out"), "xp-pill")
-      response.body.should_not include("👟")
+      response.body.should include(I18n.t("steps.energy_out"), "xp-pill", "👟")
+      student.step_events.order(:id).last.energy.should eq(0)
     end
 
     it "shows the energy to a newcomer who joined the board before the Sprint was presented" do

@@ -263,9 +263,9 @@ en:
     energy: "Energy"
     energy_of: "%{left} of %{total}"
     energy_refill: "Refills at midnight."
-    energy_out: "Your Sprint energy is used up for today. Practise as much as you like: XP keeps adding up, and steps are back tomorrow."
+    energy_out: "Your energy is used up for today. Practise as much as you like: XP adds up as always, and every problem earns ¼ of its steps until the energy refills at midnight."
     energy_card_title: "Energy for today"
-    how: "Every problem spends 1 ⚡ and earns steps in the Sprint: more for a harder problem solved right. There are %{count} ⚡ a day and they refill at midnight, so the Sprint is won by coming every day, not by long hours in one go. Practice and XP have no limit."
+    how: "Every problem spends 1 ⚡ and earns steps in the Sprint: more for a harder problem solved right. There are %{count} ⚡ a day and they refill at midnight. Once they are used up, problems earn ¼ of their steps, so the Sprint is won by coming every day, not by long hours in one go. Practice and XP have no limit."
     coming_title: "From Monday the Sprint is run in steps"
     coming: "Every problem will earn steps, and every day there will be %{count} ⚡ energy for them. So every day counts, and sitting for hours gives no head start."
   summary:
@@ -1456,7 +1456,7 @@ en:
       next_place: "Next target: place %{place}"
       beat: "Overtake %{name}"
       lead_line: "%{name} is %{points} behind you. To the finish: %{left}."
-      rest_line: "%{points} to the next place. Your energy for today is used up: tomorrow you get %{count} ⚡ again and run on."
+      rest_line: "%{points} to the next place. Your energy for today is used up: problems earn ¼ of their steps, and tomorrow you get %{count} ⚡ again."
       behind_line:
         one: "%{points} more, about 1 problem, and you are ahead."
         other: "%{points} more, about %{count} problems, and you are ahead."
