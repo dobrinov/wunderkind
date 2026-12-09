@@ -1,0 +1,28 @@
+<%# A picture answer shown back as the pictures: the scene, then the tiles with
+    the right one ringed green and the one tapped, if it was not right, ringed
+    red and struck. The mark is in a word as well as the colour. With no answer
+    to show (a skip, or the question inside a report's thread) only the right
+    tile is marked. locals: question, answer (nil for none) %>
+<% params = question.grading["params"] || {} %>
+<% right = question.grading.dig("solution", "tile").to_s %>
+<% chosen = (answer && !answer.skipped? && answer.response.is_a?(Hash) && answer.response.dig("state", "tile")).to_s %>
+<% layout = params["layout"].presence || "row" %>
+<div class="pic-widget pic-review">
+  <% if params["scene"].present? %>
+    <div class="pic-scene"><%= picture(params["scene"]) %></div>
+  <% end %>
+  <div class="pic-tiles pic-tiles-<%= layout %>">
+    <% if layout == "cross" %><span class="pic-center"><%= picture(params["center"]) %></span><% end %>
+    <% if layout == "queue" && params["lead"] %><span class="pic-lead"><%= picture(params["lead"]) %></span><% end %>
+    <% Array(params["tiles"]).each do |tile| %>
+      <% id = tile["id"].to_s %>
+      <% cell = tile["cell"].to_i %>
+      <% mark = id == right ? "is-right" : (id == chosen ? "is-wrong" : nil) %>
+      <span class="pic-tile<%= " pic-tile-plain" if tile["plain"] %> <%= mark %>"
+            <% if cell.positive? %>style="grid-area: <%= ((cell - 1) / 3) + 1 %> / <%= ((cell - 1) % 3) + 1 %>"<% end %>>
+        <%= picture(tile["pic"]) %>
+        <% if mark %><span class="pic-mark"><%= t(mark == "is-right" ? "widgets.picture_choice_right" : "widgets.picture_choice_yours") %></span><% end %>
+      </span>
+    <% end %>
+  </div>
+</div>

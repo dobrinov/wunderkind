@@ -11,11 +11,18 @@ module WidgetAnswersHelper
   # solution and state keep the boxes under.
   DRAWN_ANSWERS = { "grid_fill" => "cells", "operation_chain" => "values", "box_diagram" => "values" }.freeze
 
+  # A picture answer (picture_choice) is drawn back too, as its pictures with
+  # the right one ringed, but it is one tile rather than a set of boxes.
   def drawn_answer?(question)
+    question.interactive? && (boxed_answer?(question) || question.widget_type == "picture_choice")
+  end
+
+  def boxed_answer?(question)
     question.interactive? && DRAWN_ANSWERS.key?(question.widget_type)
   end
 
-  # answers/_grid_fill_review, answers/_operation_chain_review, answers/_box_diagram_review.
+  # answers/_grid_fill_review, answers/_operation_chain_review, answers/_box_diagram_review,
+  # answers/_picture_choice_review.
   def drawn_answer_partial(question) = "answers/#{question.widget_type}_review"
 
   # Each asked-for box (a grid's "r,c", a chain's "0.tl") with what was
@@ -36,7 +43,7 @@ module WidgetAnswersHelper
   # One line for a list row: the answer as written, or for a table „4 от 5
   # клетки".
   def answer_value(question, answer)
-    return math_value(answer.value) unless drawn_answer?(question) && !answer.skipped?
+    return math_value(answer.value) unless boxed_answer?(question) && !answer.skipped?
 
     boxes = answer_boxes(question, answer)
     t("answers.grid_cells_right", right: boxes.count { |_, box| box[:right] }, total: boxes.size)
@@ -45,7 +52,7 @@ module WidgetAnswersHelper
   # Whether the struck-through style suits the line `answer_value` shows: a
   # count of cells is a sentence, not a value that was wrong.
   def struck_answer?(question, answer)
-    !fraction_value?(answer.value) && !drawn_answer?(question)
+    !fraction_value?(answer.value) && !boxed_answer?(question)
   end
 
   # Where the squares, signs and arrows of an operation chain go — the same

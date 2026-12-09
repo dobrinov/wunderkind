@@ -52,7 +52,7 @@ module Widgets
   # back to the real ids before it is graded or stored — so the stored state,
   # the history and every past answer keep the ids the problem file has.
   MASKED = { "ordering" => %w[items], "matcher" => %w[left right], "multi_select" => %w[options],
-             "equal_parts" => %w[segments angles] }.freeze
+             "equal_parts" => %w[segments angles], "picture_choice" => %w[tiles] }.freeze
 
   def mask_token(question_id, id)
     OpenSSL::HMAC.hexdigest("SHA256", Rails.application.secret_key_base, "widget:#{question_id}:#{id}")[0, 12]
@@ -86,6 +86,7 @@ module Widgets
     when "multi_select" then state.merge("selected" => Array(state["selected"]).map(&id))
     when "matcher" then state.merge("pairs" => (state["pairs"] || {}).to_h { |left, right| [ id.(left), id.(right) ] })
     when "equal_parts" then state.merge("parts" => Array(state["parts"]).map(&id))
+    when "picture_choice" then state.merge("tile" => id.(state["tile"]))
     end
   end
 
@@ -101,7 +102,18 @@ module Widgets
     when "multi_select" then state.merge("selected" => Array(state["selected"]).map(&token))
     when "matcher" then state.merge("pairs" => (state["pairs"] || {}).to_h { |left, right| [ token.(left), token.(right) ] })
     when "equal_parts" then state.merge("parts" => Array(state["parts"]).map(&token))
+    when "picture_choice" then state.merge("tile" => token.(state["tile"]))
     end
+  end
+
+  # A picture tile by what it is called aloud („7“, „котето“), or by its place
+  # when it has no name (a pencil, a glass): „картинка 2“.
+  def tile_name(params, id)
+    tiles = Array(params["tiles"])
+    index = tiles.index { |tile| tile["id"].to_s == id.to_s }
+    return id.to_s if index.nil?
+
+    tiles[index]["say"].presence || "картинка #{index + 1}"
   end
 
   # A part of a figure by its name: "AM" for a segment, "∠ACM" for an angle.
@@ -682,6 +694,21 @@ module Widgets
       solution_display: ->(solution, params) {
         Array(solution["parts"]).map { |id| Widgets.part_name(params, id) }.join(", ")
       }
+    ),
+
+    # --- tapping a picture -----------------------------------------------------
+    # The preschool widget: the question is a picture and the answer is a
+    # picture to tap, for a child who can count the apples but cannot read
+    # „на втория ред“. One tile is right. The pictures are data (scene and
+    # tiles, drawn by PicturesHelper), so a tapped tile is an id like any
+    # other, masked on the page.
+    "picture_choice" => Definition.new(
+      key: "picture_choice",
+      checker: ->(solution, state, _params) {
+        state["tile"].present? && state["tile"].to_s == solution["tile"].to_s
+      },
+      display: ->(state, params) { Widgets.tile_name(params, state["tile"]) },
+      solution_display: ->(solution, params) { Widgets.tile_name(params, solution["tile"]) }
     )
   }.freeze
 

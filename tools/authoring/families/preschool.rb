@@ -1,6 +1,7 @@
 # Задачи за подготвителната група: броене, повече и по-малко, събиране и
-# изваждане до 10 с картинки, съседни числа, наредба, редици и „кое не е от
-# групата“.
+# изваждане до 10 с картинки и съседни числа, answered on the number pad or
+# with a word. The problems answered by tapping a picture are in
+# preschool_pictures*.rb.
 #
 # The bank used to start at 600 on purpose (see interactive_early.rb): that
 # was the floor every new student started from, and nothing sat below the
@@ -270,127 +271,7 @@ Authoring.family "pre.number_neighbours", topic: "Числа и редици", a
   )
 end
 
-# ---------------------------------------------------------------- Наредба ---
-
-Authoring.family "pre.queue_place", topic: "Логически задачи", area: "preschool", variants: 8,
-                 rungs: Preschool::PRE do |c|
-  size = c.by_level([ 3, 3, 4, 5, 5, 6 ])
-  queue = c.sample(Preschool::ANIMALS, size)
-  line = queue.map(&:emoji).join(" ")
-  intro = "Животните чакат на опашка. Първото е най-отляво."
-
-  case c.level
-  when 0..3
-    place = c.level.zero? ? c.int(0..1) : c.int(0..(size - 1))
-    target = queue[place]
-    text = "#{intro} Кое животно е #{Preschool::ORDINALS[place]}?"
-    options = c.options(target.name, (queue - [ target ]).map(&:name))
-    answer = target.name
-    steps = [ "Броим отляво: #{queue.first(place + 1).each_with_index.map { |a, i| "#{Preschool::ORDINALS[i]} е #{a.emoji}" }.join(', ')}.",
-              "#{Preschool::ORDINALS[place].capitalize} е #{target.the}." ]
-  when 4
-    place = c.int(1..(size - 1))
-    target = queue[place]
-    text = "#{intro} На кое място е #{target.the}?"
-    answer = place + 1
-    steps = [ "Броим отляво: #{Preschool.counting(1, place + 1)}.", "#{target.the.capitalize} е #{Preschool::ORDINALS[place]}, на #{Preschool::ORDINALS[place]} място." ]
-  else
-    place = c.int(1..(size - 2))
-    before = c.coin
-    anchor = queue[place]
-    target = before ? queue[place - 1] : queue[place + 1]
-    text = "#{intro} Кое животно е точно #{before ? 'преди' : 'след'} #{anchor.the}?"
-    options = c.options(target.name, (queue - [ target, anchor ]).map(&:name))
-    answer = target.name
-    steps = [ "Намираме #{anchor.the}: то е #{Preschool::ORDINALS[place]}.",
-              "#{before ? 'Точно преди него, наляво' : 'Точно след него, надясно'}, е #{target.the}." ]
-  end
-
-  c.q(
-    text: "#{text}\n#{line}",
-    options: options,
-    answer: answer.to_s,
-    explanation: Explain.build(
-      idea: "Броим местата отляво надясно, защото първото животно е най-отляво.",
-      steps: steps,
-      answer: answer.is_a?(Integer) ? "на #{Preschool::ORDINALS[answer - 1]} място (#{answer})" : target.name,
-      check: "Посочваме животните едно по едно и казваме: първо, второ, трето...",
-      watch: "Започваме да броим отляво, от първото животно на опашката."
-    )
-  )
-end
-
-Authoring.family "pre.picture_pattern", topic: "Логически задачи", area: "preschool", variants: 8,
-                 rungs: Preschool::PRE do |c|
-  set = c.pick(Preschool::PATTERN_SETS)
-  shape = c.by_level([ [ 0, 1 ], [ 0, 1 ], [ 0, 1, 2 ], [ 0, 0, 1 ], [ 0, 1, 1 ], [ 0, 1, 2 ] ])
-  pictures = c.sample(set, shape.max + 1)
-  unit = shape.map { |index| pictures[index] }
-  length = c.by_level([ 4, 5, 6, 6, 6, 7 ]) + (c.level >= 1 ? c.int(0..1) : 0)
-  row = Array.new(length) { |i| unit[i % unit.size] }
-  extra = c.pick(set - pictures)
-
-  if c.top?
-    hole = c.int(2..(length - 2))
-    answer = row[hole]
-    shown = row.each_with_index.map { |p, i| i == hole ? "□" : p }
-    text = "Коя картинка трябва да е в □?\n#{shown.join(' ')}"
-  else
-    answer = unit[length % unit.size]
-    text = "Коя картинка идва след тях?\n#{row.join(' ')}"
-  end
-
-  c.q(
-    text: text,
-    options: c.options(answer, pictures - [ answer ], extra),
-    answer: answer,
-    explanation: Explain.build(
-      idea: "Търсим групата картинки, която се повтаря отново и отново.",
-      steps: [
-        "Повтаря се групата #{unit.join(' ')}.",
-        c.top? ? "На мястото на □ групата продължава с #{answer}." : "Редът свършва с #{row.last}, а групата продължава с #{answer}."
-      ],
-      answer: answer,
-      check: "Казваме редицата на глас по групи: #{Array.new(3) { unit.join(' ') }.join(', ')}.",
-      watch: unit.size == 2 ? "Картинките се редуват по две." : "Групата е от #{unit.size} картинки, а не от 2."
-    ),
-    hints: [ "Огради с пръст групата, която се повтаря." ]
-  )
-end
-
-Authoring.family "pre.odd_one_out", topic: "Логически задачи", area: "preschool", variants: 8,
-                 rungs: Preschool::PRE do |c|
-  size = c.by_level([ 3, 4, 4, 5, 4, 5 ])
-  # The top two rungs set fruit against vegetables, which takes a closer look
-  # than fruit against a car.
-  if c.level >= 4
-    kind, odd_kind = c.coin ? %i[fruit vegetable] : %i[vegetable fruit]
-  else
-    kind = c.pick(%i[fruit animal vehicle clothes])
-    odd_kind = c.pick(%i[fruit animal vehicle clothes] - [ kind ])
-  end
-  group = Preschool::GROUPS.fetch(kind)
-  odd_group = Preschool::GROUPS.fetch(odd_kind)
-  raise Authoring::Duplicate if group.members.size < size
-
-  members = c.sample(group.members, size)
-  odd = c.pick(odd_group.members)
-  shown = c.sample(members + [ odd ], size + 1)
-
-  c.q(
-    text: "Коя картинка не е от групата?\n#{shown.map(&:first).join(' ')}",
-    options: c.options(odd.first, members.map(&:first)),
-    answer: odd.first,
-    explanation: Explain.build(
-      idea: "Търсим какво е общото на повечето картинки и коя картинка го няма.",
-      steps: [
-        "#{Preschool.names(members.map { |m| "#{m.last} #{m.first}" }).capitalize} са #{group.many}.",
-        "#{odd.last.capitalize} #{odd.first} не е #{group.one}, а е #{odd_group.one}."
-      ],
-      answer: odd.first,
-      check: "Без #{odd.first} всички останали са #{group.many}.",
-      watch: "Гледаме какво е нещото, а не какъв цвят е."
-    ),
-    hints: [ "Какво са повечето картинки? Коя от тях е друго нещо?" ]
-  )
-end
+# Наредба, шарки и „кое не е от групата“ were three families here until they
+# became picture problems: pic.queue, pic.pattern and pic.odd in
+# preschool_pictures_six.rb, which still read ANIMALS, ORDINALS, PATTERN_SETS
+# and GROUPS above.

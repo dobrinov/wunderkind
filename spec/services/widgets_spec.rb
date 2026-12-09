@@ -410,6 +410,35 @@ describe Widgets do
     end
   end
 
+  describe "picture_choice" do
+    let(:params) do
+      { "scene" => [ { "k" => "dice", "n" => 5 } ],
+        "tiles" => [ { "id" => "t0", "say" => "4", "pic" => [] }, { "id" => "t1", "say" => "5", "pic" => [] }, { "id" => "t2", "pic" => [] } ] }
+    end
+    let(:solution) { { "tile" => "t1" } }
+
+    it "is right for the one right tile only" do
+      Widgets.correct?("picture_choice", solution:, state: { "tile" => "t1" }, params:).should be(true)
+      Widgets.correct?("picture_choice", solution:, state: { "tile" => "t0" }, params:).should be(false)
+      Widgets.correct?("picture_choice", solution:, state: {}, params:).should be(false)
+    end
+
+    it "names a tile by what it is called, or by its place when it has no name" do
+      Widgets.display("picture_choice", state: { "tile" => "t1" }, params:).should eq("5")
+      Widgets.display("picture_choice", state: { "tile" => "t2" }, params:).should eq("картинка 3")
+      Widgets.solution_display("picture_choice", solution:, params:).should eq("5")
+    end
+
+    it "masks the tile ids and unmasks the tapped one" do
+      masked = Widgets.masked_params("picture_choice", params, 9)
+      tokens = masked["tiles"].map { |tile| tile["id"] }
+
+      tokens.should_not include("t0", "t1", "t2")
+      Widgets.unmask_state("picture_choice", { "tile" => tokens[1] }, params, 9).should eq("tile" => "t1")
+      Widgets.mask_state("picture_choice", { "tile" => "t1" }, 9).should eq("tile" => tokens[1])
+    end
+  end
+
   describe "masking item ids" do
     let(:params) { { "items" => [ { "id" => "s0", "label" => "1" }, { "id" => "s1", "label" => "2" }, { "id" => "s2", "label" => "3" } ] } }
 

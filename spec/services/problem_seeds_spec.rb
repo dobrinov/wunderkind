@@ -156,6 +156,37 @@ describe ProblemSeeds do
       Question.count.should eq(3)
       Question.find_by(answer_type: :multiple_choice).possible_answers.count.should eq(3)
     end
+
+    # Every dice problem reads „Колко точки има на зарчето?“: a picture problem
+    # is its text and its pictures, or the second variant would overwrite the first.
+    it "keeps picture problems with the same text apart, and finds each again by its pictures" do
+      dice = ->(n) do
+        { "text" => "Колко точки има на зарчето?", "topic" => "Числа и редици", "elo" => 300, "explanation" => "Брой точките.",
+          "widget" => { "widget" => "picture_choice",
+                        "params" => { "scene" => [ { "k" => "dice", "n" => n, "s" => 72 } ], "layout" => "row",
+                                      "tiles" => [ n, n + 1 ].each_with_index.map { |v, i| { "id" => "t#{i}", "say" => v.to_s, "pic" => [ { "k" => "num", "v" => v.to_s } ] } } },
+                        "solution" => { "tile" => "t0" } } }
+      end
+      first = ProblemSeeds.import([ dice.(3), dice.(4) ], topics)
+      again = ProblemSeeds.import([ dice.(3), dice.(4) ], topics)
+
+      first[:created].should eq(2)
+      again[:created].should eq(0)
+      again[:updated].should eq(2)
+      Question.where("grading->>'widget' = 'picture_choice'").count.should eq(2)
+    end
+
+    it "does not match a picture problem to a plain problem with the same text" do
+      plain = { "text" => "Колко точки има на зарчето?", "topic" => "Числа и редици", "answer" => "3", "elo" => 300 }
+      pictured = plain.except("answer").merge(
+        "widget" => { "widget" => "picture_choice",
+                      "params" => { "tiles" => [ { "id" => "t0", "pic" => [] }, { "id" => "t1", "pic" => [] } ] },
+                      "solution" => { "tile" => "t1" } })
+
+      ProblemSeeds.import([ plain ], topics)
+      ProblemSeeds.import([ pictured ], topics)[:created].should eq(1)
+      Question.count.should eq(2)
+    end
   end
 
   # The starter bank is dev fixture data, but a broken one wastes an afternoon:

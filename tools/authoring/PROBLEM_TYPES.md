@@ -58,7 +58,7 @@ Rule of thumb: **numeric → typed, symbolic → options, procedural → widget.
 A typed field compares strings when it cannot parse a number, so `x = 3` or
 `2√3` typed by hand will be marked wrong. Never ask for those.
 
-## 3. The interactive catalogue (20 widgets)
+## 3. The interactive catalogue (21 widgets)
 
 Each widget is `WidgetKit.<builder>` in the authoring tool, a checker in
 `app/services/widgets.rb`, and a Stimulus controller under
@@ -215,6 +215,22 @@ parallels and a transversal), never from the drawing — and the drawing must
 not give them away: `check.rb` requires at least three decoys and one decoy of
 the same kind drawn within 4% of the given part, and the equal parts drawn a few percent unequal. Families: `working.equal.*`.
 
+### 3.21 `picture_choice` — tap the picture (1,968)
+The preschool widget: the question is a picture, the answer a picture to tap.
+`WidgetKit.picture_choice(tiles:, scene:, layout:, flash:, center:, lead:)`,
+tiles as `{ pic:, ok:, say:, cell:, plain: }` with exactly one `ok`, every
+picture built with `Pic.*` (`lib/pic.rb`: emoji, rows, dice, ten frames,
+dominoes, pencils, towers, scales, shapes, solids, hands, glasses, clocks,
+coins, cube buildings, ...). Shuffle the tiles yourself where order means
+nothing; keep it where it is the question (a queue, a number track, a robot's
+grid). Give every tile a `say` when it has a name, since that is what the
+answer history shows. Families sharing one prompt are fine: a picture problem
+is keyed by its text *and* its pictures (`WidgetKit.picture_fingerprint`).
+`check.rb` refuses a drawing kind the app cannot draw and, outside the
+positional layouts, a right tile that looks like another. Families: `pic.*`
+in `families/preschool_pictures*.rb`, 41 types in three bands (лесно 300–360,
+нормално 420–480, трудно 540–600; the six-year-old strand 360–660).
+
 ## 4. The written-answer catalogue
 
 The typed families (`arithmetic`, `numbers`, `fractions`, `geometry`, `logic`,
@@ -324,9 +340,9 @@ decide on, not a rebuild to run.
 * **Estimation** — round, then compute; the explanation must say how far off it is.
 * **Preschool, in pictures** (`preschool`, Elo 300–600) — counting a row of
   pictures (then one kind among two), which row has more or fewer, adding a group
-  and taking some away within 10, the number before and after, the place in a
-  queue of animals, what comes next in a picture pattern, and which picture is
-  not of the group. Every object is drawn as an emoji in the text, so a child who
+  and taking some away within 10, and the number before and after, answered on
+  the number pad or with a word. The queue, the picture pattern and the odd one
+  out moved to `picture_choice` (§3.21) with the 38 new tap-a-picture types. Every object is drawn as an emoji in the text, so a child who
   does not read yet counts what is there (or has „Прочети ми“ read it). Below
   them the bank had nothing: it was built to start at 600, the first grade, and
   a child rated 416 had no problem within 180 points of their target.

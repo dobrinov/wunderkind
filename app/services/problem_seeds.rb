@@ -72,7 +72,13 @@ module ProblemSeeds
     # by its words: two papers can both ask „Кое е вярно?" over different
     # options, and neither may overwrite the other — or a ladder problem that
     # happens to read the same.
-    existing = Question.where.not(body_text: nil).where(source: nil).pluck(:body_text, :id).to_h
+    # A picture problem (the picture_choice widget) shares its text with every
+    # other variant of its type („Колко точки има на зарчето?“), so it is
+    # matched by its text and its pictures together, and kept out of the
+    # by-text lookup that every other problem uses.
+    pictures = Question.where(source: nil).where("grading->>'widget' = ?", "picture_choice")
+    existing = Question.where.not(body_text: nil).where(source: nil).where.not(id: pictures.select(:id)).pluck(:body_text, :id).to_h
+    pictured = pictures.pluck(:body_text, :grading, :id).to_h { |text, grading, id| [ picture_key(text, grading["params"]), id ] }
     sourced = Question.where.not(source: nil).pluck(:source, :id).to_h { |source, id| [ source_key(source), id ] }
     rungs = TaughtFrom.rungs_by_family(problems)
 
@@ -82,7 +88,12 @@ module ProblemSeeds
           topic = topics[problem["topic"]]
           raise "Unknown topic #{problem['topic'].inspect}" if topic.nil?
 
-          id = problem["source"] ? sourced[source_key(problem["source"])] : existing[problem["text"]]
+          id =
+            if problem["source"] then sourced[source_key(problem["source"])]
+            elsif problem.dig("widget", "widget") == "picture_choice"
+              pictured[picture_key(RichContent.plain_text(RichContent.text_to_doc(problem["text"])), problem.dig("widget", "params"))]
+            else existing[problem["text"]]
+            end
           question = id ? Question.find(id) : Question.new
           was_new = question.new_record?
 
@@ -123,6 +134,21 @@ module ProblemSeeds
     end
 
     stats
+  end
+
+  # The same fingerprint the authoring tools dedupe by (WidgetKit.picture_fingerprint):
+  # keys sorted at every depth, since jsonb hands them back reordered, and a
+  # whole float written as an integer.
+  def picture_key(text, params)
+    canon = lambda do |value|
+      case value
+      when Hash then value.keys.map(&:to_s).sort.to_h { |key| [ key, canon.(value[key]) ] }
+      when Array then value.map(&canon)
+      when Float then value == value.round ? value.round : value.round(4)
+      else value
+      end
+    end
+    "#{text}|#{Digest::SHA256.hexdigest(JSON.generate(canon.(params.to_h)))[0, 16]}"
   end
 
   def source_key(source)

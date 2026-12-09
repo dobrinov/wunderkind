@@ -1,0 +1,35 @@
+<%# The preschool widget: a picture to look at and pictures to tap, one of them
+    right (Widgets "picture_choice"). The pictures are drawn by PicturesHelper
+    from the problem's data. Tiles keep the order the problem gives them: on a
+    queue, a number track or a robot's grid the place is part of the question,
+    and elsewhere the generator has already shuffled them. A tap only chooses,
+    „Провери“ sends, the same slip rule as multiple choice. A flashed scene
+    hides after a moment, so a child sees an amount at a glance instead of
+    counting it dot by dot; „Покажи пак“ brings it back. %>
+<% layout = widget_params["layout"].presence || "row" %>
+<div data-controller="widget-picture-choice"
+     data-widget-picture-choice-flash-value="<%= widget_params["flash"] ? 1500 : 0 %>"
+     class="pic-widget">
+  <% if widget_params["scene"].present? %>
+    <div class="pic-scene" data-widget-picture-choice-target="scene">
+      <%= picture(widget_params["scene"]) %>
+      <% if widget_params["flash"] %>
+        <div class="pic-cover">
+          <button type="button" class="button button-secondary" data-action="widget-picture-choice#again"><%= t("widgets.picture_choice_again") %></button>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+  <div class="pic-tiles pic-tiles-<%= layout %>">
+    <% if layout == "cross" %><span class="pic-center"><%= picture(widget_params["center"]) %></span><% end %>
+    <% if layout == "queue" && widget_params["lead"] %><span class="pic-lead"><%= picture(widget_params["lead"]) %></span><% end %>
+    <% Array(widget_params["tiles"]).each_with_index do |tile, index| %>
+      <% cell = tile["cell"].to_i %>
+      <button type="button" class="pic-tile<%= " pic-tile-plain" if tile["plain"] %>" aria-pressed="false"
+              aria-label="<%= tile["say"].presence || t("widgets.picture_choice_tile", n: index + 1) %>"
+              data-tile="<%= tile["id"] %>" data-action="widget-picture-choice#choose"
+              <% if cell.positive? %>style="grid-area: <%= ((cell - 1) / 3) + 1 %> / <%= ((cell - 1) % 3) + 1 %>"<% end %>><%= picture(tile["pic"]) %></button>
+    <% end %>
+  </div>
+  <input type="hidden" name="state" data-widget-picture-choice-target="hidden" required>
+</div>

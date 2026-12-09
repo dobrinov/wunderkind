@@ -22,9 +22,14 @@ require "set"
 $LOAD_PATH.unshift File.join(__dir__, "lib")
 require "tiling"
 require "uniqueness"
+require "json"
+require "digest"
+require "widget_kit"
+require "pic"
 # The balance and polygon rules are the grader's own, loaded rather than copied:
 # a second implementation here could agree with itself and not with the app.
 require_relative "../../app/services/exact_value"
+Dir[File.join(__dir__, "../../app/services/exact_value/*.rb")].sort.each { |file| require file }
 require_relative "../../app/services/widgets"
 
 root = File.expand_path("../..", __dir__)
@@ -33,7 +38,7 @@ topics = YAML.safe_load_file(File.join(root, "db/seeds/topics.yml")).fetch("topi
 widgets = %w[number_line ordering fraction_bars multi_select blanks grid_fill grid_shade
              coordinate_plot categorize matcher angle_dial clock_hands
              column_arithmetic balance_scale geoboard unit_circle find_mistake number_hops inequality_line
-             equal_parts].to_set
+             equal_parts picture_choice].to_set
 
 problems = Dir[File.join(dir, "*.yml")].sort.flat_map do |path|
   YAML.safe_load_file(path).fetch("problems").map { |row| row.merge("__file" => File.basename(path)) }
@@ -364,8 +369,11 @@ problems.each do |row|
   # ratings, where the dispatcher only sends them to the strongest students.
   # 300 at the bottom: the preschool band (families/preschool.rb).
   errors["elo out of range"] << where unless (300..2900).cover?(row["elo"].to_i)
-  errors["duplicate text"] << "#{where} (also in #{seen[text]})" if seen.key?(text)
-  seen[text] = row["__file"]
+  # A picture problem shares its text with its type's other variants and is
+  # told apart by its pictures, as the importer does (ProblemSeeds.picture_key).
+  key = row.dig("widget", "widget") == "picture_choice" ? "#{text}|#{WidgetKit.picture_fingerprint(row.dig('widget', 'params'))}" : text
+  errors["duplicate text"] << "#{where} (also in #{seen[key]})" if seen.key?(key)
+  seen[key] = row["__file"]
 
   explanation = row["explanation"].to_s
   errors["missing explanation"] << where if explanation.strip.empty?
@@ -573,6 +581,28 @@ problems.each do |row|
       errors["hops: stored hops do not add up"] << where unless hops.sum == params["change"].to_i
       errors["hops: a stored hop is not on offer"] << where unless hops.all? { |hop| Array(params["hops"]).map(&:abs).include?(hop.abs) }
       errors["hops: below zero"] << where if params["start"].to_i + params["change"].to_i < 0
+    when "picture_choice"
+      params = widget["params"] || {}
+      tiles = Array(params["tiles"])
+      ids = tiles.map { |tile| tile["id"] }
+      errors["pictures: fewer than two tiles"] << where if tiles.size < 2
+      errors["pictures: duplicate tile ids"] << where if ids.uniq.size != ids.size
+      errors["pictures: the right tile is not a tile"] << where unless ids.include?(widget.dig("solution", "tile"))
+      kinds = lambda do |pic|
+        case pic
+        when Array then pic.flat_map(&kinds)
+        when Hash then [ pic["k"], *Array(pic["items"]).flat_map { |item| kinds.(item.is_a?(Hash) && item.key?("pic") ? item["pic"] : item) } ]
+        else []
+        end
+      end
+      drawn = kinds.(params["scene"]) + tiles.flat_map { |tile| kinds.(tile["pic"]) }
+      errors["pictures: unknown drawing"] << where unless (drawn.compact - Pic::KINDS).empty? && drawn.none?(&:nil?)
+      # On a queue, a board or a robot's grid the place is the answer, so two
+      # tiles may look alike; anywhere else the right one must be told apart.
+      unless %w[queue board grid3 grid4 cross].include?(params["layout"])
+        right = tiles.find { |tile| tile["id"] == widget.dig("solution", "tile") }
+        errors["pictures: the right tile looks like another"] << where if right && tiles.count { |tile| tile["pic"] == right["pic"] } > 1
+      end
     when "equal_parts"
       params = widget["params"] || {}
       points = params["points"] || {}

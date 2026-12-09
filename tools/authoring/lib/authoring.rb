@@ -1,12 +1,14 @@
 require "yaml"
 require "fileutils"
 require "digest"
+require "json"
 
 require_relative "num"
 require_relative "explain"
 require_relative "svg"
 require_relative "figures"
 require_relative "widget_kit"
+require_relative "pic"
 
 # The ladder builder.
 #
@@ -154,7 +156,7 @@ module Authoring
             end
           next if problem.nil?
 
-          key = normalize(problem.text)
+          key = dedupe_key(problem)
           if seen.key?(key)
             report[:collisions] += 1
             report[:bank_clashes] << problem.text if seen[key] == :bank
@@ -177,6 +179,16 @@ module Authoring
   end
 
   def normalize(text) = text.to_s.downcase.gsub(/\s+/, " ").strip
+
+  # A picture problem is its text and its pictures (WidgetKit.picture_fingerprint):
+  # its text is shared by every variant, and the importer keys it the same way,
+  # so it can neither clash with the bank's texts nor overwrite one.
+  def dedupe_key(problem)
+    widget = problem.widget
+    return normalize(problem.text) unless widget && widget["widget"] == "picture_choice"
+
+    "#{normalize(problem.text)}|#{WidgetKit.picture_fingerprint(widget['params'])}"
+  end
 
   def row_for(family, problem, elo, level, index)
     # "family" is provenance, not data the app reads: the importer only looks at

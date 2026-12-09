@@ -210,4 +210,51 @@ module WidgetKit
       "params" => { "min" => min, "max" => max, "step" => step },
       "solution" => { "edge" => edge, "closed" => closed, "direction" => direction.to_s } }
   end
+
+  # --- tapping a picture (preschool) -----------------------------------------
+
+  # A question that is a picture and an answer that is a picture to tap.
+  # tiles: [{pic:, ok:, say:, cell:, plain:}, ...] in the order they are drawn
+  # (the generator shuffles where the order is not part of the problem: a
+  # queue, a board and a robot's grid keep theirs). Exactly one is ok. pic is a
+  # Pic hash or a list of them; say is what the tile is called aloud and in the
+  # answer history („7“, „котето“). scene: what the question shows above the
+  # tiles. layout: row, col, bottom, cross (tiles around `center`, at their
+  # `cell` 1-9), board (five a row), grid3, grid4, queue (after `lead`).
+  # flash: the scene hides after a moment, for seeing an amount at a glance.
+  def picture_choice(tiles:, scene: [], layout: "row", flash: false, center: nil, lead: nil)
+    right = tiles.each_index.select { |i| tiles[i][:ok] }
+    raise ArgumentError, "a picture choice needs exactly one right tile, got #{right.size}" unless right.size == 1
+
+    list = ->(pics) { pics.is_a?(Hash) ? [ pics ] : Array(pics) } # Array(hash) would be its pairs
+    params = { "scene" => list.(scene), "layout" => layout, "tiles" => tiles.each_with_index.map do |tile, i|
+      { "id" => "t#{i}", "pic" => list.(tile[:pic]) }.tap do |entry|
+        entry["say"] = tile[:say].to_s if tile[:say].to_s != ""
+        entry["cell"] = tile[:cell] if tile[:cell]
+        entry["plain"] = true if tile[:plain]
+      end
+    end }
+    params["flash"] = true if flash
+    params["center"] = center if center
+    params["lead"] = lead if lead
+    # Through JSON and back: a family reuses one picture in the scene and in a
+    # tile, and a shared hash would be written as a YAML alias the loaders refuse.
+    { "widget" => "picture_choice", "params" => JSON.parse(JSON.generate(params)), "solution" => { "tile" => "t#{right.first}" } }
+  end
+
+  # What makes one picture problem another: its pictures. The importer keys a
+  # problem by its text, but „Колко точки има на зарчето?“ is the text of every
+  # dice problem, so for this widget the key is the text and this together.
+  # Keys are sorted at every depth: the database hands jsonb back reordered.
+  def picture_fingerprint(params)
+    canon = lambda do |value|
+      case value
+      when Hash then value.keys.map(&:to_s).sort.to_h { |key| [ key, canon.(value[key] || value[key.to_sym]) ] }
+      when Array then value.map(&canon)
+      when Float then value == value.round ? value.round : value.round(4)
+      else value
+      end
+    end
+    Digest::SHA256.hexdigest(JSON.generate(canon.(params)))[0, 16]
+  end
 end
