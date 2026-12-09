@@ -93,9 +93,9 @@ Authoring.family "pre.count_pictures", topic: "Числа и редици", area
     pictures = c.sample(([ thing.emoji ] * count) + ([ other.emoji ] * extra), count + extra)
     raise Authoring::Duplicate if pictures.first(count).uniq.size == 1 && pictures.last(extra).uniq.size == 1
 
-    text = "Колко са #{thing.the_many}? #{pictures.join(' ')}"
+    text = "Колко са #{thing.the_many}?\n#{pictures.join(' ')}"
   else
-    text = "Колко #{thing.many} има? #{thing.row(count)}"
+    text = "Колко #{thing.many} има?\n#{thing.row(count)}"
   end
 
   c.q(
@@ -277,7 +277,7 @@ Authoring.family "pre.queue_place", topic: "Логически задачи", ar
   size = c.by_level([ 3, 3, 4, 5, 5, 6 ])
   queue = c.sample(Preschool::ANIMALS, size)
   line = queue.map(&:emoji).join(" ")
-  intro = "Животните чакат на опашка. Първото е най-отляво: #{line}."
+  intro = "Животните чакат на опашка. Първото е най-отляво."
 
   case c.level
   when 0..3
@@ -307,7 +307,7 @@ Authoring.family "pre.queue_place", topic: "Логически задачи", ar
   end
 
   c.q(
-    text: text,
+    text: "#{text}\n#{line}",
     options: options,
     answer: answer.to_s,
     explanation: Explain.build(
@@ -334,10 +334,10 @@ Authoring.family "pre.picture_pattern", topic: "Логически задачи"
     hole = c.int(2..(length - 2))
     answer = row[hole]
     shown = row.each_with_index.map { |p, i| i == hole ? "□" : p }
-    text = "Коя картинка трябва да е в □? #{shown.join(' ')}"
+    text = "Коя картинка трябва да е в □?\n#{shown.join(' ')}"
   else
     answer = unit[length % unit.size]
-    text = "Коя картинка идва след тях? #{row.join(' ')}"
+    text = "Коя картинка идва след тях?\n#{row.join(' ')}"
   end
 
   c.q(
@@ -378,7 +378,7 @@ Authoring.family "pre.odd_one_out", topic: "Логически задачи", ar
   shown = c.sample(members + [ odd ], size + 1)
 
   c.q(
-    text: "Коя картинка не е от групата? #{shown.map(&:first).join(' ')}",
+    text: "Коя картинка не е от групата?\n#{shown.map(&:first).join(' ')}",
     options: c.options(odd.first, members.map(&:first)),
     answer: odd.first,
     explanation: Explain.build(
