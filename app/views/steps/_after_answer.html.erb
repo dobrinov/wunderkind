@@ -1,0 +1,18 @@
+<%# Under the verdict on the feedback card, what the answer meant for the
+    Sprint when there is something to say (Steps): exhaustion, a new level of
+    fatigue, or that a wrong answer pays no steps. Read from the answer's flash
+    (AnswersController#record_outcome), so it is said once.
+    locals: state (Steps::State after the answer), before (level key before
+    it), correct %>
+<% tone = fatigue_tone(state.key) %>
+<% if state.exhausted? %>
+  <p class="border-b px-6 py-2.5 text-sm font-bold max-sm:px-5 <%= tone[:note] %>">
+    <%= fatigue_emoji(state.key) %> <strong class="font-black"><%= fatigue_label(state.key) %>.</strong> <%= fatigue_line(state) %>
+  </p>
+<% elsif before.to_s != state.key.to_s && !state.fresh? %>
+  <p class="border-b px-6 py-2.5 text-sm font-bold max-sm:px-5 <%= tone[:note] %>">
+    <%= fatigue_emoji(state.key) %> <strong class="font-black"><%= fatigue_label(state.key) %>.</strong> <%= fatigue_line(state) %>
+  </p>
+<% elsif !correct %>
+  <p class="border-b border-ink-100 bg-ink-50 px-6 py-2 text-sm font-bold text-ink-600 max-sm:px-5">👟 <%= t("steps.fatigue.wrong") %></p>
+<% end %>

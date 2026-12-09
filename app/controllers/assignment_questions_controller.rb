@@ -14,6 +14,10 @@ class AssignmentQuestionsController < AuthenticatedController
       return redirect_to assignment_summary_path(@assignment) if @answer.nil? || @assignment.completed_at?
     end
 
+    # Not while impersonating: the child is not at the screen, and the clock
+    # would start on a problem nobody is reading.
+    @assignment_question.serve! if @answer.nil? && !impersonating?
+
     @numeric_answer = @question.numeric_answer?
     @hint = @question.hint if @answer.nil? && @assignment.hints_allowed? && @question.hint&.reviewed?
   end

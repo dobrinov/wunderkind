@@ -66,8 +66,9 @@ module AnswerRegrade
       owed = owed_xp(answer, question, user)
       if owed.positive?
         Xp.award!(user, amount: owed, reason: REASON, source: answer)
-        # Steps too, when the answer spent energy (Steps.charged?).
-        Steps.earn!(user, reason: REASON, xp: owed, source: answer)
+        # Steps too, when the Sprint counted the answer (Steps.paid?): the
+        # whole answer, since a wrong one paid no steps at all.
+        Steps.earn!(user, reason: REASON, xp: Xp.amount_for_answer(correct: true, user_rating: user.elo, question_rating: question.elo), source: answer)
         user.save!
       end
     end

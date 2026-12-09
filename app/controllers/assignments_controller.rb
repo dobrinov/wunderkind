@@ -47,7 +47,7 @@ class AssignmentsController < AuthenticatedController
     @xp_earned = @assignment.xp_earned
     @steps_earned = Steps.for_assignment(@assignment)
     # Energy is about today, so a summary reopened another day leaves it out.
-    @energy_left = Steps.energy_left(current_user) if sprint_energy? && @assignment.completed_at.in_time_zone.to_date == Time.zone.today
+    @fatigue = Steps.fatigue(current_user) if sprint_steps? && @assignment.completed_at.in_time_zone.to_date == Time.zone.today
     @level_before, @level_after = levels_crossed(@assignment)
     @mistakes_count = MistakePractice.available_count(current_user, from: @assignment)
     # The weekly board, in one line: where these points put the student, and —

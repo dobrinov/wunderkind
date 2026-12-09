@@ -7,7 +7,8 @@ module AnswerSubmission
   BlankResponse = Class.new(StandardError)
 
   # steps_earned: what the answer and any bonus paid towards the Sprint (Steps).
-  Outcome = Struct.new(:answer, :result, :xp_earned, :steps_earned, :new_coins, :assignment_completed, :mastered_topics, keyword_init: true)
+  # speed_bonus: the share added for a quick answer, when it was paid.
+  Outcome = Struct.new(:answer, :result, :xp_earned, :steps_earned, :speed_bonus, :new_coins, :assignment_completed, :mastered_topics, keyword_init: true)
 
   RECENT_GAMES_WINDOW = 6.months
 
@@ -18,6 +19,11 @@ module AnswerSubmission
   MASTERY_RATING = 1400
   MASTERY_MIN_GAMES = 10
   MASTERY_XP_BONUS = 50
+
+  # A wrong answer quicker than this is a guess, not a measurement: only 18% of
+  # answers under 3 s are right. It moves neither the student's rating nor the
+  # question's. Timed by the server (AssignmentQuestion#served_at).
+  GUESS_MS = 3_000
 
   module_function
 
@@ -34,6 +40,8 @@ module AnswerSubmission
 
     assignment = assignment_question.assignment
     result = Grading.grade(question: question, raw: raw, user: user)
+    served_ms = assignment_question.served_ms
+    measured = assignment.measured? && !(!result.correct && served_ms && served_ms < GUESS_MS)
 
     skills = question.topics.map { |topic| user.skill_for(topic) }
     user_rating = skills.any? ? (skills.sum(&:rating).to_f / skills.size).round : user.elo
@@ -99,6 +107,7 @@ module AnswerSubmission
     mastered_topics = []
     assignment_completed = false
     steps_earned = 0
+    speed_bonus = nil
 
     # The AlreadyAnswered check above reads before this writes, so two racing
     # requests (a double-click, a replayed form) can both get past it. The
@@ -112,8 +121,9 @@ module AnswerSubmission
       # Everything in this block is the measurement; everything after it is the
       # teaching. A mistakes session runs the second half only — see
       # Assignment#measured? for why re-answering a question whose explanation
-      # you have already read is not evidence about you.
-      if assignment.measured?
+      # you have already read is not evidence about you — and so does a wrong
+      # guess (GUESS_MS).
+      if measured
         skills.each do |skill|
           mastered_topics << update_skill(skill, rating_delta, result.correct)
         end
@@ -124,10 +134,13 @@ module AnswerSubmission
         user.elo = new_user_elo
       end
 
-      if xp_earned.positive?
-        Xp.award!(user, amount: xp_earned, reason: "answer", source: answer)
-        steps_earned += Steps.earn!(user, reason: "answer", xp: xp_earned, source: answer)
-      end
+      Xp.award!(user, amount: xp_earned, reason: "answer", source: answer) if xp_earned.positive?
+      # Every answer tires, so every answer goes to the Sprint's ledger, a
+      # wrong one for no steps (Steps).
+      speed = result.correct && hints_used.zero? && assignment.measured? && !assignment.mistakes? ?
+        Steps.speed_bonus(user, topic_ids: question.topic_ids, duration_ms: served_ms) : 0.0
+      steps_earned += Steps.earn!(user, reason: "answer", xp: xp_earned, source: answer, correct: result.correct, speed: speed)
+      speed_bonus = speed if steps_earned.positive? && speed.positive?
       mastered_topics.each do |topic|
         xp_earned += Xp.award!(user, amount: MASTERY_XP_BONUS, reason: "topic_mastered", source: topic)
       end
@@ -151,6 +164,7 @@ module AnswerSubmission
       result: result,
       xp_earned: xp_earned,
       steps_earned: steps_earned,
+      speed_bonus: speed_bonus,
       new_coins: new_coins,
       assignment_completed: assignment_completed,
       mastered_topics: mastered_topics

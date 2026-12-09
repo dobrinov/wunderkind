@@ -627,6 +627,11 @@ body {
     @apply inline-flex items-center gap-1 rounded-full bg-primary-50 px-3 py-1 text-sm font-black text-primary-800 ring-1 ring-primary-200;
   }
 
+  /* The Sprint's speed bonus (Steps), under the steps it was added to. */
+  .speed-pill {
+    @apply inline-flex items-center gap-1 rounded-full bg-primary-600 px-3 py-1 text-sm font-black text-white;
+  }
+
   .level-progress {
     @apply relative h-2.5 w-full overflow-hidden rounded-full bg-ink-200;
 

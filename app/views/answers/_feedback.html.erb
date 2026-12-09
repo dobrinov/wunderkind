@@ -66,13 +66,16 @@
         <% if flash[:steps_earned].present? %>
           <span class="steps-pill animate-xpfly whitespace-nowrap px-3.5 py-2 text-ui">👟 <%= t("steps.earned", count: flash[:steps_earned]) %></span>
         <% end %>
+        <% if flash[:speed_bonus].present? %>
+          <span class="speed-pill animate-xpfly whitespace-nowrap"><%= t("steps.fatigue.speed", percent: flash[:speed_bonus]) %></span>
+        <% end %>
       </span>
     <% end %>
   </div>
-  <%# Energy gone: said on every card from the one that spent the last of it,
-      so an answer that pays no steps is never a mystery. %>
-  <% if flash[:energy_left] == 0 %>
-    <p class="border-b border-primary-100 bg-primary-50 px-6 py-2.5 text-sm font-bold text-primary-900 max-sm:px-5">⚡ <%= t("steps.energy_out") %></p>
+  <%# What the answer meant for the Sprint: exhaustion, a new level of
+      fatigue, or that a wrong answer pays no steps (Steps). %>
+  <% if flash[:fatigue_before] && !answer.skipped? && !answer.pending_review? %>
+    <%= render "steps/after_answer", state: Steps.fatigue(current_user), before: flash[:fatigue_before], correct: answer.correct? %>
   <% end %>
 
   <div class="fb-body">

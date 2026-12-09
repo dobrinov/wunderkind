@@ -1,0 +1,32 @@
+<%# The student's fatigue (Steps) as a meter: the level, what the next answer
+    pays, and when rest brings full strength back. On the summary and the
+    Sprint tab; there `explain` adds how steps are earned.
+    locals: state (Steps::State), explain (true adds the rules) %>
+<% tone = fatigue_tone(state.key) %>
+<div class="flex flex-col gap-2.5 rounded-[14px] bg-white px-4 py-3 ring-1 ring-ink-150">
+  <div class="flex items-center justify-between gap-3">
+    <span class="text-ui font-black text-ink-900"><%= t("steps.fatigue.title") %></span>
+    <span class="whitespace-nowrap rounded-full px-2.5 py-0.5 text-sm font-black ring-1 <%= tone[:chip] %>">
+      <%= fatigue_emoji(state.key) %> <%= fatigue_label(state.key) %> · <%= t("steps.fatigue.share", percent: fatigue_percent(state)) %>
+    </span>
+  </div>
+  <%# The meter fills with fatigue; the ticks are where the share drops. %>
+  <div class="relative h-2.5 overflow-hidden rounded-full bg-ink-100" role="meter" aria-valuemin="0" aria-valuemax="<%= Steps::FATIGUE_MAX %>"
+       aria-valuenow="<%= state.points.round %>" aria-label="<%= t("steps.fatigue.title") %>">
+    <div class="h-full rounded-full <%= tone[:bar] %>" style="width: <%= state.percent %>%"></div>
+    <% Steps::LEVELS[0..-2].each do |level| %>
+      <span class="absolute inset-y-0 w-0.5 bg-white" style="left: <%= (level.upto.to_f / Steps::FATIGUE_MAX * 100).round %>%" aria-hidden="true"></span>
+    <% end %>
+  </div>
+  <p class="text-meta font-bold text-ink-600"><%= fatigue_line(state) %></p>
+  <% if local_assigns[:explain] %>
+    <div class="flex flex-col gap-1.5 border-t border-ink-100 pt-2.5">
+      <span class="text-meta font-black uppercase tracking-[.06em] text-ink-500"><%= t("steps.fatigue.how_title") %></span>
+      <ul class="flex flex-col gap-1 text-sm font-bold text-ink-700">
+        <% %w[correct speed tiring rest free].each do |rule| %>
+          <li class="flex gap-2"><span aria-hidden="true"><%= t("steps.fatigue.rules.#{rule}.icon") %></span><span><%= t("steps.fatigue.rules.#{rule}.text", max: (Steps::SPEED_BONUS_MAX * 100).round) %></span></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,8 @@
+<%# How tired the student is, beside the topic on the problem in front of
+    them (Steps): the level and the share of steps a right answer will pay,
+    so a smaller payout is never a surprise. locals: state %>
+<span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-meta font-black ring-1 <%= fatigue_tone(state.key)[:chip] %>"
+      title="<%= fatigue_line(state) %>">
+  <%= fatigue_emoji(state.key) %> <%= fatigue_label(state.key) %>
+  <span class="tabular-nums">· <%= state.exhausted? ? t("steps.fatigue.rest_until", time: rest_clock(state.rested_at)) : t("steps.fatigue.share", percent: fatigue_percent(state)) %></span>
+</span>

@@ -1,7 +1,8 @@
 <%# Monday on „Семейство“: a new Sprint starts and some children are not in
     it (Leaderboards.pitch_children_for). The child hears „race other
-    children“ on „Днес“; a parent hears why it helps: the energy caps each
-    day, so the week is won by coming back daily, not by long sittings. A
+    children“ on „Днес“; a parent hears why it helps: fatigue (Steps) makes
+    a long sitting pay less and rest restores it, so the week is won by
+    coming back, not by long sittings. A
     child without a login of their own is one tap away — the button switches
     in and lands on the join page, where the child picks how to be shown; a
     child with their own login gets the invitation on their own „Днес“.
@@ -11,7 +12,7 @@
   <div class="flex flex-col gap-1.5">
     <h2 id="sprint-pitch-title" class="text-xl font-black">🏁 <%= t("parents.sprint_pitch.title") %></h2>
     <p class="text-ui font-bold leading-snug text-ink-700">
-      <%= Leaderboards.steps? ? t("parents.sprint_pitch.lead_steps", energy: Steps::ENERGY_PER_DAY) : t("parents.sprint_pitch.lead") %>
+      <%= Leaderboards.steps? ? t("parents.sprint_pitch.lead_steps") : t("parents.sprint_pitch.lead") %>
     </p>
     <p class="rounded-[12px] bg-primary-50 px-3 py-2.5 text-ui font-extrabold text-primary-900"><%= t("parents.sprint_pitch.why") %></p>
     <p class="text-meta font-bold text-muted"><%= t("parents.sprint_pitch.privacy") %></p>

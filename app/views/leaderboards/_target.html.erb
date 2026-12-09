@@ -7,10 +7,10 @@
 <% other = race.target %>
 <% leading = me.rank == 1 %>
 <% left, right = leading ? [ other, me ] : [ me, other ] %>
-<%# With the day's energy spent, answers move the student only a quarter as
-    far (Steps::TIRED_RATE), so the card says so and when the energy is back
-    instead of asking for a run. %>
-<% resting = sprint_energy? && Steps.energy_left(current_user).zero? %>
+<%# An exhausted student earns no steps until rested (Steps), so the card says
+    when full strength is back instead of asking for a run. %>
+<% fatigue = Steps.fatigue(current_user) if sprint_steps? %>
+<% resting = fatigue&.exhausted? %>
 <% fill = (left.points.to_f / [ right.points, 1 ].max * 100).clamp(0, 100).round %>
 <div class="flex flex-wrap items-center gap-4.5 rounded-[20px] bg-primary-900 p-5 text-white shadow-[0_4px_0_var(--color-primary-950)]">
   <div class="flex min-w-0 flex-[999_1_18rem] flex-col gap-3">
@@ -41,7 +41,7 @@
       <% if leading %>
         <%= t("leaderboard_page.cta.lead_line", name: other.user.leaderboard_display_name, points: board_points(race.gap), left: race_countdown) %>
       <% elsif resting %>
-        <%= t("leaderboard_page.cta.rest_line", points: board_points(race.gap + 1), count: Steps::ENERGY_PER_DAY) %>
+        <%= t("leaderboard_page.cta.rest_line", points: board_points(race.gap + 1), time: rest_clock(fatigue.rested_at)) %>
       <% else %>
         <%= t("leaderboard_page.cta.behind_line", points: board_points(race.gap + 1), count: answers_needed) %>
       <% end %>

@@ -260,14 +260,37 @@ en:
     label:
       one: "step"
       other: "steps"
-    energy: "Energy"
-    energy_of: "%{left} of %{total}"
-    energy_refill: "Refills at midnight."
-    energy_out: "Your energy is used up for today. Practise as much as you like: XP adds up as always, and every problem earns ¼ of its steps until the energy refills at midnight."
-    energy_card_title: "Energy for today"
-    how: "Every problem spends 1 ⚡ and earns steps in the Sprint: more for a harder problem solved right. There are %{count} ⚡ a day and they refill at midnight. Once they are used up, problems earn ¼ of their steps, so the Sprint is won by coming every day, not by long hours in one go. Practice and XP have no limit."
-    coming_title: "From Monday the Sprint is run in steps"
-    coming: "Every problem will earn steps, and every day there will be %{count} ⚡ energy for them. So every day counts, and sitting for hours gives no head start."
+    fatigue:
+      title: "Fatigue"
+      levels:
+        fresh: "Full strength"
+        winded: "Winded"
+        tired: "Tired"
+        exhausted: "Exhausted"
+      share: "%{percent}% of the steps"
+      rest_until: "rest until %{time}"
+      fresh_line: "Every right answer earns all its steps. Each problem tires you a little, and rest brings it back down."
+      tired_line: "The next right answer earns %{percent}% of its steps. %{minutes} min of rest brings full strength back."
+      exhausted_line: "Problems earn no steps until you rest. Stop now and you are back to full strength at %{time} (in %{minutes} min). Every new problem puts the rest off."
+      wrong: "Only a right answer earns steps."
+      speed: "⚡ Quick +%{percent}%"
+      how_title: "How steps are earned"
+      rules:
+        correct:
+          icon: "👟"
+          text: "A right answer earns steps, and a harder problem earns more. A wrong one earns none."
+        speed:
+          icon: "⚡"
+          text: "A quick right answer earns up to +%{max}% on top, against your own usual time for the topic."
+        tiring:
+          icon: "😅"
+          text: "Every problem tires you. The more you solve without a break, the less a problem earns: 100%, then 60%, then 30%."
+        rest:
+          icon: "😴"
+          text: "Exhausted, problems earn no steps. An hour of rest brings full strength back."
+        free:
+          icon: "⭐"
+          text: "Practice and XP have no limit. Fatigue only counts for steps in the Sprint."
   summary:
     gains_title: "What you earned"
     level_up: "Level %{level}"
@@ -886,7 +909,7 @@ en:
     sprint_pitch:
       title: "A new Sprint starts today"
       lead: "The Sprint is a weekly race between the children on Wunderkind, Monday to Sunday. The top three on Sunday win a medal."
-      lead_steps: "The Sprint is a weekly race between the children on Wunderkind, Monday to Sunday. Every day a child has %{energy} ⚡ energy for problems, so the winner is not who stays longest but who comes back every day. The top three on Sunday win a medal."
+      lead_steps: "The Sprint is a weekly race between the children on Wunderkind, Monday to Sunday. Right answers earn steps, but fewer the longer a child goes without a break, and rest brings their strength back. So the winner is not who sits longest in one go, but who keeps coming back to practise. The top three on Sunday win a medal."
       why: "It gives children their own reason to come back and solve problems every day, without you reminding them."
       privacy: "Other children see only a nickname. The name shows only if you allow it."
       join: "Sign %{name} up"
@@ -1456,7 +1479,7 @@ en:
       next_place: "Next target: place %{place}"
       beat: "Overtake %{name}"
       lead_line: "%{name} is %{points} behind you. To the finish: %{left}."
-      rest_line: "%{points} to the next place. Your energy for today is used up: problems earn ¼ of their steps, and tomorrow you get %{count} ⚡ again."
+      rest_line: "%{points} to the next place. Time for a rest: you are back to full strength at %{time}, and then the chase is on again."
       behind_line:
         one: "%{points} more, about 1 problem, and you are ahead."
         other: "%{points} more, about %{count} problems, and you are ahead."
@@ -1483,7 +1506,7 @@ en:
       monday_title: "A new Sprint starts today!"
       monday_lead: "Everybody starts from zero. Race other children: solve problems, collect points and overtake the runners ahead of you. The top three on Sunday win a medal."
       monday_lead_steps: "Everybody starts from zero. Race other children: solve problems, collect steps and overtake the runners ahead of you. The top three on Sunday win a medal."
-      monday_energy: "Every day you get %{energy} ⚡ energy. The winner is not who stays longest but who comes back every day."
+      monday_fatigue: "Right answers earn steps. Every problem tires you a little and rest brings your strength back: the winner is not who sits longest in one go, but who keeps coming back."
       join_week: "Join from this week"
     passed:
       title:

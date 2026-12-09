@@ -128,7 +128,9 @@ describe "The end of a session", type: :request do
     before { travel_to(Time.zone.local(2026, 12, 9, 15)) }
     after { travel_back }
 
-    it "reports everything the session paid: XP, steps and today's energy" do
+    let(:fatigue_title) { I18n.t("steps.fatigue.title") }
+
+    it "reports everything the session paid: XP, steps and how tired the student is" do
       assignment = session_of(2)
       sign_in student
       answer_all(assignment, %w[5 5])
@@ -137,22 +139,33 @@ describe "The end of a session", type: :request do
       steps = Steps.for_assignment(assignment)
       steps.should eq(assignment.reload.xp_earned)
       response.body.should include(I18n.t("summary.gains_title"), "👟 +#{steps}", I18n.t("steps.label", count: steps))
-      response.body.should include(I18n.t("steps.energy_of", left: Steps::ENERGY_PER_DAY - 2, total: Steps::ENERGY_PER_DAY))
+      response.body.should include(fatigue_title, I18n.t("steps.fatigue.levels.fresh"))
     end
 
-    it "says on the feedback card when the energy has run out, and pays XP and tired steps" do
+    it "says on the feedback card when the student is exhausted, and pays XP but no steps" do
       student.update!(feedback_after_answer: true)
-      StepEvent.create!(user: student, amount: 300, energy: Steps::ENERGY_PER_DAY, reason: "answer")
+      Steps::FATIGUE_MAX.times { StepEvent.create!(user: student, amount: 10, energy: 1, reason: "answer") }
       assignment = session_of(2)
       sign_in student
       post "/questions/#{assignment.assignment_questions.first.id}/answer", params: { value: "5" }
       follow_redirect!
 
-      response.body.should include(I18n.t("steps.energy_out"), "xp-pill", "👟")
-      student.step_events.order(:id).last.energy.should eq(0)
+      response.body.should include(I18n.t("steps.fatigue.levels.exhausted"), "xp-pill")
+      response.body.should_not include("steps-pill animate-xpfly")
+      student.step_events.order(:id).last.should have_attributes(amount: 0, energy: 1)
     end
 
-    it "shows the energy to a newcomer who joined the board before the Sprint was presented" do
+    it "says on the feedback card that a wrong answer earns no steps" do
+      student.update!(feedback_after_answer: true)
+      assignment = session_of(2)
+      sign_in student
+      post "/questions/#{assignment.assignment_questions.first.id}/answer", params: { value: "4" }
+      follow_redirect!
+
+      response.body.should include(I18n.t("steps.fatigue.wrong"))
+    end
+
+    it "shows fatigue to a newcomer who joined the board before the Sprint was presented" do
       student.update!(show_all_features: false, nickname: "Смел Делфин", leaderboard_name: "nickname")
       FeatureVisibility.for(student).presented?(:leaderboards).should be(false)
       assignment = session_of(2)
@@ -160,17 +173,17 @@ describe "The end of a session", type: :request do
       answer_all(assignment, %w[5 5])
       follow_redirect!
 
-      response.body.should include(I18n.t("steps.energy_of", left: Steps::ENERGY_PER_DAY - 2, total: Steps::ENERGY_PER_DAY))
+      response.body.should include(fatigue_title, I18n.t("steps.fatigue.levels.fresh"))
     end
 
-    it "keeps the energy from a newcomer who is neither racing nor shown the Sprint" do
+    it "keeps fatigue from a newcomer who is neither racing nor shown the Sprint" do
       student.update!(show_all_features: false, leaderboard_name: nil)
       assignment = session_of(2)
       sign_in student
       answer_all(assignment, %w[5 5])
       follow_redirect!
 
-      response.body.should_not include(I18n.t("steps.energy_of", left: Steps::ENERGY_PER_DAY - 2, total: Steps::ENERGY_PER_DAY))
+      response.body.should_not include(I18n.t("steps.fatigue.levels.fresh"))
     end
   end
 end

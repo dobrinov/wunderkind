@@ -4,8 +4,8 @@
 # everybody else sits behind in proportion to their points.
 #
 # The points are steps (Steps, step_events) from Steps::START, and XP
-# (xp_events) in the weeks before it (#ledger): steps are paid out of a daily
-# allowance of energy, so the week cannot be won by grinding. A week is one or
+# (xp_events) in the weeks before it (#ledger): steps shrink as a student tires
+# and grow back with rest, so the week cannot be won by grinding. A week is one or
 # the other, never a mix, because the switch falls on a Monday.
 #
 # Who is on it is the student's choice (User#leaderboard_name, the join page —

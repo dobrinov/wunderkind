@@ -2,7 +2,7 @@
 
     The score leads, then „Какво спечели“: everything the session paid — the
     XP, the steps for the Sprint, the streak ticked for today, a level
-    crossed — then today's Sprint energy and the board in one line, and
+    crossed — then the Sprint's fatigue and the board in one line, and
     under them any new coin (shown once) and topics mastered. The full answer
     list follows, and under it at most two buttons: the mistakes just made, as
     a secondary, while there are any to practise, and one primary — back to
@@ -44,10 +44,10 @@
     </div>
 
     <%# Everything the session paid, in one place: XP, steps for the Sprint,
-        the streak, a level crossed, new coins, topics mastered, today's
-        energy and the board in one line. %>
+        the streak, a level crossed, new coins, topics mastered, fatigue
+        and the board in one line. %>
     <% gains = @xp_earned.positive? || @steps_earned.positive? || streak&.positive? || @level_after || @new_coins.present? || Array(flash[:mastered_topics]).any? %>
-    <% if gains || @energy_left %>
+    <% if gains || @fatigue %>
       <section class="flex flex-col gap-2" aria-labelledby="gains-title">
         <h2 id="gains-title" class="px-1 text-meta font-black uppercase tracking-[.06em] text-ink-500"><%= t("summary.gains_title") %></h2>
         <div class="grid grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] gap-2">
@@ -83,8 +83,8 @@
           <% end %>
         </div>
 
-        <%# Today's Sprint energy, on the day only (AssignmentsController#summary). %>
-        <%= render "steps/energy", left: @energy_left if @energy_left %>
+        <%# How tired the student is now, on the day only (AssignmentsController#summary). %>
+        <%= render "steps/fatigue", state: @fatigue if @fatigue %>
 
         <%# The weekly board in one line (AssignmentsController#summary). %>
         <% if @board_rank %>

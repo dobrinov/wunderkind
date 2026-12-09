@@ -22,6 +22,10 @@ class AnswersController < AuthenticatedController
       return advance_to(assignment_summary_path(assignment), verdict: nil)
     end
 
+    # How tired the student was before this answer, so the card can say when
+    # it moved them to a new level of fatigue (Steps).
+    fatigue_before = Steps.fatigue(current_user).key if sprint_steps?
+
     outcome =
       begin
         AnswerSubmission.call(
@@ -42,7 +46,7 @@ class AnswersController < AuthenticatedController
         return advance_to(question_path(assignment_question), verdict: nil)
       end
 
-    record_outcome(outcome)
+    record_outcome(outcome, fatigue_before)
     # A placement session is built one question at a time: what to ask next
     # depends on what was just answered. Done here rather than inside
     # AnswerSubmission for the same reason the goals refresh is — the answer
@@ -111,15 +115,16 @@ class AnswersController < AuthenticatedController
     track :session_completed, kind: assignment.kind
   end
 
-  def record_outcome(outcome)
+  def record_outcome(outcome, fatigue_before = nil)
     flash[:xp_earned] = outcome.xp_earned if outcome.xp_earned.positive?
     flash[:mastered_topics] = outcome.mastered_topics.map(&:name) if outcome.mastered_topics.any?
-    # The Sprint's share: the steps this answer paid, and the energy left —
-    # the card says when it has run out, so an answer with no steps is not a
-    # mystery (Steps).
-    if sprint_energy? && outcome.result
+    # The Sprint's share: the steps this answer paid, any speed bonus, and
+    # how tired the student was before it, so the card can say when fatigue
+    # moved up a level or why an answer paid nothing (Steps).
+    if sprint_steps? && outcome.result
       flash[:steps_earned] = outcome.steps_earned if outcome.steps_earned.positive?
-      flash[:energy_left] = Steps.energy_left(current_user)
+      flash[:speed_bonus] = (outcome.speed_bonus * 100).round if outcome.speed_bonus
+      flash[:fatigue_before] = fatigue_before.to_s
     end
     # Past somebody on the weekly board: a toast over the next page.
     gained = Leaderboards.steps? ? outcome.steps_earned : outcome.xp_earned

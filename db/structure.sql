@@ -136,7 +136,8 @@ CREATE TABLE public.assignment_questions (
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
     "position" integer NOT NULL,
-    hints_revealed integer DEFAULT 0 NOT NULL
+    hints_revealed integer DEFAULT 0 NOT NULL,
+    served_at timestamp(6) without time zone
 );
 
 
@@ -361,7 +362,8 @@ CREATE TABLE public.challenge_participants (
     finished_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    ready_at timestamp(6) without time zone
+    ready_at timestamp(6) without time zone,
+    started_at timestamp(6) without time zone
 );
 
 
@@ -3724,6 +3726,8 @@ ALTER TABLE ONLY public.question_report_messages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261209190000'),
+('20261209120000'),
 ('20261204120000'),
 ('20261204100000'),
 ('20261202200000'),

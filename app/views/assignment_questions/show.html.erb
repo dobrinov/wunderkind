@@ -33,6 +33,11 @@
             <%= render "shared/suggested_by", question: @question %>
             <%= render "shared/question_source", question: @question, grade: @assignment.paper_year.present? %>
             <%= render "shared/read_aloud_button" %>
+            <%# How tired the student is before answering (Steps). Not in a mock
+                exam, which says nothing until it ends. %>
+            <% if @answer.blank? && sprint_steps? && !@assignment.mock? %>
+              <%= render "steps/chip", state: Steps.fatigue(current_user) %>
+            <% end %>
           </div>
 
           <% if @question.image %>

@@ -69,7 +69,7 @@ module ChallengeSubmission
       )
 
       Xp.award!(user, amount: xp_earned, reason: "challenge_answer", source: answer)
-      Steps.earn!(user, reason: "challenge_answer", xp: xp_earned, source: answer)
+      Steps.earn!(user, reason: "challenge_answer", xp: xp_earned, source: answer, correct: result.correct)
       Streaks.record(user)
       user.save!
     end
