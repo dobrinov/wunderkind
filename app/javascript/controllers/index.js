@@ -16,6 +16,7 @@ import OrderingController from "./widgets/ordering_controller"
 import FractionBarsController from "./widgets/fraction_bars_controller"
 import MultiSelectController from "./widgets/multi_select_controller"
 import PictureChoiceController from "./widgets/picture_choice_controller"
+import PictureLineController from "./widgets/picture_line_controller"
 import BlanksController from "./widgets/blanks_controller"
 import GridFillController from "./widgets/grid_fill_controller"
 import OperationChainController from "./widgets/operation_chain_controller"
@@ -78,6 +79,7 @@ application.register("widget-ordering", OrderingController)
 application.register("widget-fraction-bars", FractionBarsController)
 application.register("widget-multi-select", MultiSelectController)
 application.register("widget-picture-choice", PictureChoiceController)
+application.register("picture-line", PictureLineController)
 application.register("widget-blanks", BlanksController)
 application.register("widget-grid-fill", GridFillController)
 application.register("widget-operation-chain", OperationChainController)

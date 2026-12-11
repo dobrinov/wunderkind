@@ -9,7 +9,7 @@
 <% layout = params["layout"].presence || "row" %>
 <div class="pic-widget pic-review">
   <% if params["scene"].present? %>
-    <div class="pic-scene"><%= picture(params["scene"]) %></div>
+    <div class="pic-scene" data-controller="picture-line"><div class="pic-line" data-picture-line-target="line"><%= picture(params["scene"]) %></div></div>
   <% end %>
   <div class="pic-tiles pic-tiles-<%= layout %>">
     <% if layout == "cross" %><span class="pic-center"><%= picture(params["center"]) %></span><% end %>

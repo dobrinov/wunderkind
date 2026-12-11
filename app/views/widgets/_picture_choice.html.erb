@@ -11,8 +11,8 @@
      data-widget-picture-choice-flash-value="<%= widget_params["flash"] ? 1500 : 0 %>"
      class="pic-widget">
   <% if widget_params["scene"].present? %>
-    <div class="pic-scene" data-widget-picture-choice-target="scene">
-      <%= picture(widget_params["scene"]) %>
+    <div class="pic-scene" data-widget-picture-choice-target="scene" data-controller="picture-line">
+      <div class="pic-line" data-picture-line-target="line"><%= picture(widget_params["scene"]) %></div>
       <% if widget_params["flash"] %>
         <div class="pic-cover">
           <button type="button" class="button button-secondary" data-action="widget-picture-choice#again"><%= t("widgets.picture_choice_again") %></button>

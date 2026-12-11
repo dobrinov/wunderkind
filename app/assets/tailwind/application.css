@@ -2788,7 +2788,11 @@ body:has(> .impersonation-frame) .flash-dock {
    --------------------------------------------------------------------------- */
 @layer components {
   .pic-widget { display: flex; flex-direction: column; gap: 16px; user-select: none; -webkit-user-select: none; }
-  .pic-scene { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; min-height: 60px; padding: 8px; }
+  /* The scene is one line that never wraps (picture_line_controller scales it
+     down to fit a phone instead): a pattern broken over two lines read as two. */
+  .pic-scene { position: relative; display: flex; justify-content: center; min-height: 60px; padding: 8px; }
+  .pic-line { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; width: max-content; flex: none; }
+  .pic-line.is-wrapping { flex-wrap: wrap; justify-content: center; width: auto; max-width: 100%; }
   .pic-cover { position: absolute; inset: -4px; display: none; place-items: center; border-radius: 16px; background: var(--color-primary-50); }
   .pic-scene.is-hidden .pic-cover { display: grid; }
   .pic-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
