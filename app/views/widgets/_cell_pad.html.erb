@@ -2,7 +2,7 @@
     boxes raise no system keyboard, these keys type into the one with the
     focus. Rendered inside the widget's element, which carries the
     cell-pad controller. %>
-<% key_action = "pointerdown->cell-pad#keepFocus touchend->cell-pad#tap click->cell-pad#press" %>
+<% key_action = "pointerdown->cell-pad#keepFocus touchstart->cell-pad#touchStart touchend->cell-pad#tap click->cell-pad#press" %>
 <div class="@container w-full">
   <div class="cell-pad" role="group" aria-label="<%= t("number_pad.keys") %>">
   <% %w[1 2 3 4 5 6 7 8 9 0].each do |digit| %>

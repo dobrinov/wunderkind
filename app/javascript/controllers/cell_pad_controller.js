@@ -16,6 +16,7 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   connect() {
     this.active = null
+    this.touches = new Set()
   }
 
   // The box a key types into: the one last focused — or last touched, since
@@ -33,13 +34,20 @@ export default class extends Controller {
     if (event.pointerType !== "touch") event.preventDefault()
   }
 
+  // A finger that came down on a key. A touchend is a press only for a touch
+  // that started here: a touch delivered twice (seen under automation in the
+  // iOS Simulator) ends twice but starts once. The identifier alone cannot
+  // tell a second tap from that, because Chrome numbers the first finger of
+  // every new touch 0: on an Android tablet a guard on it threw away every
+  // key after the first, and a box took one digit (ticket 31).
+  touchStart(event) {
+    for (const touch of event.changedTouches) this.touches.add(touch.identifier)
+  }
+
   tap(event) {
     event.preventDefault()
-    // One press per touch: a touch delivered twice (seen under automation in
-    // the iOS Simulator) carries the same identifier, a second tap a new one.
     const touch = event.changedTouches?.[0]?.identifier
-    if (touch !== undefined && touch === this.lastTouch) return
-    this.lastTouch = touch
+    if (touch !== undefined && !this.touches.delete(touch)) return
     event.currentTarget.click()
   }
 

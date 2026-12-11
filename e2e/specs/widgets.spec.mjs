@@ -25,7 +25,7 @@ async function openWidget(page, key, { wrong = false, phone = false } = {}) {
   await page.goto("/assignments")
   await page.getByRole("link", { name: "Продължи" }).click()
   await page.waitForURL(/\/questions\/\d+/)
-  const widget = page.locator(`[data-controller="widget-${key.replaceAll("_", "-")}"]`)
+  const widget = page.locator(`[data-controller~="widget-${key.replaceAll("_", "-")}"]`)
   await expect(widget).toBeVisible()
   return widget
 }
@@ -52,7 +52,7 @@ async function checkRefusedAsBlank(page, key) {
   await expect(page.getByText(UNSET)).toBeVisible()
   expect(posted).toBe(false)
   await expect(page.locator(".fb-card")).toHaveCount(0)
-  await expect(page.locator(`[data-controller="widget-${key.replaceAll("_", "-")}"]`)).toBeVisible()
+  await expect(page.locator(`[data-controller~="widget-${key.replaceAll("_", "-")}"]`)).toBeVisible()
 }
 
 async function expectCorrect(page) {
@@ -379,6 +379,34 @@ test.describe("inequality_line — 2x + 1 < 12 on a line in halves", () => {
 
     await check(page)
     await expectWrong(page, { yours: "x ≤ 5,5", correct: "x < 5,5" })
+  })
+})
+
+// blanks: boxes typed into from the widget's own keypad (cell_pad), tapped
+// with a finger on a tablet. Chrome numbers the first finger of every new
+// touch 0, and a guard against a touch delivered twice once read that as the
+// same touch: on an Android tablet every key after the first was thrown away
+// and a box took a single digit (ticket 31).
+test.describe("blanks — the purchase and the change, tapped on a tablet", () => {
+  test.use({ viewport: { width: 600, height: 933 }, hasTouch: true, isMobile: true })
+
+  test("several keys in a row each type a digit", async ({ page }) => {
+    const widget = await openWidget(page, "blanks")
+    const box = (index) => widget.locator('input[type="text"]').nth(index)
+    const key = (name) => widget.getByRole("button", { name, exact: true })
+
+    await box(0).tap()
+    await key("1").tap()
+    await key("4").tap()
+    await expect(box(0)).toHaveValue("14")
+    await key("Следващо").tap()
+    await key("9").tap()
+    await key("9").tap()
+    await key("Изтрий").tap()
+    await expect(box(1)).toHaveValue("9")
+
+    await check(page)
+    await expectCorrect(page)
   })
 })
 
